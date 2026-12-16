@@ -3,6 +3,7 @@ import { type ButtonInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
+import { setSpanAttributes } from '../../utils/tracer';
 import { processBirthdayGuild } from '../birthday/announcements';
 import { birthdayError } from '../birthday/utils';
 import { confirm } from './confirm';
@@ -15,6 +16,7 @@ const data = new SlashCommandSubcommandBuilder()
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
   const force = interaction.options.getBoolean('force') ?? false;
+  setSpanAttributes({ 'bot.birthday.mode': force ? 'force' : 'manual' });
   let response: ChatInputCommandInteraction | ButtonInteraction = interaction;
   if (force) {
     const button = await confirm(interaction, 'Resend today’s announcement? Birthday members may receive another notification.');

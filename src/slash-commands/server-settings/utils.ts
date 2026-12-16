@@ -1,6 +1,15 @@
 import { getDbClient } from '../../clients/db';
 import { serverChannelsSettings } from '../../clients/db/schema/schema';
 
+export const getServerChannelSettings = (guildId: string) => getDbClient().query.serverChannelsSettings.findFirst({ where: { guildId } });
+
+export async function setBirthdayChannel(guildId: string, birthdayChannel: string | null) {
+  await getDbClient()
+    .insert(serverChannelsSettings)
+    .values({ guildId, birthdayChannel })
+    .onConflictDoUpdate({ target: serverChannelsSettings.guildId, set: { birthdayChannel } });
+}
+
 export const listBirthdayAnnouncementGuilds = () =>
   getDbClient().query.serverChannelsSettings.findMany({
     where: { birthdayChannel: { isNotNull: true } },

@@ -2,7 +2,9 @@ import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 
 import { MessageFlags } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
-import { sydney, listBirthdays, upcomingDate, isCurrentMember } from './utils';
+import { sydney } from '../../utils/date';
+import { setSpanAttributes } from '../../utils/tracer';
+import { listBirthdays, upcomingDate, getCurrentMemberIds } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('upcoming').setDescription('View birthdays in the next 30 days');
 
@@ -10,13 +12,23 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const guildId = interaction.guildId!;
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const today = sydney(new Date()).date;
-  const guild = interaction.guild ?? (await interaction.client.guilds.fetch(guildId));
+  const candidates = (await listBirthdays(guildId)).flatMap(({ userId, ...birthday }) => {
+    const date = upcomingDate(birthday, today);
+    return date ? [{ date, userId }] : [];
+  });
+  let count = 0;
   const groups = new Map<string, string[]>();
-  for (const row of await listBirthdays(guildId)) {
-    const date = upcomingDate(row, today);
-    if (date && (await isCurrentMember(guild, row.userId))) {
+  if (candidates.length) {
+    const guild = interaction.guild ?? (await interaction.client.guilds.fetch(guildId));
+    const members = await getCurrentMemberIds(
+      guild,
+      candidates.map(({ userId }) => userId)
+    );
+    for (const { date, userId } of candidates) {
+      if (!members.has(userId)) continue;
       const mentions = groups.get(date) ?? [];
-      mentions.push(`<@${row.userId}>`);
+      count++;
+      mentions.push(`<@${userId}>`);
       groups.set(date, mentions);
     }
   }
@@ -34,6 +46,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const followUp = await interaction.followUp({ content, allowedMentions, flags: MessageFlags.Ephemeral });
     autoDismiss(interaction, 60_000, followUp.id);
   }
+  setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.upcoming_count': count });
 }
 
 export default { data, execute };

@@ -1,12 +1,13 @@
 import { ChannelType, PermissionFlagsBits, type Guild, type MessageCreateOptions } from 'discord.js';
 import { eq } from 'drizzle-orm';
-import { Client } from 'pg';
 
 import { getDbClient } from '../../clients/db';
 import { serverChannelsSettings } from '../../clients/db/schema/schema';
+import { sydney } from '../../utils/date';
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
-import { celebrationDate, isCurrentMember, listBirthdays, settingsFor, sydney } from './utils';
+import { getServerChannelSettings } from '../server-settings/utils';
+import { celebrationDate, getCurrentMemberIds, listBirthdays } from './utils';
 
 export async function announcementChannel(guild: Guild, id: string | null | undefined) {
   if (!id) return null;
@@ -64,49 +65,48 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
 
 export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'manual' | 'force', now = new Date()) {
   const { date, time } = sydney(now);
-  if (mode === 'scheduled' && time < '09:00:00') return 'It is before 09:00 in Sydney.';
-  const db = getDbClient();
-  const client = new Client(db.$client.options);
-  await client.connect();
-  let locked = false;
-  try {
-    const { rows } = await client.query<{ locked: boolean }>('select pg_try_advisory_lock(934216, hashtext($1)) as locked', [guild.id]);
-    locked = rows[0].locked;
-    if (!locked) {
-      logger.info('[birthday]: Concurrent run skipped', { guildId: guild.id });
-      return 'Birthday announcements are already running.';
-    }
-    const settings = await settingsFor(guild.id);
-    if (!settings?.birthdayChannel) return 'Birthday announcements are disabled.';
-    if (mode !== 'force' && settings.birthdayProcessedDate === date) {
-      logger.info('[birthday]: Date already processed', { guildId: guild.id });
-      return 'Today’s birthdays were already processed.';
-    }
-    const channel = await announcementChannel(guild, settings.birthdayChannel);
-    if (!channel) {
-      logger.warn('[birthday]: Invalid announcement channel', { guildId: guild.id, channelId: settings.birthdayChannel });
-      return 'The announcement channel is unavailable or the bot lacks permissions.';
-    }
-    const year = Number(date.slice(0, 4));
-    const members: { userId: string; age?: number }[] = [];
-    for (const row of await listBirthdays(guild.id)) {
-      if (celebrationDate(row, year) !== date) continue;
-      if (!(await isCurrentMember(guild, row.userId))) continue;
-      members.push({ userId: row.userId, age: row.showAge && row.birthYear !== null ? year - row.birthYear : undefined });
-    }
-    setSpanAttributes({ 'bot.birthday.eligible_count': members.length, 'discord.guild.id': guild.id, 'discord.channel.id': channel.id });
-    for (const payload of announcementPayloads(members, date)) {
-      if (sydney(new Date()).date !== date) return 'The Sydney date changed before delivery completed.';
-      await channel.send(payload);
-    }
-    await db.update(serverChannelsSettings).set({ birthdayProcessedDate: date }).where(eq(serverChannelsSettings.guildId, guild.id));
-    logger.info('[birthday]: Date processed', { guildId: guild.id, channelId: channel.id, count: members.length });
-    return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';
-  } finally {
-    try {
-      if (locked) await client.query('select pg_advisory_unlock(934216, hashtext($1))', [guild.id]);
-    } finally {
-      await client.end();
-    }
+  if (mode === 'scheduled' && time < '09:00:00') {
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'before_schedule' });
+    return 'It is before 09:00 in Sydney.';
   }
+  const settings = await getServerChannelSettings(guild.id);
+  if (!settings?.birthdayChannel) {
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'disabled' });
+    return 'Birthday announcements are disabled.';
+  }
+  if (mode !== 'force' && settings.birthdayProcessedDate === date) {
+    logger.info('[birthday]: Date already processed', { guildId: guild.id });
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'already_processed' });
+    return 'Today’s birthdays were already processed.';
+  }
+  const channel = await announcementChannel(guild, settings.birthdayChannel);
+  if (!channel) {
+    logger.warn('[birthday]: Invalid announcement channel', { guildId: guild.id, channelId: settings.birthdayChannel });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'invalid_channel' });
+    return 'The announcement channel is unavailable or the bot lacks permissions.';
+  }
+  const year = Number(date.slice(0, 4));
+  const candidates = (await listBirthdays(guild.id)).filter((row) => celebrationDate(row, year) === date);
+  const current = await getCurrentMemberIds(
+    guild,
+    candidates.map(({ userId }) => userId)
+  );
+  const members = candidates
+    .filter(({ userId }) => current.has(userId))
+    .map(({ userId, showAge, birthYear }) => ({
+      userId,
+      age: showAge && birthYear !== null ? year - birthYear : undefined,
+    }));
+  setSpanAttributes({ 'bot.birthday.eligible_count': members.length, 'bot.birthday.announcement_channel_id': channel.id });
+  for (const payload of announcementPayloads(members, date)) {
+    if (sydney(new Date()).date !== date) {
+      setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'date_changed' });
+      return 'The Sydney date changed before delivery completed.';
+    }
+    await channel.send(payload);
+  }
+  await getDbClient().update(serverChannelsSettings).set({ birthdayProcessedDate: date }).where(eq(serverChannelsSettings.guildId, guild.id));
+  setSpanAttributes({ 'bot.birthday.success': true });
+  logger.info('[birthday]: Date processed', { guildId: guild.id, channelId: channel.id, count: members.length });
+  return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';
 }

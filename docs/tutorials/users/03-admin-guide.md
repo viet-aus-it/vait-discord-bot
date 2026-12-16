@@ -57,7 +57,9 @@ Choose a server text channel where the bot can view the channel, send messages a
 
 Use `/birthday-admin test` to preview a single birthday or set `multiple: True` for a group preview. Use `/birthday-admin stats` to check registration counts, settings and the last processed date.
 
-Automatic announcements start at 09:00 Australia/Sydney and can catch up later that local day. Members celebrating today are eligible even if they register or edit their birthday after 09:00. Run `/birthday-admin run` at any Sydney local time to announce today's birthdays in the configured channel. A successful manual run prevents the scheduled job from announcing them again. To resend, set `force: True` and confirm that you want to notify members again.
+Automatic announcements start at 09:00 Australia/Sydney and can catch up later that day. Members who register or edit their birthday after 09:00 are still eligible if today's announcements have not been processed. Run `/birthday-admin run` at any Sydney local time to announce today's birthdays in the configured channel. A successful manual run also marks the date as processed.
+
+If someone registers after today's announcements have been processed, use `/birthday-admin run force:True` and confirm to include them that day. This may notify members who were already celebrated. Otherwise, their registration remains eligible for its next annual celebration.
 
 ### Remove Registrations
 

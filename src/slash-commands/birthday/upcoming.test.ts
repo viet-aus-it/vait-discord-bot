@@ -1,12 +1,12 @@
-import { MessageFlags, type GuildMember, type Message } from 'discord.js';
+import { Collection, MessageFlags, type GuildMember, type Message } from 'discord.js';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { getDbClient } from '../../clients/db';
 import { birthday, user } from '../../clients/db/schema/schema';
+import { sydney } from '../../utils/date';
 import { execute } from './upcoming';
-import { sydney } from './utils';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -14,6 +14,7 @@ chatInputCommandInteractionTest('handles birthday upcoming privately', async ({ 
   await execute(interaction);
   expect(interaction.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(interaction.editReply).toHaveBeenCalledWith({ content: 'No upcoming birthdays.', allowedMentions: { parse: [] } });
+  expect(interaction.guild!.members.fetch).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(60000 - 1);
   expect(interaction.deleteReply).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1);
@@ -25,7 +26,10 @@ chatInputCommandInteractionTest('dismisses every ephemeral upcoming page by its 
   const ids = Array.from({ length: 200 }, (_, index) => String(100_000_000_000_000_000n + BigInt(index)));
   await db.insert(user).values(ids.map((id) => ({ id })));
   await db.insert(birthday).values(ids.map((userId) => ({ userId, day, month, guildId: interaction.guildId! })));
-  interaction.guild!.members.fetch.mockResolvedValue(mockDeep<GuildMember>() as never);
+  const member = mockDeep<GuildMember>();
+  interaction
+    .guild!.members.fetch.mockResolvedValueOnce(new Collection(ids.slice(0, 100).map((id) => [id, member])) as never)
+    .mockResolvedValueOnce(new Collection(ids.slice(100).map((id) => [id, member])) as never);
   const second = mockDeep<Message>();
   second.id = 'page-2';
   const third = mockDeep<Message>();
@@ -34,6 +38,9 @@ chatInputCommandInteractionTest('dismisses every ephemeral upcoming page by its 
   await execute(interaction);
   expect(interaction.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(interaction.followUp).toHaveBeenCalledTimes(2);
+  expect(interaction.guild!.members.fetch).toHaveBeenCalledTimes(2);
+  expect(interaction.guild!.members.fetch).toHaveBeenNthCalledWith(1, { user: ids.slice(0, 100), withPresences: false });
+  expect(interaction.guild!.members.fetch).toHaveBeenNthCalledWith(2, { user: ids.slice(100), withPresences: false });
   const ephemeralPage = { flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
   expect(interaction.followUp).toHaveBeenNthCalledWith(1, expect.objectContaining(ephemeralPage));
   expect(interaction.followUp).toHaveBeenNthCalledWith(2, expect.objectContaining(ephemeralPage));

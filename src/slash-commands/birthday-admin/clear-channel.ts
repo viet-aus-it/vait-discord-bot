@@ -1,14 +1,16 @@
 import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
-import { saveSettings } from '../birthday/utils';
+import { setSpanAttributes } from '../../utils/tracer';
+import { setBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('clear-channel').setDescription('Disable birthday announcements');
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
-  await saveSettings(guild.id, { birthdayChannel: null });
+  await setBirthdayChannel(guild.id, null);
   await interaction.editReply('Birthday announcements disabled.');
+  setSpanAttributes({ 'bot.birthday.success': true });
   autoDismiss(interaction, 5_000);
 }
 

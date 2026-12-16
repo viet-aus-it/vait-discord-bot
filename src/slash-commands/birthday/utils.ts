@@ -2,25 +2,11 @@ import { RESTJSONErrorCodes, DiscordAPIError, type Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 
 import { getDbClient } from '../../clients/db';
-import { birthday, serverChannelsSettings } from '../../clients/db/schema/schema';
+import { birthday } from '../../clients/db/schema/schema';
+import { addCalendarDays } from '../../utils/date';
 import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import { getOrCreateUser } from '../reputation/utils';
-
-export const sydney = (now: Date) => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Australia/Sydney',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const part = (name: string) => parts.find(({ type }) => type === name)!.value;
-  return { date: [part('year'), part('month'), part('day')].join('-'), time: [part('hour'), part('minute'), part('second')].join(':') };
-};
 
 export const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-AU', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, index, 1))
@@ -66,14 +52,6 @@ export async function removeBirthdays(guildId: string, userId?: string) {
     .returning({ userId: birthday.userId });
   return rows.length;
 }
-export const settingsFor = (guildId: string) => getDbClient().query.serverChannelsSettings.findFirst({ where: { guildId } });
-export async function saveSettings(guildId: string, changes: Pick<typeof serverChannelsSettings.$inferInsert, 'birthdayChannel'>) {
-  await getDbClient()
-    .insert(serverChannelsSettings)
-    .values({ guildId, ...changes })
-    .onConflictDoUpdate({ target: serverChannelsSettings.guildId, set: changes });
-}
-
 export function celebrationDate(row: Pick<Birthday, 'day' | 'month'>, year: number) {
   const day = row.month === 2 && row.day === 29 && !leap(year) ? 28 : row.day;
   return [String(year).padStart(4, '0'), String(row.month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
@@ -83,12 +61,10 @@ export function upcomingDate(row: Pick<Birthday, 'day' | 'month'>, today: string
   const year = Number(today.slice(0, 4));
   const thisYear = celebrationDate(row, year);
   const next = thisYear < today ? celebrationDate(row, year + 1) : thisYear;
-  const limit = new Date(today);
-  limit.setUTCDate(limit.getUTCDate() + 30);
-  return next <= limit.toISOString().slice(0, 10) ? next : null;
+  return next <= addCalendarDays(today, 30) ? next : null;
 }
 
-export async function isCurrentMember(guild: Guild, userId: string) {
+async function isCurrentMember(guild: Guild, userId: string) {
   try {
     await guild.members.fetch({ user: userId, force: true });
     return true;
@@ -98,8 +74,23 @@ export async function isCurrentMember(guild: Guild, userId: string) {
   }
 }
 
+export async function getCurrentMemberIds(guild: Guild, userIds: string[]) {
+  const candidates = [...new Set(userIds)];
+  const current = new Set<string>();
+  for (let offset = 0; offset < candidates.length; offset += 100) {
+    const batch = candidates.slice(offset, offset + 100);
+    const members = await guild.members.fetch({ user: batch, withPresences: false });
+    for (const id of batch) {
+      // Discord.js returns the members without the Gateway chunk's not_found field.
+      if (members.has(id) || (await isCurrentMember(guild, id))) current.add(id);
+    }
+  }
+  return current;
+}
+
 export function birthdayError(action: string) {
   const error = new Error('Birthday operation failed');
   recordSpanError(error, `err-birthday-${action}-failed`);
-  logger.error(`[birthday]: ${action} failed`);
+  setSpanAttributes({ 'bot.birthday.success': false });
+  logger.error('[birthday]: Operation failed', { action });
 }

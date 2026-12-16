@@ -37,6 +37,7 @@
     "build:referrals": "dotenvx run -- oxnode --import ./bin/telemetry.ts ./bin/build-referral-list.ts"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
     "@discordjs/rest": "2.0.0",
     "@dotenvx/dotenvx": "^2.32.4",
     "@opentelemetry/api": "^1.9.1",

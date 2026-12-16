@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { sydney } from '../../utils/date';
 import { announcementPayloads } from './announcements';
-import { celebrationDate, parseBirthday, sydney, upcomingDate } from './utils';
+import { celebrationDate, parseBirthday, upcomingDate } from './utils';
 
 describe('birthday dates and announcements', () => {
   it('uses Sydney dates across daylight saving changes', () => {

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { saveSettings, settingsFor } from '../birthday/utils';
+import { setBirthdayChannel, getServerChannelSettings } from '../server-settings/utils';
 import { execute } from './test';
 
 beforeEach(() => vi.useFakeTimers());
@@ -16,11 +16,11 @@ chatInputCommandInteractionTest('handles test and dismisses its result', async (
   channel.permissionsFor.mockReturnValue(new PermissionsBitField(PermissionsBitField.Flags.Administrator));
   Object.assign(interaction.guild!.members, { me: mockDeep<GuildMember>() });
   interaction.guild!.channels.fetch.mockResolvedValue(channel as never);
-  await saveSettings(interaction.guildId!, { birthdayChannel: channel.id });
+  await setBirthdayChannel(interaction.guildId!, channel.id);
   await execute(interaction);
   expect(interaction.editReply).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [], users: [] } }));
   expect(channel.send).not.toHaveBeenCalled();
-  expect((await settingsFor(interaction.guildId!))?.birthdayProcessedDate).toBeNull();
+  expect((await getServerChannelSettings(interaction.guildId!))?.birthdayProcessedDate).toBeNull();
   expect(JSON.stringify(interaction.editReply.mock.calls)).not.toContain('1987');
   await vi.advanceTimersByTimeAsync(60000 - 1);
   expect(interaction.deleteReply).not.toHaveBeenCalled();

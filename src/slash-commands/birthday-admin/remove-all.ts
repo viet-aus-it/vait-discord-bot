@@ -1,6 +1,7 @@
 import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
+import { setSpanAttributes } from '../../utils/tracer';
 import { birthdayError, removeBirthdays } from '../birthday/utils';
 import { confirm } from './confirm';
 
@@ -11,7 +12,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const button = await confirm(interaction, 'Remove all birthday registrations from this server?');
   if (!button) return;
   try {
-    await button.editReply(`Removed ${await removeBirthdays(guild.id)} birthday registration(s).`);
+    const removed = await removeBirthdays(guild.id);
+    await button.editReply(`Removed ${removed} birthday registration(s).`);
+    setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.removed_count': removed });
     autoDismiss(button, 5_000);
   } catch {
     birthdayError('admin');

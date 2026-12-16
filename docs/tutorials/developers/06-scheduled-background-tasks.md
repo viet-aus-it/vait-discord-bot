@@ -122,6 +122,8 @@ docker compose -f docker-compose.production.yml run --rm --no-deps birthday-anno
 
 Confirm the scheduler and Compose file with the deployment owner. See the [Server Admin Guide](../users/03-admin-guide.md#preview-or-run-announcements) for the announcement window.
 
+The job records the Sydney date after successful delivery, so later runs skip that date. A scheduled and manual run that overlap before either records success can both send announcements.
+
 ## Step 5: Add Span Tracing
 
 Wrap your task's main logic in a span to track execution in the OTel pipeline:

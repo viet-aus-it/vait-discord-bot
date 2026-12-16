@@ -1,7 +1,10 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { isAdmin } from '../../utils/permission';
+import { setSpanAttributes } from '../../utils/tracer';
+import { birthdayError } from '../birthday/utils';
 
 export async function confirm(interaction: ChatInputCommandInteraction, prompt: string) {
   const yes = `birthday-yes:${interaction.id}`;
@@ -25,18 +28,27 @@ export async function confirm(interaction: ChatInputCommandInteraction, prompt: 
     .catch(() => null);
   if (!button) {
     await interaction.editReply({ content: 'Confirmation expired.', components: [] });
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'confirmation_expired' });
     return null;
   }
   await button.deferReply({ flags: MessageFlags.Ephemeral });
   await interaction.editReply({ content: 'Confirmation closed.', components: [] });
-  const member = await button.guild?.members.fetch({ user: button.user.id, force: true }).catch(() => null);
+  const memberResult = await Result.safe(button.guild ? button.guild.members.fetch({ user: button.user.id, force: true }) : Promise.resolve(null));
+  if (memberResult.isErr()) {
+    birthdayError('confirmation-member-fetch');
+    await button.editReply('Could not verify administrator permission. Please try again.');
+    return null;
+  }
+  const member = memberResult.unwrap();
   if (!isAdmin(member ?? null) || !button.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     await button.editReply('Administrator permission is required.');
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission_denied' });
     autoDismiss(button, 10_000);
     return null;
   }
   if (button.customId === no) {
     await button.editReply('Cancelled.');
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'cancelled' });
     return null;
   }
   return button;

@@ -2,6 +2,7 @@ import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFl
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { isAdmin } from '../../utils/permission';
+import { setSpanAttributes } from '../../utils/tracer';
 import { birthdayError } from '../birthday/utils';
 import type { SlashCommand } from '../builder';
 import clearChannelCommand from './clear-channel';
@@ -37,6 +38,7 @@ export const execute: SlashCommand['execute'] = async (interaction) => {
       !isAdmin(interaction.inCachedGuild() ? interaction.member : null)
     ) {
       await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
+      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission_denied' });
       autoDismiss(interaction, 10_000);
       return;
     }

@@ -1,6 +1,7 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
+import { setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand } from '../builder';
 import meCommand from './me';
 import removeCommand from './remove';
@@ -23,6 +24,7 @@ export const execute: SlashCommand['execute'] = async (interaction) => {
   try {
     if (!interaction.guildId) {
       await interaction.reply({ content: 'Use this command in a server.', flags: MessageFlags.Ephemeral });
+      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'guild_required' });
       autoDismiss(interaction, 15_000);
       return;
     }
