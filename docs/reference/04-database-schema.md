@@ -68,7 +68,7 @@ Member birthday registration scoped to a server.
 | `showAge`   | Boolean          | Public age preference (default: false), requires a birth year when enabled |
 | `updatedAt` | `timestamptz(3)` | Last registration change (default: now)                                    |
 
-**Primary key:** `(guildId, userId)`. Age is calculated for each celebration.
+**Primary key:** `(guildId, userId)`. The user foreign key restricts deletion and cascades ID updates. The database checks field ranges and requires a birth year for age display. The command validates calendar dates. Age is calculated for each celebration.
 
 ### ServerChannelsSettings
 
@@ -83,7 +83,9 @@ Per-server configuration.
 | `aocKey`                | String?         | Advent of Code session key                            |
 | `aocLeaderboardId`      | String?         | Advent of Code leaderboard ID                         |
 | `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements) |
-| `birthdayProcessedDate` | Date?           | Last processed Sydney calendar date                   |
+| `birthdayProcessedDate` | Date?           | Last successfully processed Sydney calendar date      |
+
+The additive [birthday migration](../../drizzle/20261216003237_birthday/migration.sql) creates `Birthday` and adds the two nullable birthday settings. See the [scheduled task guide](../tutorials/developers/06-scheduled-background-tasks.md#step-4-schedule-it) for deployment.
 
 ### AocLeaderboard
 

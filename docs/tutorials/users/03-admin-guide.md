@@ -43,7 +43,7 @@ Members can then use `/aoc-leaderboard` to see the server's ranking.
 
 These commands require Administrator permission. Command replies, previews and confirmations are private.
 
-Successful settings changes and removals disappear after 5 seconds, permission errors after 10 seconds, and validation messages and manual run results after 15 seconds. Channel details disappear after 30 seconds. Statistics and successful previews disappear after 60 seconds. These timers apply only to private replies.
+Successful settings changes and removals disappear after 5 seconds, permission errors after 10 seconds, and validation messages and manual run results after 15 seconds. Channel details disappear after 30 seconds. Statistics and successful previews disappear after 60 seconds. These timers apply to those private replies. Cancellation, expiry and some error replies have no dismissal timer.
 
 ### Set the Announcement Channel
 
@@ -51,13 +51,17 @@ Successful settings changes and removals disappear after 5 seconds, permission e
 /birthday-admin set-channel channel: #birthdays
 ```
 
-Choose a server text channel where the bot can view the channel, send messages and embed links. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations.
+Choose a server text channel where the bot can view the channel, send messages and embed links. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations and the last processed date.
 
 ### Preview or Run Announcements
 
-Use `/birthday-admin test` to preview a single birthday or set `multiple: True` for a group preview. Use `/birthday-admin stats` to check registration counts, settings and the last processed date.
+Use `/birthday-admin test` to preview a single birthday or set `multiple: True` for a group preview. Previews use sample members and send no channel messages or notifications. Use `/birthday-admin stats` to check settings, the last processed date and counts across all saved registrations. The counts can include departed members.
 
-Automatic announcements start at 09:00 Australia/Sydney and can catch up later that day. Members who register or edit their birthday after 09:00 are still eligible if today's announcements have not been processed. Run `/birthday-admin run` at any Sydney local time to announce today's birthdays in the configured channel. A successful manual run also marks the date as processed.
+The scheduled job runs once daily at 9 AM AEST or 10 AM AEDT. If it fails or misses a day, use `/birthday-admin run` on that Sydney date. There is no automatic same-day retry. Manual runs are available at any Sydney local time, and a successful run marks the date as processed.
+
+Announcements use an English embed and mention only eligible current members. The bot calculates an opted-in member’s age as the celebration year minus the birth year.
+
+Wait for any scheduled run to finish and check the channel before running manually. If both runs start before either marks the date as processed, both may send announcements. A failed run may already have delivered some messages. A successful pass records the date even when nobody is eligible.
 
 If someone registers after today's announcements have been processed, use `/birthday-admin run force:True` and confirm to include them that day. This may notify members who were already celebrated. Otherwise, their registration remains eligible for its next annual celebration.
 
@@ -65,7 +69,7 @@ If someone registers after today's announcements have been processed, use `/birt
 
 Use `/birthday-admin remove user: @someone` to remove one registration, or `/birthday-admin remove-all` to clear the server's registrations while keeping its settings and processing history.
 
-For bulk removal and forced resends, choose **Confirm** or **Cancel** in the private prompt. Only the initiating administrator can confirm, and the prompt expires after 60 seconds.
+For bulk removal and forced resends, choose **Confirm** or **Cancel** in the private prompt. The bot accepts buttons only from the administrator who opened the prompt, checks their permission again and closes the prompt after a choice or 60 seconds.
 
 ## Manage Thread Auto-Bumping
 

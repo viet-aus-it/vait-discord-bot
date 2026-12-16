@@ -1,13 +1,13 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
-import { setSpanAttributes } from '../../utils/tracer';
+import { logger } from '../../utils/logger';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand } from '../builder';
 import meCommand from './me';
 import removeCommand from './remove';
 import setCommand from './set';
 import upcomingCommand from './upcoming';
-import { birthdayError } from './utils';
 
 const data = new SlashCommandBuilder()
   .setName('birthday')
@@ -30,8 +30,15 @@ export const execute: SlashCommand['execute'] = async (interaction) => {
     }
     const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
     await subcommand?.execute(interaction);
-  } catch {
-    birthdayError('command');
+  } catch (error) {
+    recordSpanError(error, 'err-birthday-command-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Command failed', {
+      userId: interaction.user.id,
+      guildId: interaction.guildId,
+      error,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     if (interaction.deferred) await interaction.editReply('Could not complete the birthday command. Please try again.');
     else if (!interaction.replied)
       await interaction.reply({ content: 'Could not complete the birthday command. Please try again.', flags: MessageFlags.Ephemeral });

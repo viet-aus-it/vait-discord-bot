@@ -3,9 +3,8 @@ import { type ButtonInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
-import { setSpanAttributes } from '../../utils/tracer';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import { processBirthdayGuild } from '../birthday/announcements';
-import { birthdayError } from '../birthday/utils';
 import { confirm } from './confirm';
 
 const data = new SlashCommandSubcommandBuilder()
@@ -29,9 +28,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     logger.info('[birthday]: Manual run', { ...execution, outcome });
     await response.editReply(outcome);
     autoDismiss(response, 15_000);
-  } catch {
-    birthdayError('admin');
-    logger.warn('[birthday]: Manual run failed', execution);
+  } catch (error) {
+    recordSpanError(error, 'err-birthday-admin-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Manual run failed', { ...execution, error, stack: error instanceof Error ? error.stack : undefined });
     await response.editReply('Could not complete the birthday admin command. Please try again.');
     autoDismiss(response, 15_000);
   }

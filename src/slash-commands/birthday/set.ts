@@ -12,29 +12,26 @@ import {
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
-import { setSpanAttributes } from '../../utils/tracer';
-import { birthdayError, describeBirthday, getBirthday, months, parseBirthday, saveBirthday } from './utils';
+import { logger } from '../../utils/logger';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import { describeBirthday, getBirthday, months, parseBirthday, saveBirthday } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('set').setDescription('Register or edit your birthday');
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guildId = interaction.guildId!;
   const userId = interaction.user.id;
-  const row = await getBirthday(guildId, userId);
-  setSpanAttributes({ 'bot.birthday.registration_exists': Boolean(row) });
   const customId = `birthday-set:${interaction.id}`;
   const day = new TextInputBuilder().setCustomId('day').setStyle(TextInputStyle.Short).setRequired(true).setMinLength(1).setMaxLength(2);
   const year = new TextInputBuilder().setCustomId('year').setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(4);
-  if (row) day.setValue(String(row.day));
-  if (row?.birthYear != null) year.setValue(String(row.birthYear).padStart(4, '0'));
   const month = new StringSelectMenuBuilder()
     .setCustomId('month')
     .setRequired(true)
-    .addOptions(months.map((label, index) => ({ label, value: String(index + 1), default: row?.month === index + 1 })));
+    .addOptions(months.map((label, index) => ({ label, value: String(index + 1) })));
   const visibility = new StringSelectMenuBuilder()
     .setCustomId('age')
     .setRequired(true)
-    .addOptions({ label: 'No', value: 'no', default: !row?.showAge }, { label: 'Yes', value: 'yes', default: !!row?.showAge });
+    .addOptions({ label: 'No', value: 'no', default: true }, { label: 'Yes', value: 'yes' });
   await interaction.showModal(
     new ModalBuilder()
       .setCustomId(customId)
@@ -74,6 +71,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       return;
     }
     await submission.deferReply({ flags: MessageFlags.Ephemeral });
+    const row = await getBirthday(guildId, userId);
+    setSpanAttributes({ 'bot.birthday.registration_exists': Boolean(row) });
     const saved = await saveBirthday(guildId, userId, values);
     await submission.editReply(`Birthday saved: ${describeBirthday(saved)}`);
     setSpanAttributes({
@@ -82,8 +81,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       'bot.birthday.age_display_enabled': saved.showAge,
     });
     autoDismiss(submission, 5_000);
-  } catch {
-    birthdayError('save');
+  } catch (error) {
+    recordSpanError(error, 'err-birthday-save-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Save failed', { userId, guildId, error, stack: error instanceof Error ? error.stack : undefined });
     if (submission.deferred) await submission.editReply('Could not save your birthday. Please try again.');
     else if (!submission.replied) await submission.reply({ content: 'Could not save your birthday.', flags: MessageFlags.Ephemeral });
   }

@@ -114,15 +114,15 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
-The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, add the job to the existing host crontab with the interval `*/15 * * * *`. Run this command from the deployment directory:
+The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, add the job to the existing host crontab using `0 23 * * *` on a UTC host. It runs at 23:00 UTC, which is 9 AM AEST or 10 AM AEDT on the next Sydney calendar date. Run this command from the deployment directory:
 
 ```sh
 docker compose -f docker-compose.production.yml run --rm --no-deps birthday-announcements
 ```
 
-Confirm the scheduler and Compose file with the deployment owner. See the [Server Admin Guide](../users/03-admin-guide.md#preview-or-run-announcements) for the announcement window.
+Confirm the scheduler and Compose file with the deployment owner. See the [Server Admin Guide](../users/03-admin-guide.md#preview-or-run-announcements) for manual recovery.
 
-The job records the Sydney date after successful delivery, so later runs skip that date. A scheduled and manual run that overlap before either records success can both send announcements.
+The runner and scheduled guild processor skip before 09:00 Australia/Sydney. The host cron determines the launch time. The processor uses the Sydney date and saves it after all messages are sent, including when no members qualify. Normal runs skip a date already processed. A scheduled and manual run that overlap before either records success can both send announcements. The once-daily schedule provides no automatic same-day retry. After a missed or failed run, wait for the scheduled job to finish, check the announcement channel for partial delivery, then use `/birthday-admin run` to recover on the same Sydney date.
 
 ## Step 5: Add Span Tracing
 

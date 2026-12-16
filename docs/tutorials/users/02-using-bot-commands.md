@@ -105,19 +105,19 @@ Set personal reminders that the bot will send you at the scheduled time.
 
 ### Register or Edit Your Birthday
 
-Run `/birthday set` in your server. Enter the day, choose the month, and optionally enter a four-digit birth year. The form rejects invalid calendar dates and future dates. You can register 29 February without entering a year.
+Run `/birthday set` in your server. The form opens with blank day and year fields and no month selected, including when you edit an existing registration. Enter the day, choose the month and optionally enter a four-digit birth year. The bot rejects invalid calendar dates and future dates when a year is supplied. You can register 29 February without a year.
 
-Select **Yes** for **Display age in announcements?** only if you want the bot to announce your age. This requires a valid birth year. For a new registration, the form defaults to **No**. When editing, the form shows your saved values. To clear your year, empty the year field and select **No** before submitting.
+Age display defaults to **No** on each form. Select **Yes** and enter a valid birth year to show your age in announcements. To clear a saved year, re-enter the day and month, leave the year blank and keep **No**. Closing the form, leaving it unsubmitted for two minutes or submitting invalid values leaves your saved registration and preference intact.
 
 ### View or Remove Your Birthday
 
 Use `/birthday me` to check your saved date and age preference, or `/birthday remove` to delete your registration from the current server. Your form and replies are private, including any birth year you entered. Announcements show age only if you opted in, and never display your birth year.
 
-Registration and removal confirmations disappear after 5 seconds. Validation messages disappear after 15 seconds. The `/birthday me` reply disappears after 30 seconds, and each `/birthday upcoming` page disappears 60 seconds after it is sent.
+Successful registration and removal replies are scheduled for deletion after 5 seconds. Validation messages disappear after 15 seconds. The `/birthday me` reply disappears after 30 seconds, and each `/birthday upcoming` page disappears 60 seconds after it is sent.
 
 ### See Upcoming Birthdays
 
-Use `/birthday upcoming` to see this server's birthdays from today through day 30. Members can see the celebration day and month without seeing ages or birth years. The command sends no mention notifications. The bot celebrates 29 February birthdays on 28 February in non-leap years.
+Use `/birthday upcoming` to see current server members' birthdays from today through day 30, inclusive, using the Sydney calendar date. Members can see the celebration day and month without seeing ages or birth years. The command sends no mention notifications. The bot celebrates 29 February birthdays on 28 February in non-leap years.
 
 ## Seasonal: Advent of Code
 

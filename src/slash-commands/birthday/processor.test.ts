@@ -4,7 +4,7 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { sydney } from '../../utils/date';
-import { setBirthdayChannel, getServerChannelSettings } from '../server-settings/utils';
+import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../server-settings/utils';
 import { processBirthdayGuild } from './announcements';
 import { execute } from './index';
 import { saveBirthday } from './utils';
@@ -35,7 +35,7 @@ it('retries failed delivery and skips processed dates unless forced', async () =
   await saveBirthday(guild.id, '123', { day, month, birthYear: year - 32, showAge: true });
   channel.send.mockRejectedValueOnce(new Error('Temporary failure'));
   await expect(processBirthdayGuild(guild, 'manual')).rejects.toThrow('Temporary failure');
-  expect((await getServerChannelSettings(guild.id))?.birthdayProcessedDate).toBeNull();
+  expect((await getBirthdayAnnouncementSettings(guild.id))?.birthdayProcessedDate).toBeNull();
   await expect(processBirthdayGuild(guild, 'manual')).resolves.toBe('Announced 1 birthday(s).');
   expect(channel.send.mock.lastCall?.[0]).toEqual(
     expect.objectContaining({
@@ -43,7 +43,7 @@ it('retries failed delivery and skips processed dates unless forced', async () =
       embeds: [expect.objectContaining({ description: expect.stringContaining('Turning 32!') })],
     })
   );
-  expect((await getServerChannelSettings(guild.id))?.birthdayProcessedDate).toBe(today);
+  expect((await getBirthdayAnnouncementSettings(guild.id))?.birthdayProcessedDate).toBe(today);
   await expect(processBirthdayGuild(guild, 'manual')).resolves.toContain('already processed');
   await expect(processBirthdayGuild(guild, 'force')).resolves.toBe('Announced 1 birthday(s).');
 });
@@ -106,7 +106,7 @@ it('does not send or record a date after an incomplete membership lookup fails, 
 
   await expect(processBirthdayGuild(guild, 'manual')).rejects.toThrow('Discord unavailable');
   expect(channel.send).not.toHaveBeenCalled();
-  expect((await getServerChannelSettings(guild.id))?.birthdayProcessedDate).toBeNull();
+  expect((await getBirthdayAnnouncementSettings(guild.id))?.birthdayProcessedDate).toBeNull();
 
   await expect(processBirthdayGuild(guild, 'manual')).resolves.toBe('Announced 1 birthday(s).');
 });

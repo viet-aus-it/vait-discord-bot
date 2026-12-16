@@ -4,7 +4,7 @@ import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
 import { setSpanAttributes } from '../../utils/tracer';
 import { announcementChannel, announcementPayloads } from '../birthday/announcements';
-import { getServerChannelSettings } from '../server-settings/utils';
+import { getBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('test')
@@ -13,9 +13,9 @@ const data = new SlashCommandSubcommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
-  const settings = await getServerChannelSettings(guild.id);
+  const channelId = await getBirthdayChannel(guild.id);
   const today = sydney(new Date()).date;
-  if (!(await announcementChannel(guild, settings?.birthdayChannel))) {
+  if (!(await announcementChannel(guild, channelId))) {
     await interaction.editReply('Configure a valid announcement channel with the required bot permissions first.');
     setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_channel' });
     autoDismiss(interaction, 15_000);

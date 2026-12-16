@@ -1,18 +1,15 @@
 import { ChannelType, PermissionFlagsBits, type Guild, type MessageCreateOptions } from 'discord.js';
-import { eq } from 'drizzle-orm';
 
-import { getDbClient } from '../../clients/db';
-import { serverChannelsSettings } from '../../clients/db/schema/schema';
 import { sydney } from '../../utils/date';
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
-import { getServerChannelSettings } from '../server-settings/utils';
+import { getBirthdayAnnouncementSettings, setBirthdayProcessedDate } from '../server-settings/utils';
 import { celebrationDate, getCurrentMemberIds, listBirthdays } from './utils';
 
 export async function announcementChannel(guild: Guild, id: string | null | undefined) {
   if (!id) return null;
   const channel = await guild.channels.fetch(id);
-  if (!channel || channel.guildId !== guild.id || channel.type !== ChannelType.GuildText || !guild.members.me) return null;
+  if (!channel || channel.type !== ChannelType.GuildText || !guild.members.me) return null;
   return channel.permissionsFor(guild.members.me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])
     ? channel
     : null;
@@ -69,7 +66,7 @@ export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'ma
     setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'before_schedule' });
     return 'It is before 09:00 in Sydney.';
   }
-  const settings = await getServerChannelSettings(guild.id);
+  const settings = await getBirthdayAnnouncementSettings(guild.id);
   if (!settings?.birthdayChannel) {
     setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'disabled' });
     return 'Birthday announcements are disabled.';
@@ -105,7 +102,7 @@ export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'ma
     }
     await channel.send(payload);
   }
-  await getDbClient().update(serverChannelsSettings).set({ birthdayProcessedDate: date }).where(eq(serverChannelsSettings.guildId, guild.id));
+  await setBirthdayProcessedDate(guild.id, date);
   setSpanAttributes({ 'bot.birthday.success': true });
   logger.info('[birthday]: Date processed', { guildId: guild.id, channelId: channel.id, count: members.length });
   return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';

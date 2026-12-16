@@ -2,9 +2,9 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFla
 import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
+import { logger } from '../../utils/logger';
 import { isAdmin } from '../../utils/permission';
-import { setSpanAttributes } from '../../utils/tracer';
-import { birthdayError } from '../birthday/utils';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 
 export async function confirm(interaction: ChatInputCommandInteraction, prompt: string) {
   const yes = `birthday-yes:${interaction.id}`;
@@ -35,7 +35,15 @@ export async function confirm(interaction: ChatInputCommandInteraction, prompt: 
   await interaction.editReply({ content: 'Confirmation closed.', components: [] });
   const memberResult = await Result.safe(button.guild ? button.guild.members.fetch({ user: button.user.id, force: true }) : Promise.resolve(null));
   if (memberResult.isErr()) {
-    birthdayError('confirmation-member-fetch');
+    const error = memberResult.unwrapErr();
+    recordSpanError(error, 'err-birthday-confirmation-member-fetch-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Confirmation member lookup failed', {
+      adminId: button.user.id,
+      guildId: button.guildId,
+      error,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     await button.editReply('Could not verify administrator permission. Please try again.');
     return null;
   }

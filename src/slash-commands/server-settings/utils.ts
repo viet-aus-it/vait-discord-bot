@@ -1,7 +1,18 @@
+import { eq } from 'drizzle-orm';
+
 import { getDbClient } from '../../clients/db';
 import { serverChannelsSettings } from '../../clients/db/schema/schema';
 
-export const getServerChannelSettings = (guildId: string) => getDbClient().query.serverChannelsSettings.findFirst({ where: { guildId } });
+export const getBirthdayAnnouncementSettings = (guildId: string) =>
+  getDbClient().query.serverChannelsSettings.findFirst({
+    where: { guildId },
+    columns: { birthdayChannel: true, birthdayProcessedDate: true },
+  });
+
+export const getBirthdayChannel = async (guildId: string) => (await getBirthdayAnnouncementSettings(guildId))?.birthdayChannel ?? null;
+
+export const setBirthdayProcessedDate = (guildId: string, birthdayProcessedDate: string) =>
+  getDbClient().update(serverChannelsSettings).set({ birthdayProcessedDate }).where(eq(serverChannelsSettings.guildId, guildId));
 
 export async function setBirthdayChannel(guildId: string, birthdayChannel: string | null) {
   await getDbClient()

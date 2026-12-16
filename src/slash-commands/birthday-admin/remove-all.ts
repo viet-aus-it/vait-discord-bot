@@ -1,8 +1,9 @@
 import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
-import { setSpanAttributes } from '../../utils/tracer';
-import { birthdayError, removeBirthdays } from '../birthday/utils';
+import { logger } from '../../utils/logger';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import { removeBirthdays } from '../birthday/utils';
 import { confirm } from './confirm';
 
 const data = new SlashCommandSubcommandBuilder().setName('remove-all').setDescription('Remove all birthday registrations');
@@ -16,8 +17,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await button.editReply(`Removed ${removed} birthday registration(s).`);
     setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.removed_count': removed });
     autoDismiss(button, 5_000);
-  } catch {
-    birthdayError('admin');
+  } catch (error) {
+    recordSpanError(error, 'err-birthday-admin-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Bulk removal failed', {
+      adminId: interaction.user.id,
+      guildId: guild.id,
+      error,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     await button.editReply('Could not complete the birthday admin command. Please try again.');
   }
 }

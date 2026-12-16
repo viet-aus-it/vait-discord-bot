@@ -52,6 +52,8 @@ Complete reference of all VAIT Discord Bot commands.
 
 ### Birthday
 
+These guild-only commands take no slash command options. Registration and edits use a private modal.
+
 | Command              | Description                                      |
 | -------------------- | ------------------------------------------------ |
 | `/birthday set`      | Register or edit your birthday                   |
@@ -63,7 +65,7 @@ See [Using Bot Commands](../tutorials/users/02-using-bot-commands.md#birthdays) 
 
 ## Admin/Mod Commands
 
-All `/birthday-admin` commands require Administrator permission. Moderator access alone is insufficient.
+All `/birthday-admin` commands are guild-only and require Administrator permission. Moderator access alone is insufficient.
 
 | Command                                       | Description                                                                                |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -83,7 +85,7 @@ All `/birthday-admin` commands require Administrator permission. Moderator acces
 | `/birthday-admin test [multiple]`             | Preview one or more birthdays privately                                                    |
 | `/birthday-admin run [force]`                 | Run today's birthday announcements                                                         |
 
-See the [Server Admin Guide](../tutorials/users/03-admin-guide.md#manage-birthday-celebrations) for setup and confirmation steps.
+`set-channel` requires a server text channel and `remove` requires a Discord user. The optional Boolean options `multiple` and `force` default to false. Bulk removal and forced runs require confirmation. See the [Server Admin Guide](../tutorials/users/03-admin-guide.md#manage-birthday-celebrations) for setup and recovery.
 
 ## Context Menu Commands
 

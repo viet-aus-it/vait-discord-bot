@@ -13,7 +13,7 @@ chatInputCommandInteractionTest('dispatches an administrator command with a priv
   member.permissions.has.mockReturnValue(true);
   interaction.member = member;
   interaction.inCachedGuild.mockReturnValue(true);
-  interaction.memberPermissions?.has.mockReturnValue(true);
+  interaction.memberPermissions?.has.mockReturnValue(false);
   interaction.options.getSubcommand.mockReturnValue('view-channel');
 
   await execute(interaction);

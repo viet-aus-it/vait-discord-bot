@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { getServerChannelSettings } from '../server-settings/utils';
+import { getBirthdayChannel } from '../server-settings/utils';
 import { execute } from './set-channel';
 
 beforeEach(() => vi.useFakeTimers());
@@ -18,7 +18,7 @@ chatInputCommandInteractionTest('handles set-channel and dismisses its result', 
   interaction.guild!.channels.fetch.mockResolvedValue(channel as never);
   interaction.options.getChannel.mockReturnValue(channel as never);
   await execute(interaction);
-  expect((await getServerChannelSettings(interaction.guildId!))?.birthdayChannel).toBe(channel.id);
+  expect(await getBirthdayChannel(interaction.guildId!)).toBe(channel.id);
   expect(JSON.stringify(interaction.editReply.mock.calls)).not.toContain('1987');
   await vi.advanceTimersByTimeAsync(5000 - 1);
   expect(interaction.deleteReply).not.toHaveBeenCalled();

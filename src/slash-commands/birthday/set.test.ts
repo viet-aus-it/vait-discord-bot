@@ -4,8 +4,9 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import * as db from '../../clients/db';
 import { getDbClient } from '../../clients/db';
-import { execute } from './set';
+import { execute } from './index';
 import { getBirthday, saveBirthday } from './utils';
 
 beforeEach(() => vi.useFakeTimers());
@@ -13,10 +14,32 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
+chatInputCommandInteractionTest('shows the modal before any database work and acknowledges submission before reading', async ({ interaction }) => {
+  interaction.options.getSubcommand.mockReturnValue('set');
+  interaction.user.id = 'birthday-member';
+  const modal = mockDeep<ModalSubmitInteraction>();
+  modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : '2000'));
+  modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['no']));
+  const dbClient = vi.spyOn(db, 'getDbClient');
+  let submit!: (modal: ModalSubmitInteraction) => void;
+  interaction.awaitModalSubmit.mockReturnValue(new Promise((resolve) => (submit = resolve)));
+
+  const execution = execute(interaction);
+  expect(interaction.showModal).toHaveBeenCalledOnce();
+  expect(interaction.deferReply).not.toHaveBeenCalled();
+  expect(dbClient).not.toHaveBeenCalled();
+
+  submit(modal);
+  await execution;
+  expect(modal.deferReply).toHaveBeenCalledBefore(dbClient);
+  expect(modal.editReply).toHaveBeenCalledWith('Birthday saved: 29 February 2000. Display age: No.');
+});
+
 chatInputCommandInteractionTest('registers a new member through a private modal', async ({ interaction }) => {
   const span = mockDeep<Span>();
   vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
   interaction.user.id = 'birthday-member';
+  interaction.options.getSubcommand.mockReturnValue('set');
   const modal = mockDeep<ModalSubmitInteraction>();
   modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : '2000'));
   modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['yes']));
@@ -40,6 +63,7 @@ chatInputCommandInteractionTest('rejects visibility without a year without chang
   const span = mockDeep<Span>();
   vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
   interaction.user.id = 'birthday-member';
+  interaction.options.getSubcommand.mockReturnValue('set');
   await saveBirthday(interaction.guildId!, interaction.user.id, { day: 29, month: 2, birthYear: 2000, showAge: true });
   const modal = mockDeep<ModalSubmitInteraction>();
   modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : ''));

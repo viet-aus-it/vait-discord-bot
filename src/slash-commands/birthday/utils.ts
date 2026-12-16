@@ -4,8 +4,6 @@ import { and, eq } from 'drizzle-orm';
 import { getDbClient } from '../../clients/db';
 import { birthday } from '../../clients/db/schema/schema';
 import { addCalendarDays } from '../../utils/date';
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import { getOrCreateUser } from '../reputation/utils';
 
 export const months = Array.from({ length: 12 }, (_, index) =>
@@ -86,11 +84,4 @@ export async function getCurrentMemberIds(guild: Guild, userIds: string[]) {
     }
   }
   return current;
-}
-
-export function birthdayError(action: string) {
-  const error = new Error('Birthday operation failed');
-  recordSpanError(error, `err-birthday-${action}-failed`);
-  setSpanAttributes({ 'bot.birthday.success': false });
-  logger.error('[birthday]: Operation failed', { action });
 }

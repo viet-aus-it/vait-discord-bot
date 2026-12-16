@@ -4,13 +4,13 @@ import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
 import { setSpanAttributes } from '../../utils/tracer';
 import { listBirthdays, upcomingDate } from '../birthday/utils';
-import { getServerChannelSettings } from '../server-settings/utils';
+import { getBirthdayAnnouncementSettings } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('stats').setDescription('View birthday statistics and settings');
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
-  const settings = await getServerChannelSettings(guild.id);
+  const settings = await getBirthdayAnnouncementSettings(guild.id);
   const today = sydney(new Date()).date;
   const rows = await listBirthdays(guild.id);
   const dates = rows.map((row) => upcomingDate(row, today));
@@ -22,7 +22,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       `Today: ${dates.filter((date) => date === today).length}`,
       `Age visibility enabled: ${rows.filter((row) => row.showAge).length}`,
       `Announcements: ${settings?.birthdayChannel ? `enabled in <#${settings.birthdayChannel}>` : 'disabled'}`,
-      'Schedule: 09:00 Australia/Sydney',
+      'Schedule: Daily at 9 AM AEST / 10 AM AEDT',
       `Last processed date: ${settings?.birthdayProcessedDate ?? 'Never'}`,
     ].join('\n')
   );

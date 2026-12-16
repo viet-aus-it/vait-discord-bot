@@ -2,14 +2,14 @@ import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { setSpanAttributes } from '../../utils/tracer';
-import { getServerChannelSettings } from '../server-settings/utils';
+import { getBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('view-channel').setDescription('View the announcement channel');
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = interaction.guild!;
-  const settings = await getServerChannelSettings(guild.id);
-  await interaction.editReply(settings?.birthdayChannel ? `Announcement channel: <#${settings.birthdayChannel}>.` : 'Announcements are disabled.');
+  const channelId = await getBirthdayChannel(guild.id);
+  await interaction.editReply(channelId ? `Announcement channel: <#${channelId}>.` : 'Announcements are disabled.');
   setSpanAttributes({ 'bot.birthday.success': true });
   autoDismiss(interaction, 30_000);
 }

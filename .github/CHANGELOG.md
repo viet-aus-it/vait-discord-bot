@@ -383,7 +383,7 @@ release because Discord API has changed by the time this was released.
 
 ### Added
 
-- Birthday registration, upcoming birthdays, and English announcements with optional age display.
+- Guild birthday registration, upcoming birthdays, and daily English announcements with optional age display. Administrators can configure a channel, preview announcements privately and run them manually.
 
 ### Changed
 
