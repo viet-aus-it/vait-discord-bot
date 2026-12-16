@@ -39,6 +39,33 @@ Configure your server's [Advent of Code](https://adventofcode.com/) leaderboard:
 
 Members can then use `/aoc-leaderboard` to see the server's ranking.
 
+## Manage Birthday Celebrations
+
+These commands require Administrator permission. Command replies, previews and confirmations are private.
+
+Successful settings changes and removals disappear after 5 seconds, permission errors after 10 seconds, and validation messages and manual run results after 15 seconds. Channel details disappear after 30 seconds. Statistics and successful previews disappear after 60 seconds. These timers apply only to private replies.
+
+### Set the Announcement Channel and Language
+
+```
+/birthday-admin set-channel channel: #birthdays
+/birthday-admin set-language language: Vietnamese
+```
+
+Choose a server text channel where the bot can view the channel, send messages and embed links. Choose English (the default) or Vietnamese for announcements. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations.
+
+### Preview or Run Announcements
+
+Use `/birthday-admin test` to preview a single birthday or set `multiple: True` for a group preview. Use `/birthday-admin stats` to check registration counts, settings and the last processed date.
+
+Automatic announcements start at 09:00 Australia/Sydney and can catch up later that local day. Members celebrating today are eligible even if they register or edit their birthday after 09:00. Run `/birthday-admin run` at any Sydney local time to announce today's birthdays in the configured channel. A successful manual run prevents the scheduled job from announcing them again. To resend, set `force: True` and confirm that you want to notify members again.
+
+### Remove Registrations
+
+Use `/birthday-admin remove user: @someone` to remove one registration, or `/birthday-admin remove-all` to clear the server's registrations while keeping its settings and processing history.
+
+For bulk removal and forced resends, choose **Confirm** or **Cancel** in the private prompt. Only the initiating administrator can confirm, and the prompt expires after 60 seconds.
+
 ## Manage Thread Auto-Bumping
 
 Keep important threads active by auto-bumping them on a schedule.

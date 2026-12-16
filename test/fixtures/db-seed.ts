@@ -1,5 +1,5 @@
 import { getDbClient } from '../../src/clients/db';
-import { aocLeaderboard, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/clients/db/schema/schema';
+import { aocLeaderboard, birthday, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/clients/db/schema/schema';
 
 export const seedUser = async (id: string, reputation = 0) => {
   const db = getDbClient();
@@ -33,6 +33,7 @@ export const cleanDb = async () => {
   await db.delete(reputationLog);
   await db.delete(referralCode);
   await db.delete(reminder);
+  await db.delete(birthday);
   await db.delete(user);
   await db.delete(aocLeaderboard);
   await db.delete(serverChannelsSettings);

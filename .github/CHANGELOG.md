@@ -381,6 +381,10 @@ release because Discord API has changed by the time this was released.
 
 ## \[Unreleased\]
 
+### Added
+
+- Birthday registration, upcoming birthdays, and English or Vietnamese announcements with optional age display.
+
 ### Changed
 
 - Migrate our linting and formatting setup from Rome to Biome

@@ -2,6 +2,8 @@ import ask8ball from './8ball';
 import allCap from './all-cap';
 import getAocLeaderboard from './aoc-leaderboard';
 import autobumpThread from './autobump-threads';
+import birthday from './birthday';
+import birthdayAdmin from './birthday-admin';
 import type { SlashCommand } from './builder';
 import cowsayCommand from './cowsay';
 import danhCommand from './danh-someone';
@@ -21,6 +23,8 @@ export const commands: SlashCommand[] = [
   allCap,
   ask8ball,
   autobumpThread,
+  birthday,
+  birthdayAdmin,
   cowsayCommand,
   danhCommand,
   insultCommand,

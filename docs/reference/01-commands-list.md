@@ -50,7 +50,20 @@ Complete reference of all VAIT Discord Bot commands.
 | `/reminder update <id>`             | Update an existing reminder        |
 | `/reminder delete <id>`             | Delete a reminder                  |
 
+### Birthday
+
+| Command              | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `/birthday set`      | Register or edit your birthday                   |
+| `/birthday me`       | View your birthday and age visibility preference |
+| `/birthday remove`   | Remove your birthday registration                |
+| `/birthday upcoming` | View server birthdays from today through day 30  |
+
+See [Using Bot Commands](../tutorials/users/02-using-bot-commands.md#birthdays) for the registration form and privacy settings.
+
 ## Admin/Mod Commands
+
+All `/birthday-admin` commands require Administrator permission. Moderator access alone is insufficient.
 
 | Command                                       | Description                                                                                |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -61,6 +74,17 @@ Complete reference of all VAIT Discord Bot commands.
 | `/server-settings aoc-settings <key> <id>`    | Configure Advent of Code leaderboard tracking                                              |
 | `/autobump-threads`                           | Manage automatic thread bumping                                                            |
 | `/removeuserbyrole <role>`                    | Remove users by role from threads                                                          |
+| `/birthday-admin set-channel <channel>`       | Set the birthday announcement channel                                                      |
+| `/birthday-admin view-channel`                | View the birthday announcement channel                                                     |
+| `/birthday-admin clear-channel`               | Disable birthday announcements                                                             |
+| `/birthday-admin set-language <language>`     | Set the announcement language                                                              |
+| `/birthday-admin remove <user>`               | Remove a member's birthday registration                                                    |
+| `/birthday-admin remove-all`                  | Remove all birthday registrations in the server                                            |
+| `/birthday-admin stats`                       | View birthday statistics and settings                                                      |
+| `/birthday-admin test [multiple]`             | Preview one or more birthdays privately                                                    |
+| `/birthday-admin run [force]`                 | Run today's birthday announcements                                                         |
+
+See the [Server Admin Guide](../tutorials/users/03-admin-guide.md#manage-birthday-celebrations) for setup and confirmation steps.
 
 ## Context Menu Commands
 

@@ -1,6 +1,6 @@
 # Database Schema
 
-[Drizzle](https://orm.drizzle.team/) schema and relationships for the VAIT Discord Bot. The schema is defined in `src/clients/database/schema/schema.ts`.
+[Drizzle](https://orm.drizzle.team/) schema and relationships for the VAIT Discord Bot. The schema is defined in `src/clients/db/schema/schema.ts`.
 
 ## Models
 
@@ -54,18 +54,37 @@ Scheduled reminders for users.
 
 **Indexes:** `id`, `userId`
 
+### Birthday
+
+Member birthday registration scoped to a server.
+
+| Field       | Type             | Description                                                                |
+| ----------- | ---------------- | -------------------------------------------------------------------------- |
+| `guildId`   | String (PK)      | Discord server ID                                                          |
+| `userId`    | String (PK, FK)  | Owner's Discord user ID, references `User.id`                              |
+| `day`       | Int              | Day of birth, 1–31                                                         |
+| `month`     | Int              | Month of birth, 1–12                                                       |
+| `birthYear` | Int?             | Private birth year, positive when supplied                                 |
+| `showAge`   | Boolean          | Public age preference (default: false), requires a birth year when enabled |
+| `updatedAt` | `timestamptz(3)` | Last registration change (default: now)                                    |
+
+**Primary key:** `(guildId, userId)`. Age is calculated for each celebration.
+
 ### ServerChannelsSettings
 
 Per-server configuration.
 
-| Field              | Type            | Description                           |
-| ------------------ | --------------- | ------------------------------------- |
-| `guildId`          | String (unique) | Discord server ID                     |
-| `reminderChannel`  | String?         | Channel ID for reminder notifications |
-| `honeypotChannel`  | String?         | Channel ID for the honeypot trap      |
-| `autobumpThreads`  | String[]        | Thread IDs to automatically bump      |
-| `aocKey`           | String?         | Advent of Code session key            |
-| `aocLeaderboardId` | String?         | Advent of Code leaderboard ID         |
+| Field                   | Type            | Description                                           |
+| ----------------------- | --------------- | ----------------------------------------------------- |
+| `guildId`               | String (unique) | Discord server ID                                     |
+| `reminderChannel`       | String?         | Channel ID for reminder notifications                 |
+| `honeypotChannel`       | String?         | Channel ID for the honeypot trap                      |
+| `autobumpThreads`       | String[]        | Thread IDs to automatically bump                      |
+| `aocKey`                | String?         | Advent of Code session key                            |
+| `aocLeaderboardId`      | String?         | Advent of Code leaderboard ID                         |
+| `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements) |
+| `birthdayLanguage`      | String          | Announcement language, `en` (default) or `vi`         |
+| `birthdayProcessedDate` | Date?           | Last processed Sydney calendar date                   |
 
 ### AocLeaderboard
 
@@ -84,6 +103,7 @@ User 1──* ReputationLog (fromUserId)
 User 1──* ReputationLog (toUserId)
 User 1──* Reminder
 User 1──* ReferralCode
+User 1──* Birthday
 
 ServerChannelsSettings (standalone, keyed by guildId)
 AocLeaderboard (standalone, keyed by guildId)

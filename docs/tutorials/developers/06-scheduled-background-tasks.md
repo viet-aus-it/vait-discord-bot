@@ -114,6 +114,14 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
+The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, configure the host to run this command every 15 minutes from the deployment directory:
+
+```sh
+docker compose -f docker-compose.production.yml run --rm --no-deps birthday-announcements
+```
+
+Confirm the scheduler and Compose file with the deployment owner. See the [Server Admin Guide](../users/03-admin-guide.md#preview-or-run-announcements) for the announcement window.
+
 ## Step 5: Add Span Tracing
 
 Wrap your task's main logic in a span to track execution in the OTel pipeline:
