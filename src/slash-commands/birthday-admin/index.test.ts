@@ -1,4 +1,4 @@
-import { MessageFlags, type GuildMember, type Message } from 'discord.js';
+import { MessageFlags, type GuildMember, type InteractionResponse } from 'discord.js';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -23,12 +23,12 @@ chatInputCommandInteractionTest('dispatches an administrator command with a priv
 });
 chatInputCommandInteractionTest('starts dismissal only after Discord acknowledges the reply', async ({ interaction }) => {
   interaction.memberPermissions?.has.mockReturnValue(false);
-  const reply = mockDeep<Message>();
+  const reply = mockDeep<InteractionResponse>();
   let sent!: () => void;
   interaction.reply.mockImplementation(
     () =>
       new Promise((resolve) => {
-        sent = () => resolve(reply as never);
+        sent = () => resolve(reply);
       })
   );
   const execution = execute(interaction);

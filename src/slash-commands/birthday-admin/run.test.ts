@@ -1,9 +1,11 @@
-import { MessageFlags, type GuildMember, type ButtonInteraction, type Message } from 'discord.js';
+import { ChannelType, MessageFlags, type FetchMemberOptions, type GuildBasedChannel, type GuildMember, type ButtonInteraction, type Message } from 'discord.js';
 import { afterEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { sydney } from '../../utils/date';
 import { getBirthday, saveBirthday } from '../birthday/utils';
+import { setBirthdayChannel, setBirthdayProcessedDate } from '../server-settings/utils';
 import { execute } from './run';
 
 afterEach(() => vi.useRealTimers());
@@ -27,7 +29,7 @@ chatInputCommandInteractionTest('cancels forced resend', async ({ interaction })
   interaction.id = 'confirmation';
   const member = mockDeep<GuildMember>();
   member.permissions.has.mockReturnValue(true);
-  interaction.guild!.members.fetch.mockResolvedValue(member as never);
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(interaction.guild!.members.fetch).mockResolvedValue(member);
   const button = mockDeep<ButtonInteraction>();
   Object.assign(button, { guild: interaction.guild });
   const message = mockDeep<Message>();
@@ -35,7 +37,7 @@ chatInputCommandInteractionTest('cancels forced resend', async ({ interaction })
   interaction.options.getBoolean.mockReturnValue(true);
   button.customId = 'birthday-no:confirmation';
   button.memberPermissions?.has.mockReturnValue(true);
-  message.awaitMessageComponent.mockResolvedValue(button as never);
+  message.awaitMessageComponent.mockResolvedValue(button);
   vi.useFakeTimers();
   await execute(interaction);
   expect(await getBirthday(interaction.guildId!, 'birthday-target')).toBeDefined();
@@ -45,4 +47,31 @@ chatInputCommandInteractionTest('cancels forced resend', async ({ interaction })
   expect(button.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(button.editReply).toHaveBeenCalledWith('Cancelled.');
   expect(button.deleteReply).not.toHaveBeenCalled();
+});
+
+chatInputCommandInteractionTest('processes an already recorded date after force is confirmed', async ({ interaction, channel }) => {
+  const guild = interaction.guild!;
+  channel.id = 'birthday-channel';
+  Object.assign(channel, { type: ChannelType.GuildText });
+  vi.mocked<(id: string) => Promise<GuildBasedChannel | null>>(guild.channels.fetch).mockResolvedValue(channel);
+  const member = mockDeep<GuildMember>();
+  member.permissions.has.mockReturnValue(true);
+  Object.assign(guild.members, { me: member });
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(guild.members.fetch).mockResolvedValue(member);
+  channel.permissionsFor.mockReturnValue(member.permissions);
+  await setBirthdayChannel(guild.id, channel.id);
+  await setBirthdayProcessedDate(guild.id, sydney(new Date()).date);
+  interaction.id = 'confirmation';
+  interaction.options.getBoolean.mockReturnValue(true);
+  const button = mockDeep<ButtonInteraction>();
+  Object.assign(button, { guild });
+  button.customId = 'birthday-yes:confirmation';
+  button.memberPermissions?.has.mockReturnValue(true);
+  const message = mockDeep<Message>();
+  message.awaitMessageComponent.mockResolvedValue(button);
+  interaction.editReply.mockResolvedValueOnce(message);
+
+  await execute(interaction);
+
+  expect(button.editReply).toHaveBeenCalledWith('No eligible birthdays today.');
 });

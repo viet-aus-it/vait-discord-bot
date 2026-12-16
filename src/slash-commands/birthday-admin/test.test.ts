@@ -1,4 +1,4 @@
-import { ChannelType, PermissionsBitField, type GuildMember, type TextChannel } from 'discord.js';
+import { ChannelType, PermissionsBitField, type GuildBasedChannel, type GuildMember, type TextChannel } from 'discord.js';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -15,7 +15,7 @@ chatInputCommandInteractionTest('handles test and dismisses its result', async (
   channel.type = ChannelType.GuildText;
   channel.permissionsFor.mockReturnValue(new PermissionsBitField(PermissionsBitField.Flags.Administrator));
   Object.assign(interaction.guild!.members, { me: mockDeep<GuildMember>() });
-  interaction.guild!.channels.fetch.mockResolvedValue(channel as never);
+  vi.mocked<(id: string) => Promise<GuildBasedChannel | null>>(interaction.guild!.channels.fetch).mockResolvedValue(channel);
   await setBirthdayChannel(interaction.guildId!, channel.id);
   await execute(interaction);
   expect(interaction.editReply).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [], users: [] } }));

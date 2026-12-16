@@ -1,5 +1,5 @@
-import { Collection, DiscordAPIError, RESTJSONErrorCodes, type Guild, type GuildMember } from 'discord.js';
-import { expect, it } from 'vitest';
+import { Collection, DiscordAPIError, RESTJSONErrorCodes, type FetchMemberOptions, type Guild, type GuildMember } from 'discord.js';
+import { expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { getCurrentMemberIds } from './utils';
@@ -18,7 +18,7 @@ it('deduplicates candidates and ignores unrelated members in the response', asyn
       ['111', member],
       ['222', member],
       ['999', member],
-    ]) as never
+    ])
   );
 
   await expect(getCurrentMemberIds(guild, ['111', '111', '222'])).resolves.toEqual(new Set(['111', '222']));
@@ -29,7 +29,7 @@ it('confirms departed members using REST and includes them again after they retu
   const guild = mockDeep<Guild>();
   const member = mockDeep<GuildMember>();
   guild.members.fetch
-    .mockResolvedValueOnce(new Collection([['111', member]]) as never)
+    .mockResolvedValueOnce(new Collection([['111', member]]))
     .mockRejectedValueOnce(
       new DiscordAPIError(
         { code: RESTJSONErrorCodes.UnknownMember, message: 'Unknown Member' },
@@ -44,7 +44,7 @@ it('confirms departed members using REST and includes them again after they retu
       new Collection([
         ['111', member],
         ['222', member],
-      ]) as never
+      ])
     );
 
   await expect(getCurrentMemberIds(guild, ['111', '222'])).resolves.toEqual(new Set(['111']));
@@ -55,7 +55,8 @@ it('confirms departed members using REST and includes them again after they retu
 
 it('recovers a current member omitted from a Gateway result through REST', async () => {
   const guild = mockDeep<Guild>();
-  guild.members.fetch.mockResolvedValueOnce(new Collection() as never).mockResolvedValueOnce(mockDeep<GuildMember>() as never);
+  guild.members.fetch.mockResolvedValueOnce(new Collection());
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(guild.members.fetch).mockResolvedValueOnce(mockDeep<GuildMember>());
   await expect(getCurrentMemberIds(guild, ['111'])).resolves.toEqual(new Set(['111']));
   expect(guild.members.fetch).toHaveBeenNthCalledWith(2, { user: '111', force: true });
 });

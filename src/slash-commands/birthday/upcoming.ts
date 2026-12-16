@@ -1,5 +1,6 @@
 import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
 import { MessageFlags } from 'discord.js';
+import type { MessageMentionOptions } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
@@ -39,14 +40,24 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     if (pages[index].length + line.length + 1 > 2000) pages.push(line);
     else pages[index] += `\n${line}`;
   }
-  const allowedMentions = { parse: [] as [] };
-  await interaction.editReply({ content: lines.length ? pages[0] : 'No upcoming birthdays.', allowedMentions });
+  const allowedMentions: MessageMentionOptions = { parse: [] };
+  await interaction.editReply({
+    content: lines.length ? pages[0] : 'No upcoming birthdays.',
+    allowedMentions,
+  });
   autoDismiss(interaction, 60_000);
   for (const content of pages.slice(1)) {
-    const followUp = await interaction.followUp({ content, allowedMentions, flags: MessageFlags.Ephemeral });
+    const followUp = await interaction.followUp({
+      content,
+      allowedMentions,
+      flags: MessageFlags.Ephemeral,
+    });
     autoDismiss(interaction, 60_000, followUp.id);
   }
-  setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.upcoming_count': count });
+  setSpanAttributes({
+    'bot.birthday.success': true,
+    'bot.birthday.upcoming_count': count,
+  });
 }
 
 export default { data, execute };

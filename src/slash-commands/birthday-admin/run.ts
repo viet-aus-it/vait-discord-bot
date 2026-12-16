@@ -24,7 +24,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
   const execution = { adminId: interaction.user.id, guildId: guild.id, force, time: new Date().toISOString() };
   try {
-    const outcome = await processBirthdayGuild(guild, force ? 'force' : 'manual');
+    const outcome = await processBirthdayGuild(guild, force);
     logger.info('[birthday]: Manual run', { ...execution, outcome });
     await response.editReply(outcome);
     autoDismiss(response, 15_000);

@@ -1,4 +1,4 @@
-import { MessageFlags, type GuildMember, type ButtonInteraction, type Message } from 'discord.js';
+import { MessageFlags, type FetchMemberOptions, type GuildMember, type ButtonInteraction, type Message } from 'discord.js';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -13,14 +13,14 @@ chatInputCommandInteractionTest('handles remove-all and dismisses its result', a
   interaction.id = 'confirmation';
   const member = mockDeep<GuildMember>();
   member.permissions.has.mockReturnValue(true);
-  interaction.guild!.members.fetch.mockResolvedValue(member as never);
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(interaction.guild!.members.fetch).mockResolvedValue(member);
   const button = mockDeep<ButtonInteraction>();
   Object.assign(button, { guild: interaction.guild });
   const message = mockDeep<Message>();
   interaction.editReply.mockResolvedValueOnce(message);
   button.customId = 'birthday-yes:confirmation';
   button.memberPermissions?.has.mockReturnValue(true);
-  message.awaitMessageComponent.mockResolvedValue(button as never);
+  message.awaitMessageComponent.mockResolvedValue(button);
   await execute(interaction);
   expect(button.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(button.editReply).toHaveBeenCalledWith('Removed 1 birthday registration(s).');
@@ -37,14 +37,14 @@ chatInputCommandInteractionTest('cancels bulk removal', async ({ interaction }) 
   interaction.id = 'confirmation';
   const member = mockDeep<GuildMember>();
   member.permissions.has.mockReturnValue(true);
-  interaction.guild!.members.fetch.mockResolvedValue(member as never);
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(interaction.guild!.members.fetch).mockResolvedValue(member);
   const button = mockDeep<ButtonInteraction>();
   Object.assign(button, { guild: interaction.guild });
   const message = mockDeep<Message>();
   interaction.editReply.mockResolvedValueOnce(message);
   button.customId = 'birthday-no:confirmation';
   button.memberPermissions?.has.mockReturnValue(true);
-  message.awaitMessageComponent.mockResolvedValue(button as never);
+  message.awaitMessageComponent.mockResolvedValue(button);
   await execute(interaction);
   expect(await getBirthday(interaction.guildId!, 'birthday-target')).toBeDefined();
   expect(message.awaitMessageComponent).toHaveBeenCalledWith(expect.objectContaining({ time: 60_000 }));
@@ -60,7 +60,7 @@ chatInputCommandInteractionTest('expires bulk removal', async ({ interaction }) 
   interaction.id = 'confirmation';
   const member = mockDeep<GuildMember>();
   member.permissions.has.mockReturnValue(true);
-  interaction.guild!.members.fetch.mockResolvedValue(member as never);
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(interaction.guild!.members.fetch).mockResolvedValue(member);
   const button = mockDeep<ButtonInteraction>();
   Object.assign(button, { guild: interaction.guild });
   const message = mockDeep<Message>();
@@ -79,14 +79,14 @@ chatInputCommandInteractionTest('denies bulk removal after permission loss', asy
   interaction.id = 'confirmation';
   const member = mockDeep<GuildMember>();
   member.permissions.has.mockReturnValue(true);
-  interaction.guild!.members.fetch.mockResolvedValue(member as never);
+  vi.mocked<(options: FetchMemberOptions) => Promise<GuildMember>>(interaction.guild!.members.fetch).mockResolvedValue(member);
   const button = mockDeep<ButtonInteraction>();
   Object.assign(button, { guild: interaction.guild });
   const message = mockDeep<Message>();
   interaction.editReply.mockResolvedValueOnce(message);
   button.customId = 'birthday-yes:confirmation';
   button.memberPermissions?.has.mockReturnValue(false);
-  message.awaitMessageComponent.mockResolvedValue(button as never);
+  message.awaitMessageComponent.mockResolvedValue(button);
   await execute(interaction);
   expect(await getBirthday(interaction.guildId!, 'birthday-target')).toBeDefined();
   expect(message.awaitMessageComponent).toHaveBeenCalledWith(expect.objectContaining({ time: 60_000 }));

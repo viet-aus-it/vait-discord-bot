@@ -22,7 +22,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       `Today: ${dates.filter((date) => date === today).length}`,
       `Age visibility enabled: ${rows.filter((row) => row.showAge).length}`,
       `Announcements: ${settings?.birthdayChannel ? `enabled in <#${settings.birthdayChannel}>` : 'disabled'}`,
-      'Schedule: Daily at 9 AM AEST / 10 AM AEDT',
       `Last processed date: ${settings?.birthdayProcessedDate ?? 'Never'}`,
     ].join('\n')
   );

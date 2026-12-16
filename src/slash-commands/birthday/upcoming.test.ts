@@ -28,8 +28,8 @@ chatInputCommandInteractionTest('dismisses every ephemeral upcoming page by its 
   await db.insert(birthday).values(ids.map((userId) => ({ userId, day, month, guildId: interaction.guildId! })));
   const member = mockDeep<GuildMember>();
   interaction
-    .guild!.members.fetch.mockResolvedValueOnce(new Collection(ids.slice(0, 100).map((id) => [id, member])) as never)
-    .mockResolvedValueOnce(new Collection(ids.slice(100).map((id) => [id, member])) as never);
+    .guild!.members.fetch.mockResolvedValueOnce(new Collection(ids.slice(0, 100).map((id) => [id, member])))
+    .mockResolvedValueOnce(new Collection(ids.slice(100).map((id) => [id, member])));
   const second = mockDeep<Message>();
   second.id = 'page-2';
   const third = mockDeep<Message>();

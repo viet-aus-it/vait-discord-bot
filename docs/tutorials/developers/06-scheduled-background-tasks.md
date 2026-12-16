@@ -122,7 +122,7 @@ docker compose -f docker-compose.production.yml run --rm --no-deps birthday-anno
 
 Confirm the scheduler and Compose file with the deployment owner. See the [Server Admin Guide](../users/03-admin-guide.md#preview-or-run-announcements) for manual recovery.
 
-The runner and scheduled guild processor skip before 09:00 Australia/Sydney. The host cron determines the launch time. The processor uses the Sydney date and saves it after all messages are sent, including when no members qualify. Normal runs skip a date already processed. A scheduled and manual run that overlap before either records success can both send announcements. The once-daily schedule provides no automatic same-day retry. After a missed or failed run, wait for the scheduled job to finish, check the announcement channel for partial delivery, then use `/birthday-admin run` to recover on the same Sydney date.
+The host cron determines when the job runs. Scheduled and normal manual runs use the same Australia/Sydney calendar date and skip a date already processed. The processor saves that date after successful delivery, including when no members qualify. A scheduled and manual run that overlap before either records success can both send announcements. The once-daily schedule provides no automatic same-day retry. After a missed or failed run, wait for the scheduled job to finish, check the announcement channel for partial delivery, then use `/birthday-admin run` to recover on the same Sydney date.
 
 ## Step 5: Add Span Tracing
 

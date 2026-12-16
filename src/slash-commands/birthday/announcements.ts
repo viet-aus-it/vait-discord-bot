@@ -16,7 +16,11 @@ export async function announcementChannel(guild: Guild, id: string | null | unde
 }
 
 export function announcementPayloads(members: { userId: string; age?: number }[], date: string, preview = false) {
-  const footer = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date));
+  const footer = new Intl.DateTimeFormat('en-AU', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(date));
   const payloads: Pick<MessageCreateOptions, 'content' | 'embeds' | 'allowedMentions'>[] = [];
   let mentions: string[] = [];
   let ids: string[] = [];
@@ -29,7 +33,7 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
         {
           title: single ? '🎂 Happy Birthday!' : '🎂 Happy Birthday everyone!',
           description: [
-            single ? 'Today we’re celebrating:' : 'Today we’re celebrating the birthdays of:',
+            single ? "Today we're celebrating:" : "Today we're celebrating the birthdays of:",
             '',
             ...lines,
             '',
@@ -41,7 +45,7 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
           footer: { text: `🎁 VAIT Birthday Celebration • ${footer}` },
         },
       ],
-      allowedMentions: { parse: [] as [], users: preview ? [] : ids },
+      allowedMentions: { parse: [], users: preview ? [] : ids },
     });
     mentions = [];
     ids = [];
@@ -60,26 +64,35 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
   return payloads;
 }
 
-export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'manual' | 'force', now = new Date()) {
-  const { date, time } = sydney(now);
-  if (mode === 'scheduled' && time < '09:00:00') {
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'before_schedule' });
-    return 'It is before 09:00 in Sydney.';
-  }
+export async function processBirthdayGuild(guild: Guild, force = false) {
+  const { date } = sydney(new Date());
   const settings = await getBirthdayAnnouncementSettings(guild.id);
   if (!settings?.birthdayChannel) {
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'disabled' });
+    setSpanAttributes({
+      'bot.birthday.skipped': true,
+      'bot.birthday.skip_reason': 'disabled',
+    });
     return 'Birthday announcements are disabled.';
   }
-  if (mode !== 'force' && settings.birthdayProcessedDate === date) {
+  if (!force && settings.birthdayProcessedDate === date) {
     logger.info('[birthday]: Date already processed', { guildId: guild.id });
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'already_processed' });
-    return 'Today’s birthdays were already processed.';
+    setSpanAttributes({
+      'bot.birthday.skipped': true,
+      'bot.birthday.skip_reason': 'already_processed',
+    });
+    return "Today's birthdays were already processed.";
   }
   const channel = await announcementChannel(guild, settings.birthdayChannel);
   if (!channel) {
-    logger.warn('[birthday]: Invalid announcement channel', { guildId: guild.id, channelId: settings.birthdayChannel });
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'invalid_channel' });
+    logger.warn('[birthday]: Invalid announcement channel', {
+      guildId: guild.id,
+      channelId: settings.birthdayChannel,
+    });
+    setSpanAttributes({
+      'bot.birthday.success': false,
+      'bot.birthday.skipped': true,
+      'bot.birthday.skip_reason': 'invalid_channel',
+    });
     return 'The announcement channel is unavailable or the bot lacks permissions.';
   }
   const year = Number(date.slice(0, 4));
@@ -94,16 +107,26 @@ export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'ma
       userId,
       age: showAge && birthYear !== null ? year - birthYear : undefined,
     }));
-  setSpanAttributes({ 'bot.birthday.eligible_count': members.length, 'bot.birthday.announcement_channel_id': channel.id });
+  setSpanAttributes({
+    'bot.birthday.eligible_count': members.length,
+    'bot.birthday.announcement_channel_id': channel.id,
+  });
   for (const payload of announcementPayloads(members, date)) {
     if (sydney(new Date()).date !== date) {
-      setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'date_changed' });
+      setSpanAttributes({
+        'bot.birthday.skipped': true,
+        'bot.birthday.skip_reason': 'date_changed',
+      });
       return 'The Sydney date changed before delivery completed.';
     }
     await channel.send(payload);
   }
   await setBirthdayProcessedDate(guild.id, date);
   setSpanAttributes({ 'bot.birthday.success': true });
-  logger.info('[birthday]: Date processed', { guildId: guild.id, channelId: channel.id, count: members.length });
+  logger.info('[birthday]: Date processed', {
+    guildId: guild.id,
+    channelId: channel.id,
+    count: members.length,
+  });
   return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';
 }
