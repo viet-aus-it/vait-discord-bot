@@ -83,7 +83,6 @@ Per-server configuration.
 | `aocKey`                | String?         | Advent of Code session key                            |
 | `aocLeaderboardId`      | String?         | Advent of Code leaderboard ID                         |
 | `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements) |
-| `birthdayLanguage`      | String          | Announcement language, `en` (default) or `vi`         |
 | `birthdayProcessedDate` | Date?           | Last processed Sydney calendar date                   |
 
 ### AocLeaderboard

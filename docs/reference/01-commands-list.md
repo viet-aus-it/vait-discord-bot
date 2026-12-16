@@ -77,7 +77,6 @@ All `/birthday-admin` commands require Administrator permission. Moderator acces
 | `/birthday-admin set-channel <channel>`       | Set the birthday announcement channel                                                      |
 | `/birthday-admin view-channel`                | View the birthday announcement channel                                                     |
 | `/birthday-admin clear-channel`               | Disable birthday announcements                                                             |
-| `/birthday-admin set-language <language>`     | Set the announcement language                                                              |
 | `/birthday-admin remove <user>`               | Remove a member's birthday registration                                                    |
 | `/birthday-admin remove-all`                  | Remove all birthday registrations in the server                                            |
 | `/birthday-admin stats`                       | View birthday statistics and settings                                                      |

@@ -1,31 +1,37 @@
+import { Result } from 'oxide.ts';
+
 import { getDiscordClient } from '../src/clients';
-import { disconnectDb, getDbClient } from '../src/clients/db';
+import { disconnectDb } from '../src/clients/db';
 import { processBirthdayGuild } from '../src/slash-commands/birthday/announcements';
 import { birthdayError, sydney } from '../src/slash-commands/birthday/utils';
+import { listBirthdayAnnouncementGuilds } from '../src/slash-commands/server-settings/utils';
 import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
 import { tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-async function run() {
-  if (sydney(new Date()).time < '09:00:00') return;
-  const settings = await getDbClient().query.serverChannelsSettings.findMany({
-    where: { birthdayChannel: { isNotNull: true } },
-    columns: { guildId: true },
-  });
-  if (!settings.length) return;
-  const client = await getDiscordClient({ token: loadEnv().TOKEN });
+async function handleBirthdayAnnouncements(token: string) {
+  if (sydney(new Date()).time < '09:00:00') return 0;
+  const settings = await Result.safe(listBirthdayAnnouncementGuilds());
+  if (settings.isErr()) {
+    birthdayError('list-guilds');
+    return 1;
+  }
+  const guilds = settings.unwrap();
+  if (!guilds.length) return 0;
+
+  const client = await getDiscordClient({ token });
+  let exitCode = 0;
   try {
-    for (const { guildId } of settings) {
-      try {
-        const guild = await client.guilds.fetch(guildId);
-        await processBirthdayGuild(guild, 'scheduled');
-      } catch {
+    for (const { guildId } of guilds) {
+      const result = await Result.safe(client.guilds.fetch(guildId).then((guild) => processBirthdayGuild(guild, 'scheduled')));
+      if (result.isErr()) {
         birthdayError('scheduled-guild');
         logger.warn('[birthday]: Guild processing failed', { guildId });
-        process.exitCode = 1;
+        exitCode = 1;
       }
     }
+    return exitCode;
   } finally {
     await client.destroy();
   }
@@ -34,10 +40,9 @@ async function run() {
 logger.info('[birthday]: Scheduled job started');
 void tracer.startActiveSpan('birthdayAnnouncements', async (span) => {
   try {
-    await run();
-  } catch {
-    birthdayError('scheduled-job');
-    process.exitCode = 1;
+    const result = await Result.safe((async () => handleBirthdayAnnouncements(loadEnv().TOKEN))());
+    if (result.isErr()) birthdayError('scheduled-job');
+    process.exitCode = result.unwrapOr(1);
   } finally {
     logger.info('[birthday]: Scheduled job completed');
     span.end();

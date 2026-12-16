@@ -114,7 +114,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
-The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, configure the host to run this command every 15 minutes from the deployment directory:
+The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, add the job to the existing host crontab with the interval `*/15 * * * *`. Run this command from the deployment directory:
 
 ```sh
 docker compose -f docker-compose.production.yml run --rm --no-deps birthday-announcements

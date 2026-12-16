@@ -1,8 +1,11 @@
+import { ROOT_CONTEXT, SpanStatusCode, trace, type Span } from '@opentelemetry/api';
 import { DiscordAPIError, RESTJSONErrorCodes } from 'discord.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
 
 import { autoDismiss } from './auto-dismiss';
 import { logger } from './logger';
+import { tracer } from './tracer';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -21,8 +24,9 @@ it('deletes the reply once after the delay without keeping Node running', async 
   expect(deleteReply).toHaveBeenCalledExactlyOnceWith('@original');
 });
 
-it('ignores an already-deleted reply and logs other failures', async () => {
+it('ignores an already-deleted reply', async () => {
   const warn = vi.spyOn(logger, 'warn').mockImplementation(() => logger);
+  const activeSpan = vi.spyOn(trace, 'getActiveSpan');
   const error = new DiscordAPIError(
     { message: 'Unknown Message', code: RESTJSONErrorCodes.UnknownMessage },
     RESTJSONErrorCodes.UnknownMessage,
@@ -34,7 +38,19 @@ it('ignores an already-deleted reply and logs other failures', async () => {
   autoDismiss({ deleteReply: vi.fn().mockRejectedValue(error) }, 1_000);
   await vi.advanceTimersByTimeAsync(1_000);
   expect(warn).not.toHaveBeenCalled();
-  autoDismiss({ deleteReply: vi.fn().mockRejectedValue(new Error('Network error')) }, 1_000);
+  expect(activeSpan).not.toHaveBeenCalled();
+});
+
+it('traces and logs unexpected deletion failures without recording raw exception text', async () => {
+  const span = mockDeep<Span>();
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => logger);
+  vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
+  const start = vi.spyOn(tracer, 'startActiveSpan').mockImplementation((_name, _options, _context, callback) => callback(span));
+  autoDismiss({ deleteReply: vi.fn().mockRejectedValue(new Error('A private request URL')) }, 1_000);
   await vi.advanceTimersByTimeAsync(1_000);
+  expect(start).toHaveBeenCalledWith('autoDismiss.deleteReply', {}, ROOT_CONTEXT, expect.any(Function));
+  expect(span.setStatus).toHaveBeenCalledWith({ code: SpanStatusCode.ERROR, message: 'Error: Could not delete interaction reply' });
+  expect(span.setAttribute).toHaveBeenCalledWith('error.type', 'err-auto-dismiss-delete-failed');
+  expect(span.end).toHaveBeenCalledOnce();
   expect(warn).toHaveBeenCalledOnce();
 });

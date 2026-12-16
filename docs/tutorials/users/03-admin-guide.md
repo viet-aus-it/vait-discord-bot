@@ -45,14 +45,13 @@ These commands require Administrator permission. Command replies, previews and c
 
 Successful settings changes and removals disappear after 5 seconds, permission errors after 10 seconds, and validation messages and manual run results after 15 seconds. Channel details disappear after 30 seconds. Statistics and successful previews disappear after 60 seconds. These timers apply only to private replies.
 
-### Set the Announcement Channel and Language
+### Set the Announcement Channel
 
 ```
 /birthday-admin set-channel channel: #birthdays
-/birthday-admin set-language language: Vietnamese
 ```
 
-Choose a server text channel where the bot can view the channel, send messages and embed links. Choose English (the default) or Vietnamese for announcements. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations.
+Choose a server text channel where the bot can view the channel, send messages and embed links. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations.
 
 ### Preview or Run Announcements
 

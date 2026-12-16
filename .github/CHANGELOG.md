@@ -383,7 +383,7 @@ release because Discord API has changed by the time this was released.
 
 ### Added
 
-- Birthday registration, upcoming birthdays, and English or Vietnamese announcements with optional age display.
+- Birthday registration, upcoming birthdays, and English announcements with optional age display.
 
 ### Changed
 

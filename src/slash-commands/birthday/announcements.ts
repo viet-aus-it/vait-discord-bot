@@ -17,9 +17,8 @@ export async function announcementChannel(guild: Guild, id: string | null | unde
     : null;
 }
 
-export function announcementPayloads(members: { userId: string; age?: number }[], date: string, language: 'en' | 'vi', preview = false) {
-  const vi = language === 'vi';
-  const footer = new Intl.DateTimeFormat(vi ? 'vi-VN' : 'en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date));
+export function announcementPayloads(members: { userId: string; age?: number }[], date: string, preview = false) {
+  const footer = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date));
   const payloads: Pick<MessageCreateOptions, 'content' | 'embeds' | 'allowedMentions'>[] = [];
   let mentions: string[] = [];
   let ids: string[] = [];
@@ -30,21 +29,15 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
       content: `🎉 ${mentions.join(' ')}`,
       embeds: [
         {
-          title: vi
-            ? single
-              ? '🎂 Chúc mừng sinh nhật bạn!'
-              : '🎂 Chúc mừng sinh nhật mọi người!'
-            : single
-              ? '🎂 Happy Birthday!'
-              : '🎂 Happy Birthday everyone!',
+          title: single ? '🎂 Happy Birthday!' : '🎂 Happy Birthday everyone!',
           description: [
-            vi ? 'Hôm nay chúng ta cùng chúc mừng sinh nhật:' : single ? 'Today we’re celebrating:' : 'Today we’re celebrating the birthdays of:',
+            single ? 'Today we’re celebrating:' : 'Today we’re celebrating the birthdays of:',
             '',
             ...lines,
             '',
-            vi ? 'Chúc bạn luôn vui vẻ, mạnh khoẻ và có thật nhiều bánh! 🥳' : 'Wishing you happiness, good health and plenty of cake! 🥳',
+            'Wishing you happiness, good health and plenty of cake! 🥳',
             '',
-            vi ? 'Thân mến từ cộng đồng VAIT. ❤️' : 'Best wishes from the VAIT community. ❤️',
+            'Best wishes from the VAIT community. ❤️',
           ].join('\n'),
           color: 0xffa45b,
           footer: { text: `🎁 VAIT Birthday Celebration • ${footer}` },
@@ -58,7 +51,7 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
   };
   for (const [index, member] of members.entries()) {
     const mention = preview ? `Sample member ${index + 1}` : `<@${member.userId}>`;
-    const line = `🎈 ${mention}${member.age === undefined ? '' : vi ? ` • Tròn ${member.age} tuổi!` : ` • Turning ${member.age}!`}`;
+    const line = `🎈 ${mention}${member.age === undefined ? '' : ` • Turning ${member.age}!`}`;
     if (ids.length && (mentions.join(' ').length + mention.length + 4 > 2000 || lines.join('\n').length + line.length + 300 > 4096 || ids.length === 100))
       flush();
     mentions.push(mention);
@@ -102,7 +95,7 @@ export async function processBirthdayGuild(guild: Guild, mode: 'scheduled' | 'ma
       members.push({ userId: row.userId, age: row.showAge && row.birthYear !== null ? year - row.birthYear : undefined });
     }
     setSpanAttributes({ 'bot.birthday.eligible_count': members.length, 'discord.guild.id': guild.id, 'discord.channel.id': channel.id });
-    for (const payload of announcementPayloads(members, date, settings.birthdayLanguage)) {
+    for (const payload of announcementPayloads(members, date)) {
       if (sydney(new Date()).date !== date) return 'The Sydney date changed before delivery completed.';
       await channel.send(payload);
     }

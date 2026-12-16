@@ -25,14 +25,17 @@ describe('birthday dates and announcements', () => {
   });
 
   it('shows only supplied ages and only mentions intended users', () => {
-    const [payload] = announcementPayloads([{ userId: '123', age: 31 }, { userId: '456' }], '2026-02-28', 'en');
+    const [payload] = announcementPayloads([{ userId: '123', age: 31 }, { userId: '456' }], '2026-02-28');
     expect(payload.allowedMentions).toEqual({ parse: [], users: ['123', '456'] });
     expect(JSON.stringify(payload)).toContain('Turning 31!');
     expect(JSON.stringify(payload)).not.toContain('1995');
     expect(JSON.stringify(payload)).not.toContain('<@456> • Turning');
-    const [preview] = announcementPayloads([{ userId: '123', age: 31 }], '2026-02-28', 'vi', true);
+  });
+
+  it('keeps sample previews private and free of mentions', () => {
+    const [preview] = announcementPayloads([{ userId: '123', age: 31 }], '2026-02-28', true);
     expect(preview.allowedMentions?.users).toEqual([]);
-    expect(JSON.stringify(preview)).toContain('Tròn 31 tuổi');
+    expect(JSON.stringify(preview)).toContain('Turning 31!');
     expect(JSON.stringify(preview)).not.toContain('<@');
   });
 });

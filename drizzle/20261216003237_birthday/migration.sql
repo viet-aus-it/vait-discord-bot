@@ -14,7 +14,5 @@ CREATE TABLE "Birthday" (
 );
 --> statement-breakpoint
 ALTER TABLE "ServerChannelsSettings" ADD COLUMN "birthdayChannel" text;--> statement-breakpoint
-ALTER TABLE "ServerChannelsSettings" ADD COLUMN "birthdayLanguage" text DEFAULT 'en' NOT NULL;--> statement-breakpoint
 ALTER TABLE "ServerChannelsSettings" ADD COLUMN "birthdayProcessedDate" date;--> statement-breakpoint
-ALTER TABLE "Birthday" ADD CONSTRAINT "Birthday_userId_User_id_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;--> statement-breakpoint
-ALTER TABLE "ServerChannelsSettings" ADD CONSTRAINT "birthday_language_check" CHECK ("birthdayLanguage" in ('en', 'vi'));
+ALTER TABLE "Birthday" ADD CONSTRAINT "Birthday_userId_User_id_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

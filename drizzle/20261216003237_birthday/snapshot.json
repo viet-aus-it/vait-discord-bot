@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "c2648322-8033-463b-ae81-1ab6d845c462",
+  "id": "cc81cabc-68c7-4a02-83c9-a5b647129ed1",
   "prevIds": ["02f96c70-8856-4de6-90c4-373a4b5c68f8"],
   "ddl": [
     {
@@ -476,19 +476,6 @@
       "table": "ServerChannelsSettings"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'en'",
-      "generated": null,
-      "identity": null,
-      "name": "birthdayLanguage",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
-    },
-    {
       "type": "date",
       "typeSchema": null,
       "notNull": false,
@@ -806,13 +793,6 @@
       "entityType": "checks",
       "schema": "public",
       "table": "Birthday"
-    },
-    {
-      "value": "\"birthdayLanguage\" in ('en', 'vi')",
-      "name": "birthday_language_check",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
     }
   ],
   "renames": []

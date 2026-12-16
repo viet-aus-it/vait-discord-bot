@@ -1,0 +1,43 @@
+import { MessageFlags, type ModalSubmitInteraction } from 'discord.js';
+import { afterEach, beforeEach, expect, vi } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
+
+import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { getDbClient } from '../../clients/db';
+import { execute } from './set';
+import { getBirthday, saveBirthday } from './utils';
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+chatInputCommandInteractionTest('registers a new member through a private modal', async ({ interaction }) => {
+  interaction.user.id = 'birthday-member';
+  const modal = mockDeep<ModalSubmitInteraction>();
+  modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : '2000'));
+  modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['yes']));
+  interaction.awaitModalSubmit.mockResolvedValue(modal);
+  expect(await getDbClient().query.user.findFirst({ where: { id: interaction.user.id } })).toBeUndefined();
+  await execute(interaction);
+  expect(interaction.showModal).toHaveBeenCalledOnce();
+  expect(modal.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
+  expect(modal.editReply).toHaveBeenCalledWith('Birthday saved: 29 February 2000. Display age: Yes.');
+  expect(await getBirthday(interaction.guildId!, interaction.user.id)).toMatchObject({ birthYear: 2000, showAge: true });
+  await vi.advanceTimersByTimeAsync(4_999);
+  expect(modal.deleteReply).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(modal.deleteReply).toHaveBeenCalledOnce();
+});
+chatInputCommandInteractionTest('rejects visibility without a year without changing saved consent', async ({ interaction }) => {
+  interaction.user.id = 'birthday-member';
+  await saveBirthday(interaction.guildId!, interaction.user.id, { day: 29, month: 2, birthYear: 2000, showAge: true });
+  const modal = mockDeep<ModalSubmitInteraction>();
+  modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : ''));
+  modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['yes']));
+  interaction.awaitModalSubmit.mockResolvedValue(modal);
+  await execute(interaction);
+  expect(modal.reply).toHaveBeenCalledWith({ content: 'Enter a birth year to display your age, or select No.', flags: MessageFlags.Ephemeral });
+  expect(await getBirthday(interaction.guildId!, interaction.user.id)).toMatchObject({ birthYear: 2000, showAge: true });
+  await vi.advanceTimersByTimeAsync(14_999);
+  expect(modal.deleteReply).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(modal.deleteReply).toHaveBeenCalledOnce();
+});

@@ -67,10 +67,7 @@ export async function removeBirthdays(guildId: string, userId?: string) {
   return rows.length;
 }
 export const settingsFor = (guildId: string) => getDbClient().query.serverChannelsSettings.findFirst({ where: { guildId } });
-export async function saveSettings(
-  guildId: string,
-  changes: Pick<Partial<typeof serverChannelsSettings.$inferInsert>, 'birthdayChannel' | 'birthdayLanguage'>
-) {
+export async function saveSettings(guildId: string, changes: Pick<typeof serverChannelsSettings.$inferInsert, 'birthdayChannel'>) {
   await getDbClient()
     .insert(serverChannelsSettings)
     .values({ guildId, ...changes })

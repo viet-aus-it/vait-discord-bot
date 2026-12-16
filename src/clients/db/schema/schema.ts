@@ -94,16 +94,12 @@ export const serverChannelsSettings = pgTable(
     aocLeaderboardId: text(),
     honeypotChannel: text(),
     birthdayChannel: text(),
-    birthdayLanguage: text({ enum: ['en', 'vi'] })
-      .notNull()
-      .default('en'),
     birthdayProcessedDate: date(),
   },
   (table) => [
     index('ServerChannelsSettings_guildId_idx').using('btree', table.guildId.asc().nullsLast()),
     uniqueIndex('ServerChannelsSettings_guildId_key').using('btree', table.guildId.asc().nullsLast()),
     uniqueIndex('ServerChannelsSettings_reminderChannel_key').using('btree', table.reminderChannel.asc().nullsLast()),
-    check('birthday_language_check', sql`${table.birthdayLanguage} in ('en', 'vi')`),
   ]
 );
 

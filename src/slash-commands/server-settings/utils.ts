@@ -1,6 +1,12 @@
 import { getDbClient } from '../../clients/db';
 import { serverChannelsSettings } from '../../clients/db/schema/schema';
 
+export const listBirthdayAnnouncementGuilds = () =>
+  getDbClient().query.serverChannelsSettings.findMany({
+    where: { birthdayChannel: { isNotNull: true } },
+    columns: { guildId: true },
+  });
+
 export const setReminderChannel = async (guildId: string, channelId: string) => {
   const db = getDbClient();
   const [settings] = await db

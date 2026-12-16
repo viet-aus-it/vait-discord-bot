@@ -54,7 +54,6 @@ it('serialises scheduled and manual runs and retries a failed delivery', async (
 });
 
 chatInputCommandInteractionTest('includes late registrations and updates in upcoming, manual, forced and delayed scheduled runs', async ({ interaction }) => {
-  vi.useFakeTimers({ toFake: ['Date'] });
   try {
     const { guild, channel } = announcementGuild(interaction.guildId!);
     const scheduled = announcementGuild('scheduled-birthdays');
