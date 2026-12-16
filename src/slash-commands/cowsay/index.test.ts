@@ -57,7 +57,7 @@ describe('cowsay test', () => {
 
         await cowsay(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
-        expect(interaction.reply).toBeCalledWith('Cannot fetch latest message. Please try again later.');
+        expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
       });
 
       chatInputCommandInteractionTest('It should refer to previous message', async ({ interaction, message }) => {

@@ -16,7 +16,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value.length).toEqual(1);
   });
 
@@ -26,7 +26,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value.length).toEqual(0);
   });
 
@@ -36,7 +36,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value).toMatchInlineSnapshot(`
       [
         {
@@ -107,7 +107,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toBeCalledWith(`No service named ${service}, ask the admin to add it`);
+    expect(interaction.reply).toHaveBeenCalledWith(`No service named ${service}, ask the admin to add it`);
   });
 
   chatInputCommandInteractionTest('should return INVALID_DATE error when provide invalid expiry date format', async ({ interaction }) => {
@@ -121,7 +121,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toBeCalledWith('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
+    expect(interaction.reply).toHaveBeenCalledWith('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
   });
 
   chatInputCommandInteractionTest('should return EXPIRED_DATE error when expiry date is in the past', async ({ interaction }) => {
@@ -135,7 +135,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toBeCalledWith('expiry_date has already expired');
+    expect(interaction.reply).toHaveBeenCalledWith('expiry_date has already expired');
   });
 
   chatInputCommandInteractionTest('should block adding referral code if the user already has one', async ({ interaction }) => {
@@ -168,7 +168,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toBeCalledWith(`You have already entered the referral code for ${services[0]}.`);
+    expect(interaction.reply).toHaveBeenCalledWith(`You have already entered the referral code for ${services[0]}.`);
   });
 
   chatInputCommandInteractionTest('should create a new referral code', async ({ interaction }) => {

@@ -14,7 +14,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value.length).toEqual(1);
   });
 
@@ -24,7 +24,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value.length).toEqual(0);
   });
 
@@ -34,7 +34,7 @@ describe('autocomplete', () => {
 
     await autocomplete(interaction);
 
-    expect(interaction.respond).toBeCalledWith(respondInput);
+    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
     expect(respondInput.value).toMatchInlineSnapshot(`
       [
         {
