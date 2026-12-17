@@ -1,91 +1,20 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
-import { z } from 'zod';
 
 import { logger } from '../../utils/logger';
-import { getRandomIntInclusive } from '../../utils/random';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand, SlashCommandHandler } from '../builder';
+import { fetchComic, XKCD_URL } from './fetch-comic';
 
-const XKCD_URL = 'https://xkcd.com/';
-const MISSING_COMIC = 404;
-const RANDOM_ATTEMPTS = 3;
-const LATEST_CACHE_TTL_MS = 60 * 60 * 1000;
-const REQUEST_TIMEOUT_MS = 5000;
-
-const comicNumber = z.int().positive();
-const latestComicSchema = z.object({ num: comicNumber });
-const comicSchema = latestComicSchema
-  .extend({
-    title: z.string().min(1),
-    alt: z.string(),
-    img: z.url({ protocol: /^https$/ }),
-    year: z.string().regex(/^\d{4}$/),
-    month: z.string().regex(/^\d{1,2}$/),
-    day: z.string().regex(/^\d{1,2}$/),
-  })
-  .transform(({ year, month, day, ...comic }) => ({
-    ...comic,
-    published: `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`,
-  }))
-  .refine(({ published }) => z.iso.date().safeParse(published).success, {
-    message: 'Invalid comic publication date',
-  });
-
-let latestComic: { number: number; expiresAt: number } | undefined;
+const EMBED_TITLE_LIMIT = 256;
+const EMBED_DESCRIPTION_LIMIT = 4096;
+const EMBED_COLOUR = 0xffa45b;
 
 const data = new SlashCommandBuilder()
   .setName('xkcd')
   .setDescription('Share a random or specific XKCD comic')
   .setContexts(InteractionContextType.Guild)
   .addIntegerOption((option) => option.setName('number').setDescription('Comic number').setMinValue(1));
-
-async function fetchComicResponse(number?: number) {
-  const url = number === undefined ? `${XKCD_URL}info.0.json` : `${XKCD_URL}${number}/info.0.json`;
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  if (!response.ok && !(number !== undefined && response.status === 404)) {
-    throw new Error(`XKCD returned HTTP ${response.status} for ${url}`);
-  }
-  return response;
-}
-
-async function getLatestNumber() {
-  if (latestComic && Date.now() < latestComic.expiresAt) return latestComic.number;
-  const response = await fetchComicResponse();
-  const { num } = latestComicSchema.parse(await response.json());
-  latestComic = { number: num, expiresAt: Date.now() + LATEST_CACHE_TTL_MS };
-  return num;
-}
-
-function randomComicNumber(latest: number) {
-  const pick = getRandomIntInclusive(1, latest >= MISSING_COMIC ? latest - 1 : latest);
-  return pick >= MISSING_COMIC ? pick + 1 : pick;
-}
-
-async function getComic(requested: number | null) {
-  if (requested !== null && !comicNumber.safeParse(requested).success) {
-    return { error: 'Enter a whole comic number of 1 or higher.' };
-  }
-  if (requested === MISSING_COMIC) return { error: 'XKCD #404 does not exist.' };
-
-  const latest = await getLatestNumber();
-  if (requested !== null && requested > latest) return { error: `The latest available XKCD comic is #${latest}.` };
-
-  const attempts = requested === null ? RANDOM_ATTEMPTS : 1;
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    const number = requested ?? randomComicNumber(latest);
-    const response = await fetchComicResponse(number);
-    if (response.status === 404) continue;
-    const comic = comicSchema.parse(await response.json());
-    if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
-    return { comic };
-  }
-
-  if (requested !== null) return { error: `I couldn't find XKCD #${requested}.` };
-  throw new Error(`Random XKCD selection returned HTTP 404 on all ${RANDOM_ATTEMPTS} attempts`);
-}
 
 function limitText(text: string, limit: number) {
   return text.length > limit ? `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, '')}…` : text;
@@ -99,7 +28,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     'bot.xkcd.requested_number': requested ?? undefined,
   });
 
-  const result = await Result.safe(getComic(requested));
+  const result = await Result.safe(fetchComic(requested));
   if (result.isErr()) {
     const error = result.unwrapErr();
     recordSpanError(error, 'err-xkcd-fetch-failed');
@@ -123,16 +52,15 @@ export const execute: SlashCommandHandler = async (interaction) => {
   }
 
   const embed = new EmbedBuilder()
-    .setTitle(limitText(`#${comic.num}: ${comic.title}`, 256))
+    .setTitle(limitText(`#${comic.num}: ${comic.title}`, EMBED_TITLE_LIMIT))
     .setURL(`${XKCD_URL}${comic.num}/`)
     .setImage(comic.img)
-    .setColor(0xffa45b)
+    .setColor(EMBED_COLOUR)
     .setFooter({ text: `XKCD • Published ${comic.published}` });
-  if (comic.alt) embed.setDescription(limitText(comic.alt, 4096));
+  if (comic.alt) embed.setDescription(limitText(comic.alt, EMBED_DESCRIPTION_LIMIT));
 
   await interaction.editReply({
     embeds: [embed],
-    allowedMentions: { parse: [] },
   });
 
   setSpanAttributes({
@@ -141,4 +69,9 @@ export const execute: SlashCommandHandler = async (interaction) => {
   });
 };
 
-export default { data, execute } satisfies SlashCommand;
+const command: SlashCommand = {
+  data,
+  execute,
+};
+
+export default command;

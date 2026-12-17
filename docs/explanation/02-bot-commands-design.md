@@ -8,7 +8,7 @@ Commands are grouped by purpose to serve the VAIT community:
 
 ### Fun Commands
 
-Lightweight, stateless commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `danh-someone`, `insult`, `mock-someone`, `powerball`, `quote-of-the-day`.
+Lightweight, stateless commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `danh-someone`, `insult`, `mock-someone`, `powerball`, `quote-of-the-day`, `xkcd`.
 
 These commands have no database dependency, making them simple to implement and test. They exist to keep the community chat lively.
 

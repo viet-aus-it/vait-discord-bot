@@ -28,7 +28,7 @@ This approach trades some type safety (mocked properties may not match runtime b
 
 ## Why MSW Over Mocking Fetch
 
-External API calls (weather, Advent of Code) are intercepted by [MSW](https://mswjs.io/) at the network level rather than mocking `fetch` directly. MSW catches issues with URL construction, headers, and request/response serialisation that direct mocking would miss.
+External API calls (weather, Advent of Code, Quote of the Day and XKCD) are intercepted by [MSW](https://mswjs.io/) at the network level rather than mocking `fetch` directly. MSW catches issues with URL construction, headers, and request/response serialisation that direct mocking would miss.
 
 The trade-off is a slightly more complex setup (mock server lifecycle), but the MSW server is managed automatically by the test infrastructure.
 
