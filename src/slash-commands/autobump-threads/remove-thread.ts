@@ -11,7 +11,7 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('Remove thread from autobump list')
   .addChannelOption((option) => option.setName('thread').setDescription('thread not to be auto-bumped').setRequired(true));
 
-export const removeAutobumpThreadCommand: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
   const thread = interaction.options.getChannel('thread', true);
   logger.info(`[remove-autobump-thread]: Removing thread ${thread.id} from autobump list for guild ${guildId}`);
@@ -34,7 +34,7 @@ export const removeAutobumpThreadCommand: SlashCommandHandler = async (interacti
 
 const command: Subcommand = {
   data,
-  execute: removeAutobumpThreadCommand,
+  execute,
 };
 
 export default command;

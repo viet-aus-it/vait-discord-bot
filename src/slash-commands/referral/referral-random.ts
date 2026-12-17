@@ -4,10 +4,11 @@ import { Result } from 'oxide.ts';
 import { logger } from '../../utils/logger';
 import { getRandomIntInclusive } from '../../utils/random';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../builder';
+import { autocomplete } from './referral-autocomplete';
 import { getAllReferralCodesForService } from './utils';
 
-export { autocomplete } from './referral-autocomplete';
+export { autocomplete };
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('random')
@@ -52,3 +53,11 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   await interaction.reply(`Service ${service}: ${referral.code} added by user ${displayName}`);
 };
+
+const command: Subcommand = {
+  data,
+  execute,
+  autocomplete,
+};
+
+export default command;

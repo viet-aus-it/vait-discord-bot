@@ -1,6 +1,7 @@
 import { RESTJSONErrorCodes, DiscordAPIError } from 'discord.js';
 import type { Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
+import { Result } from 'oxide.ts';
 
 import { getDbClient } from '../../clients/db';
 import { birthday } from '../../clients/db/schema/schema';
@@ -64,13 +65,11 @@ export function upcomingDate(row: Pick<Birthday, 'day' | 'month'>, today: string
 }
 
 async function isCurrentMember(guild: Guild, userId: string) {
-  try {
-    await guild.members.fetch({ user: userId, force: true });
-    return true;
-  } catch (error) {
-    if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMember) return false;
-    throw error;
-  }
+  const result = await Result.safe(guild.members.fetch({ user: userId, force: true }));
+  if (result.isOk()) return true;
+  const error = result.unwrapErr();
+  if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMember) return false;
+  throw error;
 }
 
 export async function getCurrentMemberIds(guild: Guild, userIds: string[]) {

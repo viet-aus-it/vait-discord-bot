@@ -27,7 +27,7 @@ async function handleBirthdayAnnouncements() {
 
   const client = await getDiscordClient({ token });
   let exitCode = 0;
-  try {
+  const processGuilds = async () => {
     for (const { guildId } of guilds) {
       await tracer.startActiveSpan('birthdayAnnouncements.guild', async (span) => {
         setSpanAttributes({ 'discord.guild.id': guildId, 'bot.birthday.mode': 'scheduled' });
@@ -35,31 +35,38 @@ async function handleBirthdayAnnouncements() {
         if (result.isErr()) {
           const error = result.unwrapErr();
           recordSpanError(error, 'err-birthday-scheduled-guild-failed');
-          setSpanAttributes({ 'bot.birthday.success': false });
           logger.error('[birthday]: Guild processing failed', { guildId, error, stack: error.stack });
+          setSpanAttributes({ 'bot.birthday.success': false });
           exitCode = 1;
         }
         span.end();
       });
     }
-    return exitCode;
-  } finally {
-    await client.destroy();
-  }
+  };
+  const processed = await Result.safe(processGuilds());
+  await client.destroy();
+  if (processed.isErr()) throw processed.unwrapErr();
+  return exitCode;
 }
 
-logger.info('[birthday]: Scheduled job started');
-export const birthdayAnnouncements = tracer.startActiveSpan('birthdayAnnouncements', async (span) => {
-  setSpanAttributes({ 'bot.birthday.mode': 'scheduled' });
-  const result = await Result.safe(handleBirthdayAnnouncements());
-  if (result.isErr()) {
-    const error = result.unwrapErr();
-    recordSpanError(error, 'err-birthday-scheduled-job-failed');
-    logger.error('[birthday]: Scheduled job failed', error);
-  }
-  process.exitCode = result.unwrapOr(1);
-  setSpanAttributes({ 'bot.birthday.success': process.exitCode === 0 });
-  logger.info('[birthday]: Scheduled job completed');
-  span.end();
+const birthdayAnnouncements = async () => {
+  logger.info('[birthday]: Scheduled job started');
+  const exitCode = await tracer.startActiveSpan('birthdayAnnouncements', async (span) => {
+    setSpanAttributes({ 'bot.birthday.mode': 'scheduled' });
+    const result = await Result.safe(handleBirthdayAnnouncements());
+    if (result.isErr()) {
+      const error = result.unwrapErr();
+      recordSpanError(error, 'err-birthday-scheduled-job-failed');
+      logger.error('[birthday]: Scheduled job failed', error);
+    }
+    const code = result.unwrapOr(1);
+    setSpanAttributes({ 'bot.birthday.success': code === 0 });
+    logger.info('[birthday]: Scheduled job completed');
+    span.end();
+    return code;
+  });
   await Promise.all([disconnectDb(), shutdownTelemetry()]);
-});
+  process.exit(exitCode);
+};
+
+birthdayAnnouncements();

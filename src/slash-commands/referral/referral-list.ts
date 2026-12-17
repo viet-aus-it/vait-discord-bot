@@ -5,7 +5,7 @@ import { Result } from 'oxide.ts';
 import type { ReferralCodeSelect } from '../../clients/db/schema/schema';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getUserReferralCodes } from './utils';
 
 export const data = new SlashCommandSubcommandBuilder().setName('list').setDescription('Get a list of your referral codes');
@@ -56,3 +56,10 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const table = buildReferralList(referrals);
   await interaction.reply(`\`\`\`\n${table}\`\`\``);
 };
+
+const command: Subcommand = {
+  data,
+  execute,
+};
+
+export default command;

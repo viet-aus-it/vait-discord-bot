@@ -1,15 +1,15 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
-import type { ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
 import { setSpanAttributes } from '../../utils/tracer';
 import { listBirthdays, upcomingDate } from '../birthday/utils';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getBirthdayAnnouncementSettings } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('stats').setDescription('View birthday statistics and settings');
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guild = interaction.guild!;
   const settings = await getBirthdayAnnouncementSettings(guild.id);
   const today = sydney(new Date()).date;
@@ -28,6 +28,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   );
   setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.registration_count': rows.length, 'bot.birthday.upcoming_count': upcomingCount });
   autoDismiss(interaction, 60_000);
-}
+};
 
-export default { data, execute };
+const command: Subcommand = { data, execute };
+export default command;

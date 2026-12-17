@@ -12,7 +12,7 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('Preview a birthday announcement privately')
   .addBooleanOption((o) => o.setName('multiple').setDescription('Preview multiple birthdays'));
 
-const previewAnnouncement: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guild = interaction.guild!;
   const channelId = await getBirthdayChannel(guild.id);
   const today = sydney(new Date()).date;
@@ -29,4 +29,5 @@ const previewAnnouncement: SlashCommandHandler = async (interaction) => {
   autoDismiss(interaction, 60_000);
 };
 
-export default { data, execute: previewAnnouncement } satisfies Subcommand;
+const command: Subcommand = { data, execute };
+export default command;

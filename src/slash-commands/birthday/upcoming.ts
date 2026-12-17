@@ -1,14 +1,15 @@
 import { SlashCommandSubcommandBuilder, MessageFlags } from 'discord.js';
-import type { ChatInputCommandInteraction, MessageMentionOptions } from 'discord.js';
+import type { MessageMentionOptions } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
 import { setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { listBirthdays, upcomingDate, getCurrentMemberIds } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('upcoming').setDescription('View birthdays in the next 30 days');
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const today = sydney(new Date()).date;
@@ -57,6 +58,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     'bot.birthday.success': true,
     'bot.birthday.upcoming_count': count,
   });
-}
+};
 
-export default { data, execute };
+const command: Subcommand = { data, execute };
+export default command;

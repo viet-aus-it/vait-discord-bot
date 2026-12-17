@@ -19,19 +19,21 @@ export async function confirm(interaction: ChatInputCommandInteraction, prompt: 
       ),
     ],
   });
-  const button = await message
-    .awaitMessageComponent({
+  const buttonResult = await Result.safe(
+    message.awaitMessageComponent({
       componentType: ComponentType.Button,
       time: 60_000,
       filter: (candidate) =>
         candidate.guildId === interaction.guildId && candidate.user.id === interaction.user.id && (candidate.customId === yes || candidate.customId === no),
     })
-    .catch(() => null);
-  if (!button) {
+  );
+  // A timeout rejects, which is the expected expiry path rather than a failure.
+  if (buttonResult.isErr()) {
     await interaction.editReply({ content: 'Confirmation expired.', components: [] });
     setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'confirmation_expired' });
     return null;
   }
+  const button = buttonResult.unwrap();
   await button.deferReply({ flags: MessageFlags.Ephemeral });
   await interaction.editReply({ content: 'Confirmation closed.', components: [] });
   const memberResult = await Result.safe(button.guild ? button.guild.members.fetch({ user: button.user.id, force: true }) : Promise.resolve(null));

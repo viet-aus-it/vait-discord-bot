@@ -8,17 +8,18 @@ import {
   TextInputStyle,
   TextDisplayBuilder,
 } from 'discord.js';
-import type { ChatInputCommandInteraction } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { describeBirthday, getBirthday, months, parseBirthday, saveBirthday } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('set').setDescription('Register or edit your birthday');
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
   const userId = interaction.user.id;
   const customId = `birthday-set:${interaction.id}`;
@@ -46,17 +47,19 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         new LabelBuilder().setLabel('Display age in announcements?').setStringSelectMenuComponent(visibility)
       )
   );
-  const submission = await interaction
-    .awaitModalSubmit({
+  const submissionResult = await Result.safe(
+    interaction.awaitModalSubmit({
       time: 120_000,
       filter: (modal) => modal.customId === customId && modal.user.id === userId && modal.guildId === guildId,
     })
-    .catch(() => null);
-  if (!submission) {
+  );
+  // A timeout rejects, which is the expected "user walked away" path rather than a failure.
+  if (submissionResult.isErr()) {
     setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'modal_not_submitted' });
     return;
   }
-  try {
+  const submission = submissionResult.unwrap();
+  const save = async () => {
     const values = parseBirthday(
       submission.fields.getTextInputValue('day').trim(),
       submission.fields.getStringSelectValues('month')[0],
@@ -81,13 +84,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       'bot.birthday.age_display_enabled': saved.showAge,
     });
     autoDismiss(submission, 5_000);
-  } catch (error) {
+  };
+  const result = await Result.safe(save());
+  if (result.isErr()) {
+    const error = result.unwrapErr();
     recordSpanError(error, 'err-birthday-save-failed');
-    setSpanAttributes({ 'bot.birthday.success': false });
     logger.error('[birthday]: Save failed', { userId, guildId, error, stack: error instanceof Error ? error.stack : undefined });
+    setSpanAttributes({ 'bot.birthday.success': false });
     if (submission.deferred) await submission.editReply('Could not save your birthday. Please try again.');
     else if (!submission.replied) await submission.reply({ content: 'Could not save your birthday.', flags: MessageFlags.Ephemeral });
   }
-}
+};
 
-export default { data, execute };
+const command: Subcommand = { data, execute };
+export default command;

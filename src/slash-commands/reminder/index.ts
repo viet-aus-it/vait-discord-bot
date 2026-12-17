@@ -1,6 +1,6 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import list from './list';
 import remindDuration from './remind-duration';
 import remindOnDate from './remind-on-date';
@@ -19,7 +19,7 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [remindOnDate, remindDuration, update, list, removeReminder];
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);
   const subcommand = subcommands.find((cmd) => cmd.data.name === requestedSubcommand);
   return subcommand?.execute(interaction);

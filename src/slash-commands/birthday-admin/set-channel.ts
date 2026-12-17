@@ -1,9 +1,9 @@
 import { SlashCommandSubcommandBuilder, ChannelType } from 'discord.js';
-import type { ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { setSpanAttributes } from '../../utils/tracer';
 import { announcementChannel } from '../birthday/announcements';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { setBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder()
@@ -11,7 +11,7 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('Set the announcement channel')
   .addChannelOption((o) => o.setName('channel').setDescription('Announcement channel').addChannelTypes(ChannelType.GuildText).setRequired(true));
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guild = interaction.guild!;
   const selected = interaction.options.getChannel('channel', true);
   if (selected.type !== ChannelType.GuildText || ('guildId' in selected && selected.guildId !== guild.id) || !(await announcementChannel(guild, selected.id))) {
@@ -24,6 +24,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.editReply({ content: `Announcement channel set to <#${selected.id}>.`, allowedMentions: { parse: [] } });
   setSpanAttributes({ 'bot.birthday.success': true });
   autoDismiss(interaction, 5_000);
-}
+};
 
-export default { data, execute };
+const command: Subcommand = { data, execute };
+export default command;

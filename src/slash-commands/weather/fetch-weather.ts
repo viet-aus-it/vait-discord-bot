@@ -1,3 +1,4 @@
+import { Result } from 'oxide.ts';
 import wretch from 'wretch';
 
 export const WEATHER_URL = 'https://wttr.in/';
@@ -10,13 +11,11 @@ const constructWeatherLocation = (where: string) => {
 const weatherApi = wretch(WEATHER_URL);
 
 export const fetchWeather = async (where: string) => {
-  const response = await weatherApi
-    .headers({ 'User-Agent': 'curl', 'Content-Type': 'text/plain' })
-    .get(constructWeatherLocation(where))
-    .text()
-    .catch((err) => {
-      throw new Error(`ERROR IN FETCHING WEATHER: ERROR ${err.status}`, err);
-    });
+  const response = await Result.safe(weatherApi.headers({ 'User-Agent': 'curl', 'Content-Type': 'text/plain' }).get(constructWeatherLocation(where)).text());
+  if (response.isErr()) {
+    const err = response.unwrapErr() as { status?: number };
+    throw new Error(`ERROR IN FETCHING WEATHER: ERROR ${err.status}`, { cause: err });
+  }
 
-  return response;
+  return response.unwrap();
 };

@@ -3,7 +3,7 @@ import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { addAutobumpThreadCommand } from './add-thread';
+import { execute } from './add-thread';
 import * as utils from './utils';
 
 const threadId = 'thread_1234';
@@ -16,7 +16,7 @@ describe('Add autobump thread', () => {
     mockChannel.guildId = interaction.guildId!;
     interaction.options.getChannel.mockReturnValueOnce(mockChannel);
 
-    await addAutobumpThreadCommand(interaction);
+    await execute(interaction);
     expect(interaction.reply).toHaveBeenCalledWith({ content: `ERROR: The channel <#${mockChannel.id}> is not a thread.`, flags: MessageFlags.Ephemeral });
   });
 
@@ -27,7 +27,7 @@ describe('Add autobump thread', () => {
     interaction.options.getChannel.mockReturnValueOnce(mockChannel);
     vi.spyOn(utils, 'addAutobumpThread').mockRejectedValueOnce(new Error('Synthetic Error'));
 
-    await addAutobumpThreadCommand(interaction);
+    await execute(interaction);
     expect(interaction.reply).toHaveBeenCalledWith({
       content: 'ERROR: Cannot save this thread to be autobumped for this server. Please try again.',
       flags: MessageFlags.Ephemeral,
@@ -41,7 +41,7 @@ describe('Add autobump thread', () => {
     mockChannel.guildId = interaction.guildId!;
     interaction.options.getChannel.mockReturnValueOnce(mockChannel);
 
-    await addAutobumpThreadCommand(interaction);
+    await execute(interaction);
     expect(interaction.reply).toHaveBeenCalledWith(`Successfully saved setting. Thread <#${threadId}> will be autobumped.`);
   });
 });
