@@ -2,6 +2,7 @@ import {
   type ChatInputCommandInteraction,
   type GuildMember,
   InteractionContextType,
+  MessageFlags,
   PermissionFlagsBits,
   SlashCommandBuilder,
   type ThreadChannel,
@@ -28,7 +29,7 @@ export const removeUserByRole = async (interaction: ChatInputCommandInteraction)
   }
 
   logger.info(`[remove-user-by-role]: ${guildMember.user.tag} is removing all users with role from thread ${channel.id}.`);
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const role = interaction.options.getRole('name', true);
   const members = await channel.members.fetch({ withMember: true });
   const memberList = members.filter((user) => user.guildMember?.roles.cache.some((r) => r.id === role.id));
