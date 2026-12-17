@@ -12,7 +12,7 @@ const COLOURS = {
   fog: 0xbdc3c7,
 };
 
-const SEPARATOR = '\\_'.repeat(50);
+const SEPARATOR = '\\_'.repeat(38);
 
 const WEATHER_CONDITIONS: Partial<Record<number, [emoji: string, description: string, colour: number]>> = {
   0: ['☀️', 'Clear sky', COLOURS.clearDay],
