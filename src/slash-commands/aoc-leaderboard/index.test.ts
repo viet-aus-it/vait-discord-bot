@@ -1,5 +1,4 @@
 import { faker } from '@faker-js/faker';
-import { MessageFlags } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
@@ -89,18 +88,15 @@ Last updated at: 25/12/2024 16:00
 
       await command.execute(interaction);
 
-      expect(interaction.deleteReply).toHaveBeenCalledOnce();
-      expect(interaction.followUp).toHaveBeenCalledWith({ content: 'ERROR: Error connecting to the database', flags: MessageFlags.Ephemeral });
+      expect(interaction.editReply).toHaveBeenCalledOnce();
+      expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Error connecting to the database');
     });
 
     chatInputCommandInteractionTest('Should reply with error if server is not configured', async ({ interaction }) => {
       await command.execute(interaction);
 
-      expect(interaction.deleteReply).toHaveBeenCalledOnce();
-      expect(interaction.followUp).toHaveBeenCalledWith({
-        content: 'ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.',
-        flags: MessageFlags.Ephemeral,
-      });
+      expect(interaction.editReply).toHaveBeenCalledOnce();
+      expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
     });
 
     chatInputCommandInteractionTest('Should reply with newly fetched leaderboard after fetching and saving', async ({ interaction }) => {

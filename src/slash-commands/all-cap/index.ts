@@ -1,4 +1,4 @@
-import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -39,14 +39,14 @@ const allCapExpandText: SlashCommandHandler = async (interaction) => {
   if (fetchedMessage.isErr()) {
     recordSpanError(fetchedMessage.unwrapErr(), 'err-fetch-message-failed');
     logger.error('[allcap]: Cannot fetch message to allcap', fetchedMessage.unwrapErr());
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const fetchedContent = fetchedMessage.unwrap().content;
   if (isBlank(fetchedContent)) {
     logger.warn('[allcap]: Cannot find non-blank message to allcap');
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 

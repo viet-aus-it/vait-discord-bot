@@ -1,5 +1,5 @@
 import { say } from 'cowsay';
-import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -72,7 +72,7 @@ const cowsay: SlashCommandHandler = async (interaction) => {
 
   // If it's still blank at this point, then exit
   if (fetchedMessage.isErr() || isBlank(fetchedMessage.unwrap().content)) {
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 

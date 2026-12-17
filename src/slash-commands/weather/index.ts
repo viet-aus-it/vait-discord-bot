@@ -1,4 +1,4 @@
-import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -30,9 +30,8 @@ const weather: SlashCommandHandler = async (interaction) => {
   if (weatherData.isErr()) {
     recordSpanError(weatherData.unwrapErr(), 'err-weather-fetch-failed');
     logger.error('[weather]: Error getting weather data', weatherData.unwrapErr());
-    // Deferred reply ephemerality is fixed at defer time, so errors are deleted and re-sent as ephemeral follow-ups.
-    await interaction.deleteReply();
-    await interaction.followUp({ content: 'Error getting weather data for location.', flags: MessageFlags.Ephemeral });
+    // Deferred replies are public and cannot become ephemeral, so errors are edited in place.
+    await interaction.editReply('Error getting weather data for location.');
     return;
   }
 

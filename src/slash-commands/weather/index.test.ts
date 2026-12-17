@@ -1,4 +1,3 @@
-import { MessageFlags } from 'discord.js';
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect } from 'vitest';
 import { captor } from 'vitest-mock-extended';
@@ -46,8 +45,8 @@ describe('Weather test', () => {
     interaction.options.getString.mockReturnValueOnce('ErrorLocation');
 
     await command.execute(interaction);
-    expect(interaction.deleteReply).toHaveBeenCalledOnce();
-    expect(interaction.followUp).toHaveBeenCalledWith({ content: 'Error getting weather data for location.', flags: MessageFlags.Ephemeral });
+    expect(interaction.editReply).toHaveBeenCalledOnce();
+    expect(interaction.editReply).toHaveBeenCalledWith('Error getting weather data for location.');
   });
 
   chatInputCommandInteractionTest('Should reply with error if input is valid but weather data cannot be downloaded', async ({ interaction }) => {
@@ -58,7 +57,7 @@ describe('Weather test', () => {
     server.use(endpoint);
 
     await command.execute(interaction);
-    expect(interaction.deleteReply).toHaveBeenCalledOnce();
-    expect(interaction.followUp).toHaveBeenCalledWith({ content: 'Error getting weather data for location.', flags: MessageFlags.Ephemeral });
+    expect(interaction.editReply).toHaveBeenCalledOnce();
+    expect(interaction.editReply).toHaveBeenCalledWith('Error getting weather data for location.');
   });
 });

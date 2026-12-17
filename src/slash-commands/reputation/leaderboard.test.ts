@@ -1,4 +1,4 @@
-import { Collection, type GuildMember } from 'discord.js';
+import { Collection, type GuildMember, MessageFlags } from 'discord.js';
 import { describe, expect } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -102,7 +102,7 @@ describe('leaderboard', () => {
     getLeaderboardCommand(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`The size is too big. Max is ${MAX_LEADERBOARD}`);
+    expect(interaction.reply).toHaveBeenCalledWith({ content: `The size is too big. Max is ${MAX_LEADERBOARD}`, flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should send reply with leaderboard with provided number', async ({ interaction }) => {
