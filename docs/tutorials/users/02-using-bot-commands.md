@@ -31,6 +31,10 @@ Tag members for some playful banter:
 /insult @username
 ```
 
+### Share an XKCD Comic
+
+Use `/xkcd` to share a random [XKCD](https://xkcd.com/) comic in the channel. Use `/xkcd number:614` to select a specific comic. Each result includes a link to the original comic, its image, alt text and publication date.
+
 ## Reputation System
 
 The reputation system lets community members recognise each other.

@@ -17,6 +17,7 @@ Complete reference of all VAIT Discord Bot commands.
 | `/mock`              | Reformat the previous message in alternating case (sPoNgEbOb style) |
 | `/powerball`         | Generate random Powerball numbers                                   |
 | `/qotd`              | Display an inspirational quote of the day                           |
+| `/xkcd [number]`     | Share a random or specific [XKCD](https://xkcd.com/) comic          |
 
 ### Utilities
 

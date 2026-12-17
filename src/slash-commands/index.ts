@@ -18,6 +18,7 @@ import reminder from './reminder';
 import reputation from './reputation';
 import serverSettings from './server-settings';
 import weatherCommand from './weather';
+import xkcd from './xkcd';
 
 export const commands: SlashCommand[] = [
   allCap,
@@ -31,6 +32,7 @@ export const commands: SlashCommand[] = [
   mockCommand,
   playPowerball,
   quoteOfTheDay,
+  xkcd,
   reputation,
   weatherCommand,
   getdisclaimer,
