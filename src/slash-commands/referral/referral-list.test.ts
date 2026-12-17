@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -18,7 +19,10 @@ describe('List referral codes', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('There is some error retrieving your referral codes. Please try again later.');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'There is some error retrieving your referral codes. Please try again later.',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with empty message if there are no referral codes', async ({ interaction }) => {

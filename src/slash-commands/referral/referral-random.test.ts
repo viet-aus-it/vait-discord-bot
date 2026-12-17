@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { AutocompleteInteraction, Guild } from 'discord.js';
 import { describe, expect } from 'vitest';
 import { captor } from 'vitest-mock-extended';
@@ -90,7 +91,7 @@ describe('execute', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`There is no code for ${service} service in the system.`);
+    expect(interaction.reply).toHaveBeenCalledWith({ content: `There is no code for ${service} service in the system.`, flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('should return code if found', async ({ interaction }) => {

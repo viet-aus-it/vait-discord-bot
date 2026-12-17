@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { setHoneypotChannelId } from '../../utils/honeypot-handler';
@@ -20,7 +20,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-settings-honeypot-save-failed');
     logger.error(`[set-honeypot-channel]: ${interaction.member!.user.username} failed to set honeypot channel to ${channel.name}`, op.unwrapErr());
-    await interaction.reply('Cannot save this honeypot channel for this server. Please try again.');
+    await interaction.reply({ content: 'Cannot save this honeypot channel for this server. Please try again.', flags: MessageFlags.Ephemeral });
     return;
   }
 

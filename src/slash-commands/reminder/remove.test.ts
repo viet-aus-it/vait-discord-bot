@@ -1,4 +1,5 @@
 import { getUnixTime } from 'date-fns';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -14,7 +15,7 @@ describe('Remove Reminder', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Cannot delete reminder id some-id. Please try again later.');
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot delete reminder id some-id. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should reply if reminder can be removed', async ({ interaction }) => {

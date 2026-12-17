@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -23,7 +23,10 @@ export const listAutobumpThreadsCommand: SlashCommandHandler = async (interactio
   if (threads.isErr()) {
     recordSpanError(threads.unwrapErr(), 'err-autobump-list-failed');
     logger.error(`[list-autobump-threads]: Cannot get list of threads from the database for guild ${guildId}`, threads.unwrapErr());
-    await interaction.reply("ERROR: Cannot get list of threads from the database, maybe the server threads aren't setup yet?");
+    await interaction.reply({
+      content: "ERROR: Cannot get list of threads from the database, maybe the server threads aren't setup yet?",
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 
@@ -31,7 +34,7 @@ export const listAutobumpThreadsCommand: SlashCommandHandler = async (interactio
   setSpanAttributes({ 'bot.autobump.thread_count': data.length });
   if (data.length === 0) {
     logger.info(`[list-autobump-threads]: No threads have been setup for autobumping in guild ${guildId}`);
-    await interaction.reply('ERROR: No threads have been setup for autobumping in this server');
+    await interaction.reply({ content: 'ERROR: No threads have been setup for autobumping in this server', flags: MessageFlags.Ephemeral });
     return;
   }
 

@@ -1,5 +1,5 @@
 import { getUnixTime } from 'date-fns';
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -29,7 +29,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   if (!code && !expiryDateInput) {
     logger.info('[referral-update]: No fields to update');
-    await interaction.reply('Nothing to update. Please provide either a new link/code or expiry date.');
+    await interaction.reply({ content: 'Nothing to update. Please provide either a new link/code or expiry date.', flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -39,12 +39,12 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
     if (parseDateCase === 'INVALID_DATE') {
       logger.info(`[referral-update]: expiry_date is invalid date format input:${expiryDateInput}`);
-      await interaction.reply('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
+      await interaction.reply({ content: 'expiry_date is an invalid date. Please use the format DD/MM/YYYY.', flags: MessageFlags.Ephemeral });
       return;
     }
     if (parseDateCase === 'EXPIRED_DATE') {
       logger.info(`[referral-update]: expiry_date is already expired input:${expiryDateInput}`);
-      await interaction.reply('expiry_date has already expired');
+      await interaction.reply({ content: 'expiry_date has already expired', flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -64,14 +64,17 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-update-failed');
     logger.error('[referral-update]: Error while updating referral code', op.unwrapErr());
-    await interaction.reply('Failed to update referral code. Please try again later.');
+    await interaction.reply({ content: 'Failed to update referral code. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const result = op.unwrap();
   if (result.count === 0) {
     logger.info(`[referral-update]: No referral found for service ${service} for user ${userId}`);
-    await interaction.reply(`Cannot find referral code for service "${service}". Please check the service name and try again.`);
+    await interaction.reply({
+      content: `Cannot find referral code for service "${service}". Please check the service name and try again.`,
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 

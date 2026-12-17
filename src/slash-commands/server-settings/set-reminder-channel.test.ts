@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { TextChannel } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
@@ -17,7 +18,10 @@ describe('Set reminder channel', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Cannot save this reminder channel for this server. Please try again.');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'Cannot save this reminder channel for this server. Please try again.',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should be able to set channel and reply', async ({ interaction }) => {

@@ -1,4 +1,5 @@
 import { addDays } from 'date-fns';
+import { MessageFlags } from 'discord.js';
 import type { AutocompleteInteraction, Guild } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
@@ -107,7 +108,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toHaveBeenCalledWith(`No service named ${service}, ask the admin to add it`);
+    expect(interaction.reply).toHaveBeenCalledWith({ content: `No service named ${service}, ask the admin to add it`, flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('should return INVALID_DATE error when provide invalid expiry date format', async ({ interaction }) => {
@@ -121,7 +122,10 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toHaveBeenCalledWith('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'expiry_date is an invalid date. Please use the format DD/MM/YYYY.',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('should return EXPIRED_DATE error when expiry date is in the past', async ({ interaction }) => {
@@ -135,7 +139,7 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toHaveBeenCalledWith('expiry_date has already expired');
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'expiry_date has already expired', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('should block adding referral code if the user already has one', async ({ interaction }) => {
@@ -168,7 +172,10 @@ describe('execute', () => {
 
     await execute(interaction);
 
-    expect(interaction.reply).toHaveBeenCalledWith(`You have already entered the referral code for ${services[0]}.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `You have already entered the referral code for ${services[0]}.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('should create a new referral code', async ({ interaction }) => {

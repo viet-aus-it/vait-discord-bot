@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -38,7 +39,10 @@ describe('Delete referral code', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`Cannot find referral code for service "${service}". Please check the service name and try again.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `Cannot find referral code for service "${service}". Please check the service name and try again.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with error if database operation fails', async ({ interaction }) => {
@@ -54,6 +58,6 @@ describe('Delete referral code', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Failed to delete referral code. Please try again later.');
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Failed to delete referral code. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 });

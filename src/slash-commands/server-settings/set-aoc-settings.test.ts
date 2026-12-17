@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -29,7 +30,10 @@ describe('Set aoc key', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Cannot set this AOC key. Please try again. Error: Error: Synthetic Error save aoc settings');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'Cannot set this AOC key. Please try again. Error: Error: Synthetic Error save aoc settings',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should be able to set AOC key and reply', async ({ interaction }) => {

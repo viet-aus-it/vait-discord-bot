@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -22,7 +22,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-settings-aoc-save-failed');
     logger.error(`[set-aoc-key]: ${interaction.member!.user.username} failed to set AOC Key. Error: ${op.unwrapErr()}`);
-    await interaction.reply(`Cannot set this AOC key. Please try again. Error: ${op.unwrapErr()}`);
+    await interaction.reply({ content: `Cannot set this AOC key. Please try again. Error: ${op.unwrapErr()}`, flags: MessageFlags.Ephemeral });
     return;
   }
 

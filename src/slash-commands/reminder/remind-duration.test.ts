@@ -1,4 +1,5 @@
 import { addSeconds, getUnixTime, parse } from 'date-fns';
+import { MessageFlags } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -48,7 +49,7 @@ describe('remind on duration from now', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Invalid duration. Please specify a duration to get reminded.');
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Invalid duration. Please specify a duration to get reminded.', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('should send error reply if it cannot save reminder', async ({ interaction }) => {
@@ -60,7 +61,10 @@ describe('remind on duration from now', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`Cannot save reminder for <@${userId}>. Please try again later.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `Cannot save reminder for <@${userId}>. Please try again later.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('should send reply if all options are provided', async ({ interaction }) => {
