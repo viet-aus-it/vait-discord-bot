@@ -8,7 +8,7 @@ import { mockDeep } from 'vitest-mock-extended';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import * as db from '../../clients/db';
 import { getDbClient } from '../../clients/db';
-import { execute } from './index';
+import command from './index';
 import { getBirthday, saveBirthday } from './utils';
 
 beforeEach(() => vi.useFakeTimers());
@@ -26,7 +26,7 @@ chatInputCommandInteractionTest('shows the modal before any database work and ac
   let submit!: (modal: ModalSubmitInteraction) => void;
   interaction.awaitModalSubmit.mockReturnValue(new Promise((resolve) => (submit = resolve)));
 
-  const execution = execute(interaction);
+  const execution = command.execute(interaction);
   expect(interaction.showModal).toHaveBeenCalledOnce();
   expect(interaction.deferReply).not.toHaveBeenCalled();
   expect(dbClient).not.toHaveBeenCalled();
@@ -47,7 +47,7 @@ chatInputCommandInteractionTest('registers a new member through a private modal'
   modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['yes']));
   interaction.awaitModalSubmit.mockResolvedValue(modal);
   expect(await getDbClient().query.user.findFirst({ where: { id: interaction.user.id } })).toBeUndefined();
-  await execute(interaction);
+  await command.execute(interaction);
   expect(interaction.showModal).toHaveBeenCalledOnce();
   expect(modal.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(modal.editReply).toHaveBeenCalledWith('Birthday saved: 29 February 2000. Display age: Yes.');
@@ -71,7 +71,7 @@ chatInputCommandInteractionTest('rejects visibility without a year without chang
   modal.fields.getTextInputValue.mockImplementation((id) => (id === 'day' ? '29' : ''));
   modal.fields.getStringSelectValues.mockImplementation((id) => (id === 'month' ? ['2'] : ['yes']));
   interaction.awaitModalSubmit.mockResolvedValue(modal);
-  await execute(interaction);
+  await command.execute(interaction);
   expect(modal.reply).toHaveBeenCalledWith({ content: 'Enter a birth year to display your age, or select No.', flags: MessageFlags.Ephemeral });
   expect(span.setAttributes).toHaveBeenCalledWith({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_registration' });
   expect(span.setStatus).not.toHaveBeenCalled();

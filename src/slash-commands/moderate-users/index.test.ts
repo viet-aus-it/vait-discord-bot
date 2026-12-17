@@ -2,14 +2,14 @@ import { type APIRole, Collection, type GuildTextBasedChannel, type Role, type T
 import { describe, expect } from 'vitest';
 import type { DeepMockProxy } from 'vitest-mock-extended';
 
-import { removeUserByRole } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('Remove users who have the role', () => {
   chatInputCommandInteractionTest('should reply with an error message if the command is not executed in a thread', async ({ interaction }) => {
     interaction.channel?.isThread.mockReturnValueOnce(false);
 
-    await removeUserByRole(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith("You can't remove all users from entire channel. This command only works in a thread.");
   });
@@ -51,7 +51,7 @@ describe('Remove users who have the role', () => {
       name: 'name',
     } as APIRole);
 
-    await removeUserByRole(interaction);
+    await command.execute(interaction);
 
     expect(interaction.deferReply).toHaveBeenCalled();
     expect(interaction.editReply).toHaveBeenCalled();

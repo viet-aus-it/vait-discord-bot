@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
-import { execute, formatLeaderboard, getAocYear } from '.';
+import command, { formatLeaderboard, getAocYear } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { setAocSettings } from '../server-settings/utils';
 import mockAocData from './sample/aoc-data.json';
@@ -68,7 +68,7 @@ Last updated at: 25/12/2024 16:00
     chatInputCommandInteractionTest('Should reply with saved leaderboard if it can get one', async ({ interaction }) => {
       await saveLeaderboard(interaction.guildId!, parsedMockData);
 
-      await execute(interaction);
+      await command.execute(interaction);
 
       const message = captor<string>();
       expect(interaction.editReply).toHaveBeenCalledWith(message);
@@ -86,13 +86,13 @@ Last updated at: 25/12/2024 16:00
     chatInputCommandInteractionTest('Should reply with database error if getSavedLeaderboard fails', async ({ interaction }) => {
       vi.spyOn(utils, 'getSavedLeaderboard').mockRejectedValueOnce(new Error('connection refused'));
 
-      await execute(interaction);
+      await command.execute(interaction);
 
       expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Error connecting to the database');
     });
 
     chatInputCommandInteractionTest('Should reply with error if server is not configured', async ({ interaction }) => {
-      await execute(interaction);
+      await command.execute(interaction);
 
       expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
     });
@@ -100,7 +100,7 @@ Last updated at: 25/12/2024 16:00
     chatInputCommandInteractionTest('Should reply with newly fetched leaderboard after fetching and saving', async ({ interaction }) => {
       await setAocSettings(interaction.guildId!, mockKey, mockLeaderboardId);
 
-      await execute(interaction);
+      await command.execute(interaction);
 
       const message = captor<string>();
       expect(interaction.editReply).toHaveBeenCalledWith(message);

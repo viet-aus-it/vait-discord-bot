@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import birthdayAdmin, { execute } from './index';
+import birthdayAdmin from './index';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -17,7 +17,7 @@ chatInputCommandInteractionTest('dispatches an administrator command with a priv
   interaction.memberPermissions?.has.mockReturnValue(false);
   interaction.options.getSubcommand.mockReturnValue('view-channel');
 
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
 
   expect(interaction.deferReply).toHaveBeenCalledWith({
     flags: MessageFlags.Ephemeral,
@@ -34,7 +34,7 @@ chatInputCommandInteractionTest('starts dismissal only after Discord acknowledge
         sent = () => resolve(reply);
       })
   );
-  const execution = execute(interaction);
+  const execution = birthdayAdmin.execute(interaction);
   await vi.advanceTimersByTimeAsync(10_000);
   expect(interaction.deleteReply).not.toHaveBeenCalled();
   sent();
@@ -46,7 +46,7 @@ chatInputCommandInteractionTest('starts dismissal only after Discord acknowledge
 chatInputCommandInteractionTest('denies set-channel to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('set-channel');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -61,7 +61,7 @@ chatInputCommandInteractionTest('denies set-channel to regular members', async (
 chatInputCommandInteractionTest('denies view-channel to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('view-channel');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -76,7 +76,7 @@ chatInputCommandInteractionTest('denies view-channel to regular members', async 
 chatInputCommandInteractionTest('denies clear-channel to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('clear-channel');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -91,7 +91,7 @@ chatInputCommandInteractionTest('denies clear-channel to regular members', async
 chatInputCommandInteractionTest('denies remove to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('remove');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -106,7 +106,7 @@ chatInputCommandInteractionTest('denies remove to regular members', async ({ int
 chatInputCommandInteractionTest('denies remove-all to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('remove-all');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -121,7 +121,7 @@ chatInputCommandInteractionTest('denies remove-all to regular members', async ({
 chatInputCommandInteractionTest('denies stats to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('stats');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -141,7 +141,7 @@ it('registers preview as the birthday announcement subcommand', () => {
 chatInputCommandInteractionTest('denies preview to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('preview');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,
@@ -156,7 +156,7 @@ chatInputCommandInteractionTest('denies preview to regular members', async ({ in
 chatInputCommandInteractionTest('denies run to regular members', async ({ interaction }) => {
   interaction.options.getSubcommand.mockReturnValue('run');
   interaction.memberPermissions?.has.mockReturnValue(false);
-  await execute(interaction);
+  await birthdayAdmin.execute(interaction);
   expect(interaction.reply).toHaveBeenCalledWith({
     content: 'Administrator permission is required in this server.',
     flags: MessageFlags.Ephemeral,

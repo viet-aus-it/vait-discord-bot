@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { Collection, type Message } from 'discord.js';
 import { describe, expect, it } from 'vitest';
 
-import { cowsay, removeBacktick } from '.';
+import command, { removeBacktick } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('Remove backtick test', () => {
@@ -23,28 +23,28 @@ describe('cowsay test', () => {
   chatInputCommandInteractionTest('It should reply for any text', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce(faker.lorem.words(25));
 
-    await cowsay(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
   });
 
   chatInputCommandInteractionTest('Should be able to eliminate all backticks', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('```a lot of backticks```');
 
-    await cowsay(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
   });
 
   chatInputCommandInteractionTest('Should be able to handle short text', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('short');
 
-    await cowsay(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
   });
 
   chatInputCommandInteractionTest('Should be able to handle long text', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce(faker.lorem.slug(30));
 
-    await cowsay(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
   });
 
@@ -55,7 +55,7 @@ describe('cowsay test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(mockMessageCollection);
 
-        await cowsay(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
       });
@@ -67,7 +67,7 @@ describe('cowsay test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(mockMessageCollection);
 
-        await cowsay(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
       });

@@ -8,7 +8,7 @@ import { sydney } from '../../utils/date';
 import { execute as runBirthdayAnnouncements } from '../birthday-admin/run';
 import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../server-settings/utils';
 import { processBirthdayGuild } from './announcements';
-import { execute } from './index';
+import command from './index';
 import { saveBirthday } from './utils';
 
 function announcementGuild(guildId: string, guild = mockDeep<Guild>()) {
@@ -62,7 +62,7 @@ chatInputCommandInteractionTest('includes late registrations and updates in upco
     expect(updated.updatedAt.toISOString()).toBe('2026-07-09T23:30:00.000Z');
     await saveBirthday(guild.id, '222', date);
     await saveBirthday(guild.id, '999', { ...date, month: 10 });
-    await execute(interaction);
+    await command.execute(interaction);
     expect(interaction.guild!.members.fetch).toHaveBeenCalledExactlyOnceWith({ user: ['111', '222'], withPresences: false });
     expect(interaction.editReply).toHaveBeenCalledWith({
       content: 'Upcoming birthdays\n**2026-07-10**\n<@111>\n<@222>',

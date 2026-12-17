@@ -1,8 +1,8 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { getRandomIntInclusive, getUniqueRandomIntInclusive } from '../../utils/random';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('powerball')
@@ -41,7 +41,7 @@ const getPowerBallGame = (count: number) => {
   return `\`\`\`${games}\`\`\``;
 };
 
-export const powerball = async (interaction: ChatInputCommandInteraction) => {
+const powerball: SlashCommandHandler = async (interaction) => {
   logger.info(`[powerball]: ${interaction.user.tag} is getting some Powerball numbers.`);
   const gameCount = interaction.options.getInteger('count', true);
   const games = getPowerBallGame(gameCount);

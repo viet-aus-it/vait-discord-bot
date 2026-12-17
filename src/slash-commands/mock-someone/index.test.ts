@@ -2,14 +2,14 @@ import { faker } from '@faker-js/faker';
 import { Collection, type Message } from 'discord.js';
 import { describe, expect } from 'vitest';
 
-import { mockSomeone } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('mockSomeone test', () => {
   chatInputCommandInteractionTest('Should mock text if it was called by /mock', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce(faker.lorem.words(25));
 
-    await mockSomeone(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
   });
 
@@ -20,7 +20,7 @@ describe('mockSomeone test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(messageCollection);
 
-        await mockSomeone(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
@@ -32,7 +32,7 @@ describe('mockSomeone test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(messageCollection);
 
-        await mockSomeone(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
@@ -44,7 +44,7 @@ describe('mockSomeone test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(messageCollection);
 
-        await mockSomeone(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
       });

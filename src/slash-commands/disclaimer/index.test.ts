@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { describe, expect } from 'vitest';
 
-import { getDisclaimer } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { DISCLAIMER_EN, DISCLAIMER_VI, FINANCIAL_DISCLAIMER_EN, FINANCIAL_DISCLAIMER_VI } from './meta';
 
@@ -18,7 +18,7 @@ describe('get disclaimer test', () => {
   chatInputCommandInteractionTest('Should return the general disclaimer text in Vietnamese', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('general').mockReturnValueOnce('vi');
 
-    await getDisclaimer(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
       embeds: [getEmbed(DISCLAIMER_VI)],
@@ -28,7 +28,7 @@ describe('get disclaimer test', () => {
   chatInputCommandInteractionTest('Should return the general disclaimer text in English', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('general').mockReturnValueOnce('en');
 
-    await getDisclaimer(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
       embeds: [getEmbed(DISCLAIMER_EN)],
@@ -38,7 +38,7 @@ describe('get disclaimer test', () => {
   chatInputCommandInteractionTest('Should return the financial disclaimer text in Vietnamese', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('financial').mockReturnValueOnce('vi');
 
-    await getDisclaimer(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
       embeds: [getEmbed(FINANCIAL_DISCLAIMER_VI)],
@@ -48,7 +48,7 @@ describe('get disclaimer test', () => {
   chatInputCommandInteractionTest('Should return the financial disclaimer text in English', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('financial').mockReturnValueOnce('en');
 
-    await getDisclaimer(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
       embeds: [getEmbed(FINANCIAL_DISCLAIMER_EN)],

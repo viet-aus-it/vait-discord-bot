@@ -1,8 +1,8 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { getRandomBoolean, getRandomIntInclusive } from '../../utils/random';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const MAX_MENTIONS = 10;
 
@@ -20,7 +20,7 @@ const getData = () => {
   return data;
 };
 
-export const danhSomeone = async (interaction: ChatInputCommandInteraction) => {
+const danhSomeone: SlashCommandHandler = async (interaction) => {
   const botId = interaction.client.user!.id;
   const author = interaction.member!.user;
 

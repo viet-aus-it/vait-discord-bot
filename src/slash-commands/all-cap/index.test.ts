@@ -2,14 +2,14 @@ import { faker } from '@faker-js/faker';
 import { Collection, type Message } from 'discord.js';
 import { describe, expect } from 'vitest';
 
-import { allCapExpandText } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('All caps test', () => {
   chatInputCommandInteractionTest('Should return text app cap and expanded', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('aaa');
 
-    await allCapExpandText(interaction);
+    await command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('A A A ');
   });
@@ -23,7 +23,7 @@ describe('All caps test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(messageCollection);
 
-        await allCapExpandText(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledWith('A A A ');
       });
@@ -33,7 +33,7 @@ describe('All caps test', () => {
         interaction.options.getString.mockReturnValueOnce('');
         interaction.channel?.messages.fetch.mockResolvedValueOnce(messageCollection);
 
-        await allCapExpandText(interaction);
+        await command.execute(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
       });

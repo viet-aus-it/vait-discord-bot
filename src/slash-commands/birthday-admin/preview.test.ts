@@ -5,7 +5,7 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { getBirthdayAnnouncementSettings, setBirthdayChannel, setBirthdayProcessedDate } from '../server-settings/utils';
-import { execute } from './index';
+import command from './index';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -25,7 +25,7 @@ chatInputCommandInteractionTest('previews privately without publishing or changi
   vi.mocked<(id: string) => Promise<GuildBasedChannel | null>>(interaction.guild!.channels.fetch).mockResolvedValue(channel);
   await setBirthdayChannel(interaction.guildId!, channel.id);
   await setBirthdayProcessedDate(interaction.guildId!, processedDate);
-  await execute(interaction);
+  await command.execute(interaction);
   expect(interaction.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   expect(interaction.editReply).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [], users: [] } }));
   expect(channel.send).not.toHaveBeenCalled();

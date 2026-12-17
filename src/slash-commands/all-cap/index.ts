@@ -1,11 +1,11 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
 import { logger } from '../../utils/logger';
 import { fetchLastMessageBeforeId } from '../../utils/message-fetcher';
 import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('allcap')
@@ -22,7 +22,7 @@ const generateAllCapText = (message: string) =>
       return `${outputText + character} `;
     }, '');
 
-export const allCapExpandText = async (interaction: ChatInputCommandInteraction) => {
+const allCapExpandText: SlashCommandHandler = async (interaction) => {
   const content = interaction.options.getString('sentence');
 
   if (content && !isBlank(content)) {

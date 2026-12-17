@@ -1,7 +1,7 @@
 import type { User } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { danhSomeone } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { getRandomBoolean, getRandomIntInclusive } from '../../utils/random';
 
@@ -19,7 +19,7 @@ describe('danhSomeone', () => {
       return null;
     });
 
-    danhSomeone(interaction);
+    command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith("<@2>, I'm your father, you can't hit me.");
   });
@@ -33,7 +33,7 @@ describe('danhSomeone', () => {
       return null;
     });
 
-    danhSomeone(interaction);
+    command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('Stop hitting yourself <@2>, hit someone else.');
   });
@@ -49,7 +49,7 @@ describe('danhSomeone', () => {
     mockRandomInt.mockReturnValueOnce(1);
     mockRandomBoolean.mockReturnValueOnce(false);
 
-    danhSomeone(interaction);
+    command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('<@3> takes 1 dmg.');
   });
@@ -65,7 +65,7 @@ describe('danhSomeone', () => {
     mockRandomInt.mockReturnValueOnce(1);
     mockRandomBoolean.mockReturnValueOnce(true);
 
-    danhSomeone(interaction);
+    command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('<@3> takes 1 dmg. Critical Hit!');
   });
@@ -87,7 +87,7 @@ describe('danhSomeone', () => {
     mockRandomInt.mockReturnValue(1);
     mockRandomBoolean.mockReturnValueOnce(false);
 
-    danhSomeone(interaction);
+    command.execute(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
       `<@3> takes 1 dmg.

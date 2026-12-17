@@ -1,7 +1,7 @@
-import { type ChatInputCommandInteraction, EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { DISCLAIMERS, type DisclaimerMap } from './meta';
 
 const data = new SlashCommandBuilder()
@@ -23,7 +23,7 @@ const data = new SlashCommandBuilder()
   )
   .setContexts(InteractionContextType.Guild);
 
-export const getDisclaimer = async (interaction: ChatInputCommandInteraction) => {
+const getDisclaimer: SlashCommandHandler = async (interaction) => {
   const type = interaction.options.getString('type') ?? 'general';
   const lang = interaction.options.getString('lang') ?? 'vi';
   logger.info(`[disclaimer]: Received type: ${type}, language: ${lang}`);

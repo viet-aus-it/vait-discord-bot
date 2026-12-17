@@ -1,7 +1,7 @@
 import { describe, expect } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
-import { powerball } from '.';
+import command from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('powerball', () => {
@@ -10,7 +10,7 @@ describe('powerball', () => {
     interaction.options.getInteger.mockReturnValueOnce(gameCount);
     const games = captor<string>();
 
-    await powerball(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(games);
     expect(games.value.split('\n').length).toEqual(gameCount);
@@ -20,7 +20,7 @@ describe('powerball', () => {
     interaction.options.getInteger.mockReturnValueOnce(1);
     const singleGame = captor<string>();
 
-    await powerball(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(singleGame);
 
@@ -35,7 +35,7 @@ describe('powerball', () => {
     const games = captor<string>();
     const regex = /^(\d{2}\s){7}PB:\d{2}$/gm; // Matches multiline of 00 00 00 00 00 00 00 PB:00
 
-    await powerball(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(games);
     expect(games.value.replaceAll('`', '')).toMatch(regex);
@@ -45,7 +45,7 @@ describe('powerball', () => {
     interaction.options.getInteger.mockReturnValueOnce(1);
     const singleGame = captor<string>();
 
-    await powerball(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(singleGame);
 

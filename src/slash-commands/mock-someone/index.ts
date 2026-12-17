@@ -1,4 +1,4 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -6,7 +6,7 @@ import { logger } from '../../utils/logger';
 import { fetchLastMessageBeforeId } from '../../utils/message-fetcher';
 import { getRandomBoolean } from '../../utils/random';
 import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('mock')
@@ -26,7 +26,7 @@ const generateMockText = (message: string) =>
       return `${outputText}${spongeCharacter}`;
     }, '');
 
-export const mockSomeone = async (interaction: ChatInputCommandInteraction) => {
+const mockSomeone: SlashCommandHandler = async (interaction) => {
   const sentence = interaction.options.getString('sentence');
 
   if (sentence && !isBlank(sentence)) {
