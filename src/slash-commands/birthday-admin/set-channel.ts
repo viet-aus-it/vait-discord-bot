@@ -1,5 +1,5 @@
-import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
-import { ChannelType } from 'discord.js';
+import { SlashCommandSubcommandBuilder, ChannelType } from 'discord.js';
+import type { ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { setSpanAttributes } from '../../utils/tracer';

@@ -1,4 +1,5 @@
-import { ChannelType, PermissionFlagsBits, type Guild, type MessageCreateOptions } from 'discord.js';
+import { ChannelType, PermissionFlagsBits } from 'discord.js';
+import type { Guild, MessageCreateOptions } from 'discord.js';
 
 import { sydney } from '../../utils/date';
 import { logger } from '../../utils/logger';

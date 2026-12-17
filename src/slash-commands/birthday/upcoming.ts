@@ -1,6 +1,5 @@
-import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
-import { MessageFlags } from 'discord.js';
-import type { MessageMentionOptions } from 'discord.js';
+import { SlashCommandSubcommandBuilder, MessageFlags } from 'discord.js';
+import type { ChatInputCommandInteraction, MessageMentionOptions } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';

@@ -7,8 +7,8 @@ import {
   TextInputBuilder,
   TextInputStyle,
   TextDisplayBuilder,
-  type ChatInputCommandInteraction,
 } from 'discord.js';
+import type { ChatInputCommandInteraction } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { sydney } from '../../utils/date';

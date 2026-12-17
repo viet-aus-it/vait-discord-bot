@@ -1,17 +1,9 @@
-import {
-  ChannelType,
-  Collection,
-  PermissionsBitField,
-  type FetchMembersOptions,
-  type Guild,
-  type GuildBasedChannel,
-  type GuildMember,
-  type TextChannel,
-} from 'discord.js';
+import { ChannelType, Collection, PermissionsBitField } from 'discord.js';
+import type { FetchMembersOptions, Guild, GuildBasedChannel, GuildMember, TextChannel } from 'discord.js';
 import { expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest, type ChatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { sydney } from '../../utils/date';
 import { execute as runBirthdayAnnouncements } from '../birthday-admin/run';
 import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../server-settings/utils';
@@ -91,9 +83,9 @@ chatInputCommandInteractionTest('includes late registrations and updates in upco
 
 chatInputCommandInteractionTest.for(['2026-07-09T21:00:00Z', '2026-07-10T03:00:00Z'])(
   'shares the processed date between both entry points at %s',
-  async (time: string, { interaction }: ChatInputCommandInteractionTest): Promise<void> => {
+  async (time, { interaction }) => {
     try {
-      const executionTime: Date = new Date(time);
+      const executionTime = new Date(time);
       vi.setSystemTime(executionTime);
       expect(Date.now()).toBe(executionTime.getTime());
       const { guild, channel } = announcementGuild(interaction.guildId!, interaction.guild!);

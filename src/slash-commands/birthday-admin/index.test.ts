@@ -1,4 +1,5 @@
-import { MessageFlags, type GuildMember, type InteractionResponse } from 'discord.js';
+import { MessageFlags } from 'discord.js';
+import type { GuildMember, InteractionResponse } from 'discord.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -133,7 +134,7 @@ chatInputCommandInteractionTest('denies stats to regular members', async ({ inte
 });
 
 it('registers preview as the birthday announcement subcommand', () => {
-  const subcommandNames: string[] = (birthdayAdmin.data.toJSON().options ?? []).map(({ name }) => name);
+  const subcommandNames = (birthdayAdmin.data.toJSON().options ?? []).map(({ name }) => name);
   expect(subcommandNames).toContain('preview');
 });
 

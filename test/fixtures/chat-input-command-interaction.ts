@@ -3,7 +3,7 @@ import type { ChatInputCommandInteraction, Message, PublicThreadChannel, TextCha
 import { test } from 'vitest';
 import { type DeepMockProxy, mockDeep, mockReset } from 'vitest-mock-extended';
 
-export interface ChatInputCommandInteractionTest {
+interface ChatInputCommandInteractionTest {
   interaction: DeepMockProxy<ChatInputCommandInteraction>;
   message: DeepMockProxy<Message<true>>;
   thread: DeepMockProxy<PublicThreadChannel>;

@@ -1,4 +1,5 @@
-import { RESTJSONErrorCodes, DiscordAPIError, type Guild } from 'discord.js';
+import { RESTJSONErrorCodes, DiscordAPIError } from 'discord.js';
+import type { Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 
 import { getDbClient } from '../../clients/db';

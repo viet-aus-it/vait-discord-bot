@@ -1,6 +1,7 @@
-import { ChannelType, MessageFlags, PermissionsBitField, type GuildBasedChannel, type GuildMember, type TextChannel } from 'discord.js';
+import { ChannelType, MessageFlags, PermissionsBitField } from 'discord.js';
+import type { GuildBasedChannel, GuildMember, TextChannel } from 'discord.js';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
-import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
+import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { getBirthdayAnnouncementSettings, setBirthdayChannel, setBirthdayProcessedDate } from '../server-settings/utils';
@@ -9,9 +10,9 @@ import { execute } from './index';
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 chatInputCommandInteractionTest('previews privately without publishing or changing the processed date and dismisses the reply', async ({ interaction }) => {
-  const channel: DeepMockProxy<TextChannel> = mockDeep<TextChannel>();
-  const member: DeepMockProxy<GuildMember> = mockDeep<GuildMember>();
-  const processedDate: string = '2026-07-09';
+  const channel = mockDeep<TextChannel>();
+  const member = mockDeep<GuildMember>();
+  const processedDate = '2026-07-09';
   member.permissions.has.mockReturnValue(true);
   interaction.member = member;
   interaction.inCachedGuild.mockReturnValue(true);
