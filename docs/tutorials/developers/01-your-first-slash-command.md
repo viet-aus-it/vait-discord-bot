@@ -21,6 +21,7 @@ Create `src/slash-commands/ping/index.ts`:
 
 ```typescript
 import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+
 import type { SlashCommand } from '../builder';
 
 const data = new SlashCommandBuilder().setName('ping').setDescription('Check if the bot is alive').setContexts(InteractionContextType.Guild);
@@ -90,6 +91,7 @@ Create `src/slash-commands/ping/index.test.ts`:
 
 ```typescript
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { execute } from './index';
 

@@ -17,7 +17,7 @@ You are working on the VAIT Discord Bot, a community-driven bot for the Viet-Aus
 
 - **Domain**: Discord bot for community engagement, utilities, and moderation
 - **Team**: VAIT (Vietnamese Australians in Information Technology community)
-- **Tech Stack**: TypeScript, Node.js 22+, discord.js v14, Drizzle ORM, PostgreSQL, Vitest, MSW
+- **Tech Stack**: TypeScript, Node.js 24+, discord.js v14, Drizzle ORM, PostgreSQL, Vitest, MSW
 - **Architecture**: Modular command-based architecture with slash commands, context menu commands, and event handlers
 
 ## Change Management Philosophy

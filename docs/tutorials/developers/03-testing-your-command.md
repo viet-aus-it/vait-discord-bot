@@ -14,6 +14,7 @@ Create a test file next to your command, e.g. `src/slash-commands/ping/index.tes
 
 ```typescript
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('ping', () => {
@@ -43,6 +44,7 @@ Database tests run against a real PostgreSQL container automatically. Seed test 
 
 ```typescript
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
 
@@ -65,6 +67,7 @@ For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept 
 
 ```typescript
 import { http, HttpResponse } from 'msw';
+
 import { server } from '../../../test/mocks/msw/server';
 
 describe('weather command', () => {

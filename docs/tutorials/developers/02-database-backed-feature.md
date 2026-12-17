@@ -48,6 +48,7 @@ Create `src/slash-commands/kudos/check.ts`:
 
 ```typescript
 import { type ChatInputCommandInteraction, SlashCommandSubcommandBuilder } from 'discord.js';
+
 import type { Subcommand } from '../builder';
 import { getOrCreateUser } from './utils';
 
@@ -74,6 +75,7 @@ Create `src/slash-commands/kudos/give.ts`:
 ```typescript
 import { type ChatInputCommandInteraction, SlashCommandSubcommandBuilder } from 'discord.js';
 import { eq, sql } from 'drizzle-orm';
+
 import { getDbClient } from '../../clients';
 import { user } from '../../clients/database/schema/schema';
 import type { Subcommand } from '../builder';
@@ -115,6 +117,7 @@ Create `src/slash-commands/kudos/index.ts`:
 
 ```typescript
 import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+
 import type { SlashCommand } from '../builder';
 import check from './check';
 import give from './give';
@@ -173,6 +176,7 @@ Create `src/slash-commands/kudos/check.test.ts`:
 
 ```typescript
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
 import check from './check';

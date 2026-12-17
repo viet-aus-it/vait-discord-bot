@@ -32,6 +32,7 @@ Create `src/slash-commands/joke/index.ts`:
 ```typescript
 import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
+
 import { logger } from '../../utils/logger';
 import { recordSpanError } from '../../utils/tracer';
 import type { SlashCommand } from '../builder';
@@ -98,6 +99,7 @@ Create `src/slash-commands/joke/index.test.ts`:
 ```typescript
 import { http, HttpResponse } from 'msw';
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
 import { joke } from './index';
