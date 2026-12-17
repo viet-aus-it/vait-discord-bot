@@ -5,11 +5,11 @@ export const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
 export const DEFAULT_LOCATION = {
-  name: 'Brisbane',
-  admin1: 'Queensland',
+  name: 'Melbourne',
+  admin1: 'Victoria',
   country: 'Australia',
-  latitude: -27.47,
-  longitude: 153.03,
+  latitude: -37.81,
+  longitude: 144.96,
 };
 
 const locationSchema = z.object({

@@ -40,8 +40,8 @@ export const weather = async (interaction: ChatInputCommandInteraction) => {
         : 'Could not get weather for that location. Check the location name or try again later.',
       flags: MessageFlags.Ephemeral,
     });
-    autoDismiss(interaction, 10_000, reply.id);
-    autoDismiss(interaction, 0);
+    autoDismiss(interaction, 10_000, reply.id); // Dismiss ephemeral message after 10 seconds
+    autoDismiss(interaction, 0); //Dismiss the original "Fetching weather…" message immediately
 
     return;
   }

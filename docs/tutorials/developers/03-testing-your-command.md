@@ -63,29 +63,25 @@ See [Testing Utilities](../../reference/07-testing-utilities.md) for all availab
 
 ## Part 3: Test HTTP Requests with MSW
 
-For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept requests. The central handlers supply deterministic [Open-Meteo](https://open-meteo.com/) geocoding and forecast fixtures. Override a handler with `server.use()` to exercise an upstream failure.
+For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept requests:
 
 ```typescript
-import { type Message, MessageFlags } from 'discord.js';
-import { HttpResponse, http } from 'msw/http';
-import { expect } from 'vitest';
-import { mockDeep } from 'vitest-mock-extended';
+import { http, HttpResponse } from 'msw';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
-import { FORECAST_URL } from './fetch-weather';
-import { weather } from './index';
 
-chatInputCommandInteractionTest('reports a forecast failure privately', async ({ interaction }) => {
-  server.use(http.get(FORECAST_URL, () => HttpResponse.error()));
-  interaction.options.getString.mockReturnValueOnce(null);
-  const errorReply = mockDeep<Message>();
-  errorReply.id = 'weather-error';
-  interaction.followUp.mockResolvedValueOnce(errorReply);
+describe('weather command', () => {
+  chatInputCommandInteractionTest('should display weather', async ({ interaction }) => {
+    server.use(
+      http.get('https://api.weather.example/current', () => {
+        return HttpResponse.json({ temp: 25, condition: 'Sunny' });
+      })
+    );
 
-  await weather(interaction);
+    await weatherCommand(interaction);
 
-  expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
+    expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining('25'));
+  });
 });
 ```
 
