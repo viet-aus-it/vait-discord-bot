@@ -1,23 +1,32 @@
-import { type ChatInputCommandInteraction, SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
-import { setSpanAttributes } from '../../utils/tracer';
-import type { Subcommand } from '../builder';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getOrCreateUser } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('check').setDescription('Check your current rep');
 
-export const checkReputation = async (interaction: ChatInputCommandInteraction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const discordUser = interaction.member!.user;
   logger.info(`[reputation]: ${discordUser.username} is checking their reputation`);
-  const user = await getOrCreateUser(discordUser.id);
+  const op = await Result.safe(getOrCreateUser(discordUser.id));
+  if (op.isErr()) {
+    recordSpanError(op.unwrapErr(), 'err-rep-check-failed');
+    logger.error('[reputation]: Error while checking reputation', op.unwrapErr());
+    await interaction.reply({ content: 'Cannot check reputation. Please try again later.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const user = op.unwrap();
   setSpanAttributes({ 'bot.rep.actor_user_id': discordUser.id, 'bot.rep.value': user.reputation });
   await interaction.reply(`<@${discordUser.id}>: ${user.reputation} Rep`);
 };
 
 const command: Subcommand = {
   data,
-  execute: checkReputation,
+  execute,
 };
 
 export default command;

@@ -1,9 +1,10 @@
 import { Collection, MessageFlags, type User } from 'discord.js';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { giveRepSlashCommand, thankUserInMessage } from './give-reputation';
+import { execute, thankUserInMessage } from './give-reputation';
+import * as utils from './utils';
 
 describe('rep give', () => {
   describe('Thank user in a message', () => {
@@ -90,7 +91,7 @@ describe('rep give', () => {
       interaction.options.getUser.mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '0', bot: false }));
       interaction.member!.user.id = '0';
 
-      await giveRepSlashCommand(interaction);
+      await execute(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
       expect(interaction.reply).toHaveBeenCalledWith({ content: 'You cannot give rep to a bot or yourself', flags: MessageFlags.Ephemeral });
@@ -100,7 +101,7 @@ describe('rep give', () => {
       const mockUser = Object.assign(mockDeep<User>(), { id: '1', bot: true });
       interaction.options.getUser.mockReturnValueOnce(mockUser);
 
-      await giveRepSlashCommand(interaction);
+      await execute(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
       expect(interaction.reply).toHaveBeenCalledWith({ content: 'You cannot give rep to a bot or yourself', flags: MessageFlags.Ephemeral });
@@ -111,9 +112,21 @@ describe('rep give', () => {
       interaction.member!.user.id = '0';
       interaction.options.getUser.mockReturnValueOnce(mockUser);
 
-      await giveRepSlashCommand(interaction);
+      await execute(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
+    });
+
+    chatInputCommandInteractionTest('should reply ephemerally if giving rep fails', async ({ interaction }) => {
+      const mockUser = Object.assign(mockDeep<User>(), { id: '1', bot: false });
+      interaction.member!.user.id = '0';
+      interaction.options.getUser.mockReturnValueOnce(mockUser);
+      vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+
+      await execute(interaction);
+
+      expect(interaction.reply).toHaveBeenCalledOnce();
+      expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot give reputation. Please try again later.', flags: MessageFlags.Ephemeral });
     });
   });
 });

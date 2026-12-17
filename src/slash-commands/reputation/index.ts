@@ -1,6 +1,6 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import checkRep from './check-reputation';
 import giveRep from './give-reputation';
 import leaderboard from './leaderboard';
@@ -19,11 +19,11 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [checkRep, giveRep, takeRep, setRep, leaderboard];
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);
 
   const subcommand = subcommands.find((cmd) => cmd.data.name === requestedSubcommand);
-  return subcommand?.execute(interaction);
+  await subcommand?.execute(interaction);
 };
 
 const command: SlashCommand = {
