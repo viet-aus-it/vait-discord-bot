@@ -65,7 +65,8 @@ const birthdayAnnouncements = async () => {
     span.end();
     return code;
   });
-  await Promise.all([disconnectDb(), shutdownTelemetry()]);
+  // A cleanup failure must not skip process.exit and leave the job with an unhandled rejection instead of its real exit code.
+  await Result.safe(Promise.all([disconnectDb(), shutdownTelemetry()]));
   process.exit(exitCode);
 };
 
