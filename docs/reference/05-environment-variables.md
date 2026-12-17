@@ -10,19 +10,21 @@ All configuration is via environment variables in the `.env` file. Copy `.env.sa
 | ------------ | -------- | -------------------------------------------------------------------------------------- |
 | `TOKEN`      | Yes      | Bot token from [Discord Developer Portal](https://discord.com/developers/applications) |
 | `CLIENT_ID`  | Yes      | OAuth2 client ID                                                                       |
-| `PUBLIC_KEY` | Yes      | Application public key                                                                 |
+| `PUBLIC_KEY` | No       | Not read by the app. Present in `.env.sample` and set by `scripts/onboarding.sh` only  |
 | `GUILD_ID`   | Dev only | Server ID for development command deployment                                           |
 
 ## Database
 
-| Variable            | Required | Default      | Description                                    |
-| ------------------- | -------- | ------------ | ---------------------------------------------- |
-| `POSTGRES_USER`     | Yes      | `postgres`   | PostgreSQL username                            |
-| `POSTGRES_PASSWORD` | Yes      | `postgres`   | PostgreSQL password                            |
-| `POSTGRES_HOST`     | Yes      | `localhost`  | Database host (`db` for Docker production)     |
-| `POSTGRES_DB`       | Yes      | `discordbot` | Database name                                  |
-| `PORT`              | Yes      | `5432`       | PostgreSQL port                                |
-| `DATABASE_URL`      | Yes      | Composed     | Full connection URL (auto-composed from above) |
+The app validates only `DATABASE_URL`. The `POSTGRES_*` and `PORT` variables are not read by app code, they are conveniences for the Postgres Docker image and for composing `DATABASE_URL` in `.env.sample` via interpolation. Set `DATABASE_URL` directly if you prefer.
+
+| Variable            | Required | `.env.sample` value | Description                                                   |
+| ------------------- | -------- | ------------------- | ------------------------------------------------------------- |
+| `DATABASE_URL`      | Yes      | Composed            | Full connection URL, the only database variable the app reads |
+| `POSTGRES_USER`     | No       | `postgres`          | PostgreSQL username (Docker and `.env` interpolation)         |
+| `POSTGRES_PASSWORD` | No       | `postgres`          | PostgreSQL password (Docker and `.env` interpolation)         |
+| `POSTGRES_HOST`     | No       | `localhost`         | Database host (`db` for Docker production)                    |
+| `POSTGRES_DB`       | No       | `discordbot`        | Database name (Docker and `.env` interpolation)               |
+| `PORT`              | No       | `5432`              | PostgreSQL port (`.env` interpolation)                        |
 
 ## Observability (Production Only)
 
@@ -35,10 +37,10 @@ All configuration is via environment variables in the `.env` file. Copy `.env.sa
 
 | Variable                      | Required          | Default            | Description                                                                                                                                                            |
 | ----------------------------- | ----------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENABLE_OTEL`                 | No                | `false`            | Enable OpenTelemetry trace collection (`true` or `false`)                                                                                                              |
-| `OTEL_DEBUG`                  | No                | `false`            | Enable OTel SDK diagnostic logging                                                                                                                                     |
-| `OTEL_SERVICE_NAME`           | No                | `vait-discord-bot` | Service name for trace attribution                                                                                                                                     |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | When OTel enabled | —                  | OTLP HTTP base endpoint URL. The SDK appends signal-specific paths (`/v1/traces`, `/v1/logs`) automatically. Local dev: `http://localhost:4318` (otel-desktop-viewer). |
+| `ENABLE_OTEL`                 | No                | `false`            | Enable OpenTelemetry trace collection (`z.stringbool()`: `true`/`false`, `1`/`0`, `yes`/`no` and similar)                                                              |
+| `OTEL_DEBUG`                  | No                | `false`            | Enable OTel SDK diagnostic logging (same boolean parsing)                                                                                                              |
+| `OTEL_SERVICE_NAME`           | No                | `vait-discord-bot` | Service name for trace attribution. Overridden per service in `docker-compose.production.yml`                                                                          |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | When OTel enabled | None               | OTLP HTTP base endpoint URL. The SDK appends signal-specific paths (`/v1/traces`, `/v1/logs`) automatically. Local dev: `http://localhost:4318` (otel-desktop-viewer). |
 
 In production `AXIOM_TOKEN` and `AXIOM_DATASET` are required (traces and logs are exported to Axiom via the OTel pipeline).
 

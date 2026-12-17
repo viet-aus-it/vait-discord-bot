@@ -38,7 +38,7 @@ import { searchServices } from './services';
 export const autocomplete: AutocompleteHandler = async (interaction) => {
   const searchTerm = interaction.options.getString('service', true);
   const results = searchServices(searchTerm);
-  interaction.respond(results);
+  await interaction.respond(results);
 };
 ```
 
@@ -49,9 +49,9 @@ See [Command Interfaces](../../reference/06-command-interfaces.md) for the `Auto
 Create `src/slash-commands/lookup/index.ts`:
 
 ```typescript
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { autocomplete } from './lookup-autocomplete';
 
 const data = new SlashCommandBuilder()
@@ -60,14 +60,14 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('service').setDescription('Service name').setRequired(true).setAutocomplete(true))
   .setContexts(InteractionContextType.Guild);
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+export const lookup: SlashCommandHandler = async (interaction) => {
   const service = interaction.options.getString('service', true);
   await interaction.reply(`You selected: ${service}`);
 };
 
 const command: SlashCommand = {
   data,
-  execute,
+  execute: lookup,
   autocomplete,
 };
 
@@ -98,9 +98,33 @@ pnpm run deploy:command
 
 ## Step 5: Test It
 
-Open Discord and type `/lookup service:`. You should see a dropdown of all services. Type "git" — you should see only "GitHub", "GitLab" filtered in the list.
+Open Discord and type `/lookup service:`. You should see a dropdown of all services. Type "git" and you should see only "GitHub", "GitLab" filtered in the list.
 
 Select a service and press Enter. The bot replies with "You selected: GitHub".
+
+## Step 6: Write a Test
+
+Autocomplete handlers take an `AutocompleteInteraction`, so use the `autocompleteInteractionTest` fixture from `test/fixtures/autocomplete-interaction.ts`. Create `src/slash-commands/lookup/index.test.ts`:
+
+```typescript
+import { describe, expect } from 'vitest';
+
+import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
+import command from './index';
+
+describe('lookup autocomplete', () => {
+  autocompleteInteractionTest('should filter services by the search term', async ({ interaction }) => {
+    interaction.options.getString.mockReturnValueOnce('git');
+
+    await command.autocomplete!(interaction);
+
+    expect(interaction.respond).toHaveBeenCalledWith([
+      { name: 'GitHub', value: 'GitHub' },
+      { name: 'GitLab', value: 'GitLab' },
+    ]);
+  });
+});
+```
 
 ## What's Next
 

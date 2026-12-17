@@ -15,16 +15,16 @@ All available scripts for the VAIT Discord Bot.
 
 ## Code Quality
 
-| Script                     | Description                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm run lint`            | Check for linting issues with [Oxlint](https://oxc.rs/docs/guide/usage/linter) |
-| `pnpm run lint:fix`        | Auto-fix linting issues with [Oxlint](https://oxc.rs/docs/guide/usage/linter)  |
-| `pnpm run lint:fix:unsafe` | Auto-fix linting issues with [Oxlint](https://oxc.rs/docs/guide/usage/linter)  |
-| `pnpm run format`          | Format code with [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)            |
-| `pnpm run test`            | Run all tests                                                                  |
-| `pnpm run test <path>`     | Run a specific test file                                                       |
-| `pnpm run test:silent`     | Run tests without console output                                               |
-| `pnpm run ci`              | Run full CI checks locally                                                     |
+| Script                     | Description                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm run lint`            | Check for linting issues with [Oxlint](https://oxc.rs/docs/guide/usage/linter)                  |
+| `pnpm run lint:fix`        | Apply safe auto-fixes with [Oxlint](https://oxc.rs/docs/guide/usage/linter)                     |
+| `pnpm run lint:fix:unsafe` | Apply all fixes including potentially unsafe ones (`oxlint --fix-dangerously`), review the diff |
+| `pnpm run format`          | Format code with [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)                             |
+| `pnpm run test`            | Run all tests (Vitest watch mode when run locally)                                              |
+| `pnpm run test <path>`     | Run a specific test file                                                                        |
+| `pnpm run test:silent`     | Run tests without console output (also watch mode locally)                                      |
+| `pnpm run ci`              | Run `oxlint` then `oxfmt --check .` only. Does not typecheck, build or run tests                |
 
 ## Database
 
@@ -46,6 +46,6 @@ All available scripts for the VAIT Discord Bot.
 
 ## Special
 
-| Script                     | Description                          |
-| -------------------------- | ------------------------------------ |
-| `pnpm run build:referrals` | Generate referral list from database |
+| Script                     | Description                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm run build:referrals` | Scrape the OzBargain wiki and regenerate the referral list in `src/slash-commands/referral/generated` |

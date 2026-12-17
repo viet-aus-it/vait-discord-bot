@@ -31,7 +31,7 @@ The bot replies with a random answer like "Yes", "Hell No", or "Go for it".
 /weather location: Melbourne
 ```
 
-Displays current conditions and a three-day forecast from [Open-Meteo](https://open-meteo.com/). Use a comma before a region or country, as in `Sydney, NSW` or `Hanoi, Vietnam`. Leave the location blank to see Melbourne weather. Each day shows its highest hourly chance of precipitation.
+Displays current conditions and a three-day forecast from [Open-Meteo](https://open-meteo.com/). Use a comma before a region or country, as in `Sydney, NSW` or `Hanoi, Vietnam`. The `location` option is optional and defaults to Melbourne. Each day shows its highest hourly chance of precipitation.
 
 ### Get a Quote of the Day
 
@@ -43,5 +43,5 @@ Shows an inspirational quote to brighten your day.
 
 ## Next Steps
 
-- [Using Bot Commands](./02-using-bot-commands.md) — explore all command categories
-- [Bot Commands Reference](../../reference/01-commands-list.md) — the full command list
+- [Using Bot Commands](./02-using-bot-commands.md): explore all command categories
+- [Bot Commands Reference](../../reference/01-commands-list.md): the full command list

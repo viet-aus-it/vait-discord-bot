@@ -46,14 +46,15 @@ src/slash-commands/<command-name>/
 Use the templates in `templates/` directory:
 
 - `templates/simple-command.ts` - For single commands
-- `templates/subcommand.ts` - For subcommands within a group
+- `templates/subcommand.ts` - For the router `index.ts` of a multi-subcommand command
+- `templates/subcommand-module.ts` - For one subcommand file (exports `execute`, default-exports the `Subcommand`)
 
 ### 3. Implement the Command
 
 ```typescript
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('command-name')
@@ -62,7 +63,8 @@ const data = new SlashCommandBuilder()
   // Add options: addStringOption, addIntegerOption, addUserOption, etc.
   .addStringOption((option) => option.setName('option-name').setDescription('Description').setRequired(true));
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+// Exported by name so tests can call it directly; the registry uses the default export
+export const execute: SlashCommandHandler = async (interaction) => {
   // Get options
   const value = interaction.options.getString('option-name', true);
 
@@ -90,7 +92,7 @@ export const commands: SlashCommand[] = [
 ];
 ```
 
-For context menu commands, register in `src/context-menu-commands/index.ts` instead (exports `commandList: ContextMenuCommand[]`).
+For context menu commands, register in `src/context-menu-commands/index.ts` instead (exports `commands: ContextMenuCommand[]`).
 
 ### 5. Create Unit Tests (Required)
 
@@ -98,22 +100,24 @@ Every slash command must have a corresponding `.test.ts` file.
 
 #### Test Pattern
 
+Each test file has exactly one top-level `describe`, named after the command or subcommand under test (for example `'8ball'` or `'reminder in'`). It wraps every test and any per-file `beforeEach`/`afterEach` hooks. Add nested `describe` blocks only where tests naturally group.
+
 Use the test fixtures from `test/fixtures/`:
 
 ```typescript
 import { faker } from '@faker-js/faker';
 import { describe, expect } from 'vitest';
 
-import { myCommand } from '.';
+import { execute } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-describe('my command tests', () => {
+describe('my-command', () => {
   chatInputCommandInteractionTest('Should do something specific', async ({ interaction }) => {
     // Arrange: Mock option returns
     interaction.options.getString.mockReturnValueOnce(faker.lorem.words());
 
     // Act: Execute the command
-    await myCommand(interaction);
+    await execute(interaction);
 
     // Assert: Verify the response
     expect(interaction.reply).toHaveBeenCalledOnce();
@@ -121,7 +125,7 @@ describe('my command tests', () => {
 });
 ```
 
-Export the handler as a named export from the command file (e.g. `export const ask8Ball = async (interaction) => ...`) so tests can import and invoke it directly.
+For top-level commands, export the handler by name (`export const execute`) alongside the default-exported `SlashCommand`, and import and call the named handler in tests (not `command.execute(interaction)`). Tests that only inspect `command.data` can import the default. Subcommand modules follow the same pattern: they `export const execute` and default-export the `Subcommand`, and their tests import `{ execute }`.
 
 #### Available Test Fixtures
 
@@ -166,12 +170,15 @@ Import types from `src/slash-commands/builder.ts`:
 
 ### Error Handling
 
-- Use the `Result` type from [oxide.ts](https://www.npmjs.com/package/oxide.ts) for operations that can fail
-- Record errors on the active OTel span with `recordSpanError` **before** logging
+- Wrap operations that can fail with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts). Do not use try/catch/finally (the only exception is `src/utils/auto-dismiss.ts`)
+- Delete an interaction reply after a delay with `autoDismiss(interaction, delayMs)` from `src/utils/auto-dismiss.ts`, never `deleteReply()` with `setTimeout`, and never `deleteReply()` then an ephemeral `followUp()` for a deferred reply (see [error handling](../../../docs/reference/08-error-handling.md#exception-errors-after-a-public-deferreply))
+- Record errors on the active OTel span with `recordSpanError` **before** logging, as a pair
 - Log errors with the winston logger
-- Reply with ephemeral messages for errors
+- Every user-facing failure reply is ephemeral and generic (`flags: MessageFlags.Ephemeral`, not the deprecated `ephemeral: true`). Informational empty states stay public. One exception: after a public `deferReply()` the ephemeral state is fixed at defer time, so the error is a public `editReply(text)` with a generic message (never raw error text). Used by aoc-leaderboard, quote-of-the-day and xkcd. Handlers needing private errors must `deferReply({ flags: MessageFlags.Ephemeral })` up front, which makes the success reply ephemeral too
+- Business conditions (not found, expired, not configured) use `warn`/`info` with no error span
 
 ```typescript
+import { MessageFlags } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -183,7 +190,7 @@ if (op.isErr()) {
   logger.error('[command]: Error message', op.unwrapErr());
   await interaction.reply({
     content: 'Something went wrong.',
-    ephemeral: true,
+    flags: MessageFlags.Ephemeral,
   });
   return;
 }
@@ -196,14 +203,14 @@ Error slugs follow the pattern `err-<command>-<action>-failed` (e.g. `err-remind
 Adding telemetry instrumentation is a **compulsory** step when creating a new command (see `.agents/rules/patterns.md`).
 
 - Import `recordSpanError` and `setSpanAttributes` from `src/utils/tracer.ts`. Both are no-ops when OTel is disabled, so they have no impact on regular operation.
-- The interaction processor auto-sets `enduser.id`, `discord.guild.id`, `discord.channel.id`, `bot.command.name`, and `discord.interaction.type` on every command span — you don't need to set these.
+- The interaction processor auto-sets `enduser.id`, `discord.guild.id`, `discord.channel.id`, `bot.command.name`, and `discord.interaction.type` on every command span. You don't need to set these.
 - Enrich the span with command-specific attributes via `setSpanAttributes()` using the `bot.*`/`discord.*` namespaces (e.g. `bot.weather.location`).
-- Don't create or end spans yourself — the interaction processor owns the root span. You only enrich and record errors on the active span.
+- Don't create or end spans yourself; the interaction processor owns the root span. You only enrich and record errors on the active span.
 
 ### Permissions
 
-- Check user permissions before executing sensitive operations
-- Use `interaction.memberPermissions` to verify
+- `setDefaultMemberPermissions` on the builder is the primary gate for restricted commands
+- Only add a handler check via `interaction.memberPermissions` when the rule cannot be expressed on the builder (e.g. role-based access)
 
 ### Context Types
 
@@ -229,8 +236,8 @@ See `src/slash-commands/8ball/index.ts`:
 
 See `src/slash-commands/reminder/`:
 
-- Parent command routes to subcommands
-- Multiple subcommand files
+- Parent command routes to subcommands by importing each default-exported `Subcommand`
+- One file per subcommand, each with `export const execute` and a default-exported `Subcommand`; subcommand tests import `{ execute }`
 - Database operations with Drizzle (`db.query.<table>`, `getDbClient()` from `src/clients/db`)
 - Error handling with Result types and `recordSpanError`
 

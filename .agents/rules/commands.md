@@ -4,8 +4,8 @@
 
 ## Quick Reference
 
-- `pnpm run start` — run bot with migrations
-- `pnpm run test` — run all tests
-- `pnpm run lint:fix:unsafe` — auto-fix all linting issues
-- `pnpm run ci` — run full CI checks locally
-- `pnpm run deploy:command` — deploy Discord commands (use sparingly!)
+- `pnpm run start`: run bot with migrations
+- `pnpm run test`: run all tests (watch mode locally)
+- `pnpm run lint:fix:unsafe`: apply all lint fixes, including unsafe ones (review the diff)
+- `pnpm run ci`: run `oxlint` and `oxfmt --check` only (no typecheck, build or tests)
+- `pnpm run deploy:command`: deploy Discord commands (use sparingly!)

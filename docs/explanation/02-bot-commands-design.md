@@ -16,9 +16,11 @@ These commands have no database dependency, making them simple to implement and 
 
 ### Community Utilities
 
-Database-backed features that provide ongoing value: `reputation`, `referral`, `reminder`, `aoc-leaderboard`.
+Database-backed features that provide ongoing value: `rep` (the reputation module), `referral`, `reminder`, `birthday`.
 
-These commands persist state across sessions. The reputation system encourages positive interactions, referrals share value within the community, and reminders provide personal utility.
+These commands persist state across sessions. The reputation system encourages positive interactions, referrals share value within the community, reminders provide personal utility, and birthdays are announced to the server.
+
+External-API utilities: `weather` (fetched via `wretch` in `fetch-weather.ts`, see [Weather](#weather)) and `aoc-leaderboard`. They hold no per-user state of their own, so they are not database-backed.
 
 ### Weather
 
@@ -28,7 +30,7 @@ Weather data come from [Open-Meteo](https://open-meteo.com/), and location data 
 
 ### Moderation
 
-Admin-only commands for server management: `moderate-users` (removeuserbyrole), `server-settings` (reminder channel, honeypot channel, AoC settings), `autobump-threads`.
+Admin-only commands for server management: `moderate-users` (removeuserbyrole), `server-settings` (reminder channel, honeypot channel, AoC settings), `birthday-admin` (birthday channel, stats and manual runs), `autobump-threads` (add, list and remove auto-bumped threads).
 
 These require permission checks before execution and affect server-wide configuration.
 
@@ -38,7 +40,7 @@ Commands with multiple related operations use [discord.js](https://discord.js.or
 
 **When to use subcommands:**
 
-- The operations share a domain (e.g. reputation: check, give, take, set, leaderboard)
+- The operations share a domain (e.g. `rep`: check, give, take, set, leaderboard)
 - The operations share utility functions or database models
 - Grouping improves discoverability for users
 
@@ -47,7 +49,7 @@ Commands with multiple related operations use [discord.js](https://discord.js.or
 - The command does one thing only (e.g. `8ball`, `cowsay`)
 - The operations are unrelated
 
-Current commands using subcommands: `reputation` (5 subcommands), `referral` (2 subcommands), `reminder` (5 subcommands).
+Current commands using subcommands: `rep` (5 subcommands), `referral` (5: new, random, list, update, delete), `reminder` (5), `birthday` (4), `birthday-admin` (8), `autobump-threads` (3), `server-settings` (3).
 
 ## Command Interface Design
 
@@ -63,7 +65,7 @@ interface SlashCommand {
 
 The `data` field uses [discord.js builders](https://discord.js.org/docs/packages/builders/main) to define the command name, description, options, and permissions. The `execute` field is the async handler that processes the interaction.
 
-Subcommands implement a separate `Subcommand` interface with a `SlashCommandSubcommandBuilder` for their data field.
+Subcommands implement a separate `Subcommand` interface with a `SlashCommandSubcommandBuilder` for their data field. Their module shape differs from top-level commands: a subcommand file exports its `execute` by name and default-exports the `Subcommand`, so the router can dispatch to the default object while the subcommand's test imports `{ execute }` directly.
 
 ## Context Menu Commands
 
@@ -71,8 +73,8 @@ The bot also supports context menu commands (right-click actions on messages or 
 
 ## Design Decisions
 
-- **One directory per command** — keeps commands self-contained and easy to find
-- **Co-located tests** — tests live next to the code they test, not in a separate tree
-- **Default exports for commands** — the main `SlashCommand` object is the default export, utility functions use named exports
-- **Result types over exceptions** — explicit error handling using oxide.ts `Ok`/`Err` makes error paths visible in the type system
-- **Lazy user creation** — database-backed commands create user records on first interaction rather than requiring pre-registration
+- **One directory per command**: keeps commands self-contained and easy to find
+- **Co-located tests**: tests live next to the code they test, not in a separate tree
+- **Default exports for commands**: the main `SlashCommand` object is the default export, top-level handlers are also named exports (tests import and call the handler directly, not `command.execute`), subcommand modules export `execute` by name, and utility functions use named exports
+- **Result types over exceptions**: explicit error handling functions throw and callers wrap them with oxide.ts `Result.safe`, so error paths are handled explicitly at the call site
+- **Lazy user creation**: database-backed commands create user records on first interaction rather than requiring pre-registration

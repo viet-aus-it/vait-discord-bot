@@ -12,11 +12,14 @@ Create a standalone script that runs on a schedule, outside the main bot process
 Create `bin/cleanup-old-logs.ts`:
 
 ```typescript
+import { lt } from 'drizzle-orm';
 import { Result } from 'oxide.ts';
 
 import { getDbClient } from '../src/clients';
+import { reputationLog } from '../src/clients/db/schema/schema';
 import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
+import { shutdownTelemetry } from './telemetry';
 
 const cleanup = async () => {
   loadEnv();
@@ -25,18 +28,16 @@ const cleanup = async () => {
   const db = getDbClient();
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-  const result = await Result.safe(
-    db.reputationLog.deleteMany({
-      where: { createdAt: { lt: thirtyDaysAgo } },
-    })
-  );
+  const result = await Result.safe(db.delete(reputationLog).where(lt(reputationLog.createdAt, thirtyDaysAgo)).returning({ id: reputationLog.id }));
 
   if (result.isErr()) {
     logger.error('[cleanup-old-logs]: Failed to clean up', result.unwrapErr());
+    await shutdownTelemetry();
     process.exit(1);
   }
 
-  logger.info(`[cleanup-old-logs]: Removed ${result.unwrap().count} old logs`);
+  logger.info(`[cleanup-old-logs]: Removed ${result.unwrap().length} old logs`);
+  await shutdownTelemetry();
   process.exit(0);
 };
 
@@ -45,18 +46,18 @@ cleanup();
 
 Key parts:
 
-- `loadEnv()` loads the `.env` file (the script runs standalone, not inside the bot)
-- `process.exit(0)` on success, `process.exit(1)` on failure
+- `loadEnv()` only validates `process.env` with zod and returns the typed result. It does not read the `.env` file. Values are injected by `dotenvx run --` in dev and by `env_file` in Docker
+- `process.exit(0)` on success, `process.exit(1)` on failure, after flushing telemetry with `shutdownTelemetry()`
 - Wrap the operation in `Result.safe()` for error handling
 
 See [Error Handling](../../reference/08-error-handling.md) for the Result type API reference.
 
 ## Step 2: Add a pnpm Script
 
-Add to `package.json` under `"scripts"`:
+Add to `package.json` under `"scripts"`, following the pattern of the existing `build:referrals` script:
 
 ```json
-"cleanup:old-logs": "oxnode bin/cleanup-old-logs.ts"
+"cleanup:old-logs": "dotenvx run -- oxnode --import ./bin/telemetry.ts ./bin/cleanup-old-logs.ts"
 ```
 
 Run it manually to verify:
@@ -77,12 +78,11 @@ import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
 
 const notify = async () => {
-  loadEnv();
-  const token = process.env.TOKEN;
-  const client = await getDiscordClient({ token });
+  const env = loadEnv();
+  const client = await getDiscordClient({ token: env.TOKEN });
 
   const channel = client.channels.cache.get('CHANNEL_ID');
-  if (channel?.isTextBased()) {
+  if (channel?.isSendable()) {
     await channel.send('Scheduled notification!');
   }
 
@@ -95,25 +95,18 @@ notify();
 
 ## Step 4: Schedule It
 
-These scripts are run by external schedulers, not by the bot process. Use cron, [GitHub Actions](https://docs.github.com/en/actions) scheduled workflows, or any task scheduler.
-
-Example GitHub Actions cron workflow (`.github/workflows/cleanup.yml`):
+These scripts run outside the bot process. In production they are compiled to `.cjs` bundles and run as one-shot services in `docker-compose.production.yml` (see `autobump`, `broadcast-reminder`, `cleanup-referrals` and `birthday-announcements`), each triggered by the deployment host's scheduler such as cron. A service looks like this:
 
 ```yaml
-on:
-  schedule:
-    - cron: '0 0 * * *' # daily at midnight
-jobs:
-  cleanup:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - run: pnpm install
-      - run: pnpm run cleanup:old-logs
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+autobump:
+  image: ghcr.io/viet-aus-it/discord-bot:production
+  env_file: '.env.production'
+  command: ['--import', '/app/build/server/telemetry.cjs', '--enable-source-maps', '/app/build/server/autobump.cjs']
+  environment:
+    - OTEL_SERVICE_NAME=vait-discord-bot-autobump
 ```
+
+Adding a new production job means adding the script to the build entries and a matching service in that Compose file. Not every script has a pnpm script, `autobump`, `broadcast-reminder` and `cleanup-expired-referrals` do not. Confirm the build config and scheduler with the deployment owner.
 
 The birthday announcement job is an example of a task run by the deployment host's scheduler. After applying the birthday migration through the existing migration service, add the job to the existing host crontab using `0 23 * * *` on a UTC host. It runs at 23:00 UTC, which is 9 AM AEST or 10 AM AEDT on the next Sydney calendar date. Run this command from the deployment directory:
 
@@ -130,29 +123,40 @@ The host cron determines when the job runs. Scheduled and normal manual runs use
 Wrap your task's main logic in a span to track execution in the OTel pipeline:
 
 ```typescript
+import type { Span } from '@opentelemetry/api';
 import { Result } from 'oxide.ts';
 
+import { loadEnv } from '../src/utils/load-env';
 import { recordSpanError, tracer } from '../src/utils/tracer';
+import { shutdownTelemetry } from './telemetry';
+
+// doCleanup is a placeholder for the task's main logic and resolves to the deleted rows
+const handleCleanup = async (span: Span) => {
+  const op = await Result.safe(doCleanup());
+  if (op.isErr()) {
+    recordSpanError(op.unwrapErr(), 'err-cleanup-old-logs-failed');
+    return 1;
+  }
+  span.setAttribute('bot.cleanup.count', op.unwrap().length);
+  return 0;
+};
 
 const cleanup = async () => {
   loadEnv();
 
   const result = await tracer.startActiveSpan('cleanupOldLogs', async (span) => {
-    const op = await Result.safe(doCleanup());
-    if (op.isErr()) {
-      recordSpanError(op.unwrapErr(), 'err-cleanup-old-logs-failed');
-      return 1;
-    }
-    span.setAttribute('bot.cleanup.count', op.unwrap().count);
-    return 0;
+    const op = await Result.safe(handleCleanup(span));
+    span.end();
+    return op;
   });
 
+  const exitCode = result.isOk() ? result.unwrap() : 1;
   await shutdownTelemetry();
-  process.exit(result.isOk() ? result.unwrap() : 1);
+  process.exit(exitCode);
 };
 ```
 
-Wrap the span callback body in `Result.safe` so `span.end()` always runs. Record failures with `recordSpanError` (this sets the span status to `Error` and `error.type`). In bin scripts, return an exit code from the span callback and call `process.exit()` after the span ends, never inside it.
+Wrap the span logic in `Result.safe` and return that result from the callback after `span.end()`, so the span always ends. The `result.isOk()` check then happens outside the span, as in `bin/autobump.ts`. Record failures with `recordSpanError` (this sets the span status to `Error` and `error.type`). In bin scripts, return an exit code from the span callback and call `process.exit()` after the span ends, never inside it.
 
 See [Span Lifecycle](../../reference/09-telemetry.md#span-lifecycle) for rules on ending spans and graceful shutdown, and [Why OpenTelemetry](../../explanation/01-architecture.md#why-opentelemetry) for the wide events pattern.
 

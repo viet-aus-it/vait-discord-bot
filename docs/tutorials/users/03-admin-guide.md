@@ -4,7 +4,8 @@ Set up and manage the VAIT Bot's admin features on your Discord server.
 
 ## Prerequisites
 
-- Administrator permission on your Discord server
+- Manage Channels permission for server settings, autobump and thread moderation
+- Administrator permission for birthday admin commands and, unless you have a role named "moderator", reputation changes
 - The VAIT Bot invited to your server
 
 ## Configure Server Settings
@@ -27,14 +28,14 @@ Designate a channel as a honeypot trap. Any user who posts in the honeypot chann
 /server-settings honeypot-channel channel: #honeypot
 ```
 
-You should see a confirmation message. The honeypot is active immediately — no bot restart required.
+You should see a confirmation message. The honeypot is active immediately, with no bot restart required.
 
 ### Set Up Advent of Code Tracking
 
 Configure your server's [Advent of Code](https://adventofcode.com/) leaderboard:
 
 ```
-/server-settings aoc-settings aoc-key: YOUR_SESSION_KEY leaderboard-id: YOUR_LEADERBOARD_ID
+/server-settings set-advent-of-code-key key: YOUR_SESSION_KEY leaderboard-id: YOUR_LEADERBOARD_ID
 ```
 
 Members can then use `/aoc-leaderboard` to see the server's ranking.
@@ -73,6 +74,8 @@ For bulk removal and forced resends, choose **Confirm** or **Cancel** in the pri
 
 ## Manage Thread Auto-Bumping
 
+These commands need Manage Channels permission.
+
 Keep important threads active by auto-bumping them on a schedule.
 
 ### Add a Thread
@@ -101,6 +104,8 @@ You should see a list of all threads currently being auto-bumped.
 
 ## Manage Reputation
 
+These commands need Administrator permission or a role named "moderator".
+
 ### Take Reputation from a User
 
 ```
@@ -112,12 +117,14 @@ Removes 1 reputation point.
 ### Set a User's Reputation
 
 ```
-/rep set user: @someone amount: 10
+/rep set user: @someone rep: 10
 ```
 
 Sets the user's reputation to exactly 10.
 
 ## Moderation Commands
+
+These commands need Manage Channels permission.
 
 ### Remove Users by Role from a Thread
 
