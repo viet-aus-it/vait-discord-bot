@@ -1,4 +1,4 @@
-import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFlagsBits, type SlashCommandSubcommandsOnlyBuilder } from 'discord.js';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
@@ -6,15 +6,15 @@ import { isAdmin } from '../../utils/permission';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand } from '../builder';
 import clearChannelCommand from './clear-channel';
+import previewCommand from './preview';
 import removeCommand from './remove';
 import removeAllCommand from './remove-all';
 import runCommand from './run';
 import setChannelCommand from './set-channel';
 import statsCommand from './stats';
-import testCommand from './test';
 import viewChannelCommand from './view-channel';
 
-const data = new SlashCommandBuilder()
+const data: SlashCommandSubcommandsOnlyBuilder = new SlashCommandBuilder()
   .setName('birthday-admin')
   .setDescription('Administer server birthdays')
   .setContexts(InteractionContextType.Guild)
@@ -25,10 +25,19 @@ const data = new SlashCommandBuilder()
   .addSubcommand(removeCommand.data)
   .addSubcommand(removeAllCommand.data)
   .addSubcommand(statsCommand.data)
-  .addSubcommand(testCommand.data)
+  .addSubcommand(previewCommand.data)
   .addSubcommand(runCommand.data);
 
-const subcommands = [setChannelCommand, viewChannelCommand, clearChannelCommand, removeCommand, removeAllCommand, statsCommand, testCommand, runCommand];
+const subcommands: (typeof previewCommand)[] = [
+  setChannelCommand,
+  viewChannelCommand,
+  clearChannelCommand,
+  removeCommand,
+  removeAllCommand,
+  statsCommand,
+  previewCommand,
+  runCommand,
+];
 
 export const execute: SlashCommand['execute'] = async (interaction) => {
   try {

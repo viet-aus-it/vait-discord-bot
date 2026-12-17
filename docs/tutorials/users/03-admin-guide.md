@@ -55,7 +55,7 @@ Choose a server text channel where the bot can view the channel, send messages a
 
 ### Preview or Run Announcements
 
-Use `/birthday-admin test` to preview a single birthday or set `multiple: True` for a group preview. Previews use sample members and send no channel messages or notifications. Use `/birthday-admin stats` to check settings, the last processed date and counts across all saved registrations. The counts can include departed members.
+Use `/birthday-admin preview` to preview a single birthday or set `multiple: True` for a group preview. Previews use sample members and send no channel messages or notifications. Use `/birthday-admin stats` to check settings, the last processed date and counts across all saved registrations. The counts can include departed members.
 
 The deployment host determines when the scheduled job runs. Scheduled and normal manual runs can process the current Sydney date at any local time. A successful run marks that date as processed, and later normal runs skip it. If the scheduled job fails or misses a day, use `/birthday-admin run` on that Sydney date. There is no automatic same-day retry.
 

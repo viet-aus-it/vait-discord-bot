@@ -82,7 +82,7 @@ All `/birthday-admin` commands are guild-only and require Administrator permissi
 | `/birthday-admin remove <user>`               | Remove a member's birthday registration                                                    |
 | `/birthday-admin remove-all`                  | Remove all birthday registrations in the server                                            |
 | `/birthday-admin stats`                       | View birthday statistics and settings                                                      |
-| `/birthday-admin test [multiple]`             | Preview one or more birthdays privately                                                    |
+| `/birthday-admin preview [multiple]`          | Preview one or more birthdays privately                                                    |
 | `/birthday-admin run [force]`                 | Run today's birthday announcements                                                         |
 
 `set-channel` requires a server text channel and `remove` requires a Discord user. The optional Boolean options `multiple` and `force` default to false. Bulk removal and forced runs require confirmation. See the [Server Admin Guide](../tutorials/users/03-admin-guide.md#manage-birthday-celebrations) for setup and recovery.
