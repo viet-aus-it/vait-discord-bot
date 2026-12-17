@@ -26,7 +26,7 @@ All documentation follows the [Diataxis](https://diataxis.fr/) framework. See th
 
 ## Bot Commands
 
-For bot usage documentation, see the [Bot Commands Reference](docs/reference/01-commands-list.md). For birthdays, see the [member tutorial](docs/tutorials/users/02-using-bot-commands.md#birthdays) and [administrator guide](docs/tutorials/users/03-admin-guide.md#manage-birthday-celebrations).
+For bot usage documentation, see the [Bot Commands Reference](docs/reference/01-commands-list.md).
 
 ## Contributing
 
