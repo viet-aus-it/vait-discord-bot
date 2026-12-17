@@ -1,6 +1,5 @@
 import path from 'node:path';
 
-import copy from 'rollup-plugin-copy';
 import { defineConfig } from 'tsdown';
 
 const isProductionBuild = () => process.env.NODE_ENV === 'production';
@@ -29,15 +28,11 @@ export default defineConfig({
   dts: false,
   sourcemap: isProductionBuild() ? 'inline' : false,
   clean: true,
-  plugins: [
-    copy({
+  copy: [
+    {
+      from: cowPath,
+      to: path.resolve(outputPath, 'cows'),
       verbose: true,
-      targets: [
-        {
-          src: [cowPath],
-          dest: [path.resolve(outputPath, 'cows')],
-        },
-      ],
-    }),
+    },
   ],
 });
