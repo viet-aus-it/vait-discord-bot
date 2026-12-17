@@ -1,0 +1,96 @@
+import { ApplicationCommandOptionType, InteractionContextType } from 'discord.js';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import xkcd, { execute } from '.';
+import { commands } from '..';
+import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { xkcdComic } from '../../../test/mocks/msw/xkcd-handlers';
+import { fetchComic } from './fetch-comic';
+
+vi.mock('./fetch-comic', { spy: true });
+
+beforeEach(() => vi.setSystemTime(new Date('2026-07-10T00:00:00Z')));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+it('registers the guild-only command with an optional integer option starting at one', () => {
+  expect(commands.find(({ data }) => data.name === 'xkcd')).toBe(xkcd);
+  const definition = xkcd.data.toJSON();
+  expect(definition.contexts).toEqual([InteractionContextType.Guild]);
+  expect(definition.options).toEqual([expect.objectContaining({ name: 'number', type: ApplicationCommandOptionType.Integer, required: false, min_value: 1 })]);
+});
+
+chatInputCommandInteractionTest('defers before retrieval and publishes a complete embed', async ({ interaction }) => {
+  interaction.options.getInteger.mockReturnValue(42);
+
+  await execute(interaction);
+
+  expect(interaction.deferReply).toHaveBeenCalledExactlyOnceWith();
+  expect(interaction.deferReply).toHaveBeenCalledBefore(vi.mocked(fetchComic));
+  expect(fetchComic).toHaveBeenCalledExactlyOnceWith(42);
+  expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith({
+    embeds: [
+      expect.objectContaining({
+        data: {
+          title: '#42: A comic',
+          url: 'https://xkcd.com/42/',
+          description: xkcdComic.alt,
+          image: { url: xkcdComic.img },
+          color: 0xffa45b,
+          footer: { text: 'XKCD • Published 2006-01-03' },
+        },
+      }),
+    ],
+  });
+  expect(interaction.followUp).not.toHaveBeenCalled();
+  expect(interaction.deleteReply).not.toHaveBeenCalled();
+});
+
+chatInputCommandInteractionTest('truncates oversized text and keeps mention text inside the embed', async ({ interaction }) => {
+  vi.mocked(fetchComic).mockResolvedValue({
+    comic: { num: 42, img: xkcdComic.img, published: '2006-01-03', title: 'a'.repeat(249) + '😀'.repeat(8), alt: '@everyone ' + 'x'.repeat(5000) },
+  });
+  interaction.options.getInteger.mockReturnValue(null);
+
+  await execute(interaction);
+
+  expect(fetchComic).toHaveBeenCalledExactlyOnceWith(null);
+  expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith({
+    embeds: [
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: '#42: ' + 'a'.repeat(249) + '…',
+          description: '@everyone ' + 'x'.repeat(4085) + '…',
+        }),
+      }),
+    ],
+  });
+});
+
+chatInputCommandInteractionTest('edits the public reply with the validation error', async ({ interaction }) => {
+  const message = 'XKCD #404 does not exist.';
+  vi.mocked(fetchComic).mockResolvedValue({ error: message });
+  interaction.options.getInteger.mockReturnValue(404);
+
+  await execute(interaction);
+
+  expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith(message);
+  expect(interaction.followUp).not.toHaveBeenCalled();
+});
+
+chatInputCommandInteractionTest.for([
+  { name: 'Error', message: 'I couldn’t load an XKCD comic. Try again shortly.' },
+  { name: 'TimeoutError', message: 'XKCD took too long to respond. Try again shortly.' },
+])('edits the public reply for $name', async ({ name, message }, { interaction }) => {
+  const error = new Error('XKCD request failed');
+  error.name = name;
+  vi.mocked(fetchComic).mockRejectedValue(error);
+  interaction.options.getInteger.mockReturnValue(null);
+
+  await execute(interaction);
+
+  expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith(message);
+  expect(interaction.followUp).not.toHaveBeenCalled();
+});

@@ -88,11 +88,12 @@ The mock server starts before all tests, resets handlers after each test, and sh
 
 ### Available Handlers
 
-| File                                 | API Mocked                     |
-| ------------------------------------ | ------------------------------ |
-| `test/mocks/msw/weather-handlers.ts` | Weather API responses          |
-| `test/mocks/msw/qotd-handlers.ts`    | Quote of the Day API responses |
-| `test/mocks/msw/aoc-handlers.ts`     | Advent of Code API responses   |
+| File                                 | API Mocked                                                             |
+| ------------------------------------ | ---------------------------------------------------------------------- |
+| `test/mocks/msw/weather-handlers.ts` | Weather API responses                                                  |
+| `test/mocks/msw/qotd-handlers.ts`    | Quote of the Day API responses                                         |
+| `test/mocks/msw/aoc-handlers.ts`     | Advent of Code API responses                                           |
+| `test/mocks/msw/xkcd-handlers.ts`    | [XKCD](https://xkcd.com/json.html) latest and numbered comic responses |
 
 ### Adding Custom Handlers
 
