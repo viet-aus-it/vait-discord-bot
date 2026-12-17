@@ -5,7 +5,6 @@ import { getRandomIntInclusive } from '../../utils/random';
 
 export const XKCD_URL = 'https://xkcd.com/';
 const MISSING_COMIC = 404;
-const RANDOM_ATTEMPTS = 3;
 const LATEST_CACHE_TTL_MS = 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -60,19 +59,11 @@ export async function fetchComic(requested: number | null) {
   }
   if (requested === MISSING_COMIC) return { error: 'XKCD #404 does not exist.' };
 
-  const latest = await getLatestNumber();
-  if (requested !== null && requested > latest) return { error: `The latest available XKCD comic is #${latest}.` };
+  const number = requested ?? randomComicNumber(await getLatestNumber());
+  const response = await fetchComicResponse(number);
+  if (response.status === 404) return { error: `I couldn't find XKCD #${number}.` };
 
-  const attempts = requested === null ? RANDOM_ATTEMPTS : 1;
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    const number = requested ?? randomComicNumber(latest);
-    const response = await fetchComicResponse(number);
-    if (response.status === 404) continue;
-    const comic = comicSchema.parse(await response.json());
-    if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
-    return { comic };
-  }
-
-  if (requested !== null) return { error: `I couldn't find XKCD #${requested}.` };
-  throw new Error(`Random XKCD selection returned HTTP 404 on all ${RANDOM_ATTEMPTS} attempts`);
+  const comic = comicSchema.parse(await response.json());
+  if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
+  return { comic };
 }

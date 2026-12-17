@@ -100,7 +100,7 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 | `bot.xkcd.success`          | `true` after the embed reply succeeds, `false` for handled validation or retrieval failures |
 | `bot.xkcd.comic_number`     | Comic number included in a successful reply                                                 |
 
-The command records `err-xkcd-fetch-failed` for retrieval exceptions, including timeouts, invalid API responses and exhausted random retries. Handled validation errors set `bot.xkcd.success` to `false` without setting an error identifier. Exceptions that escape the handler use the interaction processor's `err-command-xkcd-failed` identifier.
+The command records `err-xkcd-fetch-failed` for retrieval exceptions, including timeouts and invalid API responses. Validation and comic-not-found errors set `bot.xkcd.success` to `false` without setting an error identifier. Exceptions that escape the handler use the interaction processor's `err-command-xkcd-failed` identifier.
 
 ### Birthday commands and scheduled runs
 

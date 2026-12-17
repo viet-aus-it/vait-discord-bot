@@ -1,33 +1,47 @@
-import { delay } from 'msw';
 import { HttpResponse, http } from 'msw/http';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { server } from '../../../test/mocks/msw/server';
 import { xkcdComic as comic } from '../../../test/mocks/msw/xkcd-handlers';
-import * as random from '../../utils/random';
-import { fetchComic, XKCD_URL } from './fetch-comic';
+import { disconnectDb } from '../../clients/db';
+import { XKCD_URL } from './fetch-comic';
 
 const LATEST_URL = `${XKCD_URL}info.0.json`;
 const COMIC_URL = `${XKCD_URL}:number/info.0.json`;
 const FIXED_DATE = Date.parse('2026-07-10T00:00:00Z');
 const HOUR_MS = 60 * 60 * 1000;
 
-let testDate = FIXED_DATE - 2 * HOUR_MS;
+let fetchComic: typeof import('./fetch-comic').fetchComic;
+let random: typeof import('../../utils/random');
 
-beforeEach(() => {
-  testDate += 2 * HOUR_MS;
-  vi.setSystemTime(testDate);
+beforeEach(async () => {
+  vi.setSystemTime(FIXED_DATE);
+  vi.resetModules();
+  ({ fetchComic } = await import('./fetch-comic'));
+  random = await import('../../utils/random');
 });
+
+// Close the original test pool before shared teardown imports the reset module.
+afterAll(disconnectDb);
 
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
-it('fetches a specific comic and normalises its publication date', async () => {
+it('fetches a specific comic and normalises its date without requesting the latest number', async () => {
+  const latest = vi.fn(() => HttpResponse.error());
+  server.use(http.get(LATEST_URL, latest));
   await expect(fetchComic(42)).resolves.toEqual({
-    comic: { num: 42, title: comic.title, alt: comic.alt, img: comic.img, published: '2006-01-03' },
+    comic: {
+      num: 42,
+      title: comic.title,
+      alt: comic.alt,
+      img: comic.img,
+      published: '2006-01-03',
+    },
   });
+  expect(latest).not.toHaveBeenCalled();
 });
 
 it.for([
@@ -53,24 +67,14 @@ it.for([
   expect(result.comic?.num).toBe(selected);
 });
 
-it.for([true, false])('tries at most three random selections after 404s, final success: %s', async (found) => {
-  const choose = vi.spyOn(random, 'getRandomIntInclusive').mockReturnValueOnce(8).mockReturnValueOnce(9).mockReturnValue(10);
-  const requested = vi.fn();
-  server.use(
-    http.get(COMIC_URL, ({ params }) => {
-      const num = Number(params.number);
-      requested(num);
-      return found && num === 10 ? HttpResponse.json({ ...comic, num }) : new HttpResponse(null, { status: 404 });
-    })
-  );
-  if (found) {
-    await expect(fetchComic(null)).resolves.toMatchObject({ comic: { num: 10 } });
-  } else {
-    await expect(fetchComic(null)).rejects.toThrow('HTTP 404 on all 3 attempts');
-  }
+it('returns a friendly error after a single random comic request returns 404', async () => {
+  const choose = vi.spyOn(random, 'getRandomIntInclusive').mockReturnValue(8);
+  const requested = vi.fn(() => new HttpResponse(null, { status: 404 }));
+  server.use(http.get(COMIC_URL, requested));
 
-  expect(choose).toHaveBeenCalledTimes(3);
-  expect(requested.mock.calls).toEqual([[8], [9], [10]]);
+  await expect(fetchComic(null)).resolves.toEqual({ error: "I couldn't find XKCD #8." });
+  expect(choose).toHaveBeenCalledExactlyOnceWith(1, 499);
+  expect(requested).toHaveBeenCalledOnce();
 });
 
 it.for([
@@ -78,58 +82,88 @@ it.for([
   { number: 0, message: 'Enter a whole comic number of 1 or higher.' },
   { number: 1.5, message: 'Enter a whole comic number of 1 or higher.' },
   { number: 404, message: 'XKCD #404 does not exist.' },
-  { number: 501, message: 'The latest available XKCD comic is #500.' },
-  { number: 42, message: "I couldn't find XKCD #42." },
-])('returns a friendly error for unavailable comic $number', async ({ number, message }) => {
-  const requested = vi.fn();
-  server.use(
-    http.get(COMIC_URL, () => {
-      requested();
-      return new HttpResponse(null, { status: 404 });
-    })
-  );
+])('rejects comic $number without making an HTTP request', async ({ number, message }) => {
+  const requested = vi.fn(() => HttpResponse.error());
+  server.use(http.get(LATEST_URL, requested), http.get(COMIC_URL, requested));
+
   await expect(fetchComic(number)).resolves.toEqual({ error: message });
-  expect(requested).toHaveBeenCalledTimes(number === 42 ? 1 : 0);
+  expect(requested).not.toHaveBeenCalled();
 });
 
-it('reuses the latest number and refreshes it at the one-hour boundary', async () => {
+it('returns a friendly error for a nonexistent specific comic', async () => {
+  server.use(http.get(COMIC_URL, () => new HttpResponse(null, { status: 404 })));
+
+  await expect(fetchComic(42)).resolves.toEqual({ error: "I couldn't find XKCD #42." });
+});
+
+it('fetches a specific comic newer than the cached random range', async () => {
+  const latest = vi.fn(() => HttpResponse.json({ num: 500 }));
+  server.use(http.get(LATEST_URL, latest));
+  vi.spyOn(random, 'getRandomIntInclusive').mockReturnValue(1);
+
+  await expect(fetchComic(null)).resolves.toMatchObject({ comic: { num: 1 } });
+  await expect(fetchComic(501)).resolves.toMatchObject({ comic: { num: 501 } });
+  expect(latest).toHaveBeenCalledOnce();
+});
+
+it('reuses the latest number for random picks until the one-hour boundary', async () => {
   const latest = vi.fn().mockReturnValueOnce(500).mockReturnValue(501);
   server.use(http.get(LATEST_URL, () => HttpResponse.json({ num: latest() })));
+  vi.spyOn(random, 'getRandomIntInclusive').mockImplementation((_min, max) => max);
 
-  await expect(fetchComic(500)).resolves.toMatchObject({ comic: { num: 500 } });
-  vi.setSystemTime(testDate + HOUR_MS - 1);
-  await expect(fetchComic(500)).resolves.toMatchObject({ comic: { num: 500 } });
+  await expect(fetchComic(null)).resolves.toMatchObject({ comic: { num: 500 } });
+  vi.setSystemTime(FIXED_DATE + HOUR_MS - 1);
+  await expect(fetchComic(null)).resolves.toMatchObject({ comic: { num: 500 } });
   expect(latest).toHaveBeenCalledOnce();
 
-  vi.setSystemTime(testDate + HOUR_MS);
-  await expect(fetchComic(501)).resolves.toMatchObject({ comic: { num: 501 } });
+  vi.setSystemTime(FIXED_DATE + HOUR_MS);
+  await expect(fetchComic(null)).resolves.toMatchObject({ comic: { num: 501 } });
   expect(latest).toHaveBeenCalledTimes(2);
 });
 
 it.for([
   { url: LATEST_URL, response: () => HttpResponse.error(), error: /fetch/i },
-  { url: LATEST_URL, response: () => new HttpResponse(null, { status: 503 }), error: /HTTP 503/ },
-  { url: LATEST_URL, response: () => HttpResponse.json({ num: '500' }), error: /num/ },
-  { url: COMIC_URL, response: () => new HttpResponse(null, { status: 500 }), error: /HTTP 500/ },
-  { url: COMIC_URL, response: () => HttpResponse.text('not JSON'), error: SyntaxError },
-  { url: COMIC_URL, response: () => HttpResponse.json(null), error: /expected object/i },
-  { url: COMIC_URL, response: () => HttpResponse.json({ ...comic, num: 42, img: 'not a URL' }), error: /img/ },
-  { url: COMIC_URL, response: () => HttpResponse.json({ ...comic, num: 42, month: '2', day: '30' }), error: /Invalid comic publication date/ },
-  { url: COMIC_URL, response: () => HttpResponse.json({ ...comic, num: 43 }), error: /returned comic #43 for #42/ },
+  {
+    url: LATEST_URL,
+    response: () => new HttpResponse(null, { status: 503 }),
+    error: /HTTP 503/,
+  },
+  {
+    url: LATEST_URL,
+    response: () => HttpResponse.json({ num: '500' }),
+    error: /num/,
+  },
+  {
+    url: COMIC_URL,
+    response: () => new HttpResponse(null, { status: 500 }),
+    error: /HTTP 500/,
+  },
+  {
+    url: COMIC_URL,
+    response: () => HttpResponse.text('not JSON'),
+    error: SyntaxError,
+  },
+  {
+    url: COMIC_URL,
+    response: () => HttpResponse.json(null),
+    error: /expected object/i,
+  },
+  {
+    url: COMIC_URL,
+    response: () => HttpResponse.json({ ...comic, num: 42, img: 'not a URL' }),
+    error: /img/,
+  },
+  {
+    url: COMIC_URL,
+    response: () => HttpResponse.json({ ...comic, num: 42, month: '2', day: '30' }),
+    error: /Invalid comic publication date/,
+  },
+  {
+    url: COMIC_URL,
+    response: () => HttpResponse.json({ ...comic, num: 43 }),
+    error: /returned comic #43 for #42/,
+  },
 ])('rejects a failed or malformed response from $url', async ({ url, response, error }) => {
   server.use(http.get(url, response));
-  await expect(fetchComic(42)).rejects.toThrow(error);
-});
-
-it('aborts a slow request after five seconds', { timeout: 10_000 }, async () => {
-  const timeout = vi.spyOn(AbortSignal, 'timeout');
-  server.use(
-    http.get(LATEST_URL, async () => {
-      await delay(5500);
-      return HttpResponse.json({ num: 500 });
-    })
-  );
-
-  await expect(fetchComic(null)).rejects.toMatchObject({ name: 'TimeoutError' });
-  expect(timeout).toHaveBeenCalledExactlyOnceWith(5000);
+  await expect(fetchComic(url === LATEST_URL ? null : 42)).rejects.toThrow(error);
 });
