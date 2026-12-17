@@ -11,7 +11,7 @@ import { hanoi, hoChiMinhCity, sydney, weatherFixture } from '../../../test/mock
 import { FORECAST_URL, GEOCODING_URL, fetchWeather } from './fetch-weather';
 import { buildWeatherEmbed } from './weather-embed';
 
-const separator = '\\_'.repeat(50);
+const separator = '\\_'.repeat(38);
 
 describe('/weather', () => {
   afterEach(() => vi.useRealTimers());
