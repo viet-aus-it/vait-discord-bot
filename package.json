@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/viet-aus-it/vait-discord-bot"
   },
-  "license": "ISC",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/viet-aus-it/vait-discord-bot.git"
