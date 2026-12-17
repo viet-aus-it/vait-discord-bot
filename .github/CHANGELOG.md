@@ -381,6 +381,10 @@ release because Discord API has changed by the time this was released.
 
 ## \[Unreleased\]
 
+### Added
+
+- Guild birthday registration, upcoming birthdays, and daily English announcements with optional age display. Administrators can configure a channel, preview announcements privately and run them manually.
+
 ### Changed
 
 - Migrate our linting and formatting setup from Rome to Biome

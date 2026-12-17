@@ -1,0 +1,59 @@
+import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+
+import { autoDismiss } from '../../utils/auto-dismiss';
+import { logger } from '../../utils/logger';
+import { isAdmin } from '../../utils/permission';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommand } from '../builder';
+import clearChannelCommand from './clear-channel';
+import previewCommand from './preview';
+import removeCommand from './remove';
+import removeAllCommand from './remove-all';
+import runCommand from './run';
+import setChannelCommand from './set-channel';
+import statsCommand from './stats';
+import viewChannelCommand from './view-channel';
+
+const data = new SlashCommandBuilder()
+  .setName('birthday-admin')
+  .setDescription('Administer server birthdays')
+  .setContexts(InteractionContextType.Guild)
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+  .addSubcommand(setChannelCommand.data)
+  .addSubcommand(viewChannelCommand.data)
+  .addSubcommand(clearChannelCommand.data)
+  .addSubcommand(removeCommand.data)
+  .addSubcommand(removeAllCommand.data)
+  .addSubcommand(statsCommand.data)
+  .addSubcommand(previewCommand.data)
+  .addSubcommand(runCommand.data);
+
+const subcommands = [setChannelCommand, viewChannelCommand, clearChannelCommand, removeCommand, removeAllCommand, statsCommand, previewCommand, runCommand];
+
+export const execute: SlashCommand['execute'] = async (interaction) => {
+  try {
+    if (!interaction.guild || !isAdmin(interaction.inCachedGuild() ? interaction.member : null)) {
+      await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
+      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission_denied' });
+      autoDismiss(interaction, 10_000);
+      return;
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
+    await subcommand?.execute(interaction);
+  } catch (error) {
+    recordSpanError(error, 'err-birthday-admin-failed');
+    setSpanAttributes({ 'bot.birthday.success': false });
+    logger.error('[birthday]: Admin command failed', {
+      adminId: interaction.user.id,
+      guildId: interaction.guildId,
+      error,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    if (interaction.deferred) await interaction.editReply('Could not complete the birthday admin command. Please try again.');
+    else if (!interaction.replied)
+      await interaction.reply({ content: 'Could not complete the birthday admin command. Please try again.', flags: MessageFlags.Ephemeral });
+  }
+};
+
+export default { data, execute } satisfies SlashCommand;

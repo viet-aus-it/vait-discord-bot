@@ -91,6 +91,12 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 | **autobump-threads** (list)       | `bot.autobump.thread_count`                                            |
 | **moderate-users**                | `bot.moderate.role_id`, `bot.moderate.members_removed`                 |
 
+### Birthday commands and scheduled runs
+
+Birthday commands use the interaction span and its invoker ID. They add `bot.birthday.*` attributes for the outcome, skip reason, applicable counts, registration existence and age-display flags. The registration lookup happens after a valid modal submission is acknowledged. The scheduled job uses a root span and one child span per configured guild, with the guild ID and scheduled mode. Scheduled invocations have no user ID.
+
+Birthday operation failures pass the original error to `recordSpanError()` and log the error with context. The helper sets the error type and uses the error string as span status text. The feature does not add birth values as dedicated attributes. Raw database errors can include query parameters, so failed writes can expose registration values in diagnostics. Delayed reply deletion ignores an already-deleted Discord message and otherwise records a fixed error description and logs the Discord error code.
+
 ### Message Processor (set on every message span)
 
 | Attribute                      | Description                                                  |
@@ -112,7 +118,7 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 | **honeypot trigger**        | `bot.honeypot.user_id`, `bot.honeypot.timestamp` |
 | **loadHoneypots** (startup) | `bot.honeypot.channel_count`                     |
 
-## Fatal Process Signals (`bin/main.ts`)
+## Fatal Process Signals
 
 Uncaught exceptions and unhandled rejections crash the process. Handlers registered before `main()` emit a fatal span so the crash is visible in OTel, log it, flush telemetry, then exit with code 1:
 

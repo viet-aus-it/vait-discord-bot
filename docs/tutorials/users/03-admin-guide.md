@@ -39,6 +39,38 @@ Configure your server's [Advent of Code](https://adventofcode.com/) leaderboard:
 
 Members can then use `/aoc-leaderboard` to see the server's ranking.
 
+## Manage Birthday Celebrations
+
+These commands require Administrator permission. Command replies, previews and confirmations are private.
+
+Successful settings changes and removals disappear after 5 seconds, permission errors after 10 seconds, and validation messages and manual run results after 15 seconds. Channel details disappear after 30 seconds. Statistics and successful previews disappear after 60 seconds. These timers apply to those private replies. Cancellation, expiry and some error replies have no dismissal timer.
+
+### Set the Announcement Channel
+
+```
+/birthday-admin set-channel channel: #birthdays
+```
+
+Choose a server text channel where the bot can view the channel, send messages and embed links. Use `/birthday-admin view-channel` to check the setting and `/birthday-admin clear-channel` to disable announcements while keeping registrations and the last processed date.
+
+### Preview or Run Announcements
+
+Use `/birthday-admin preview` to preview a single birthday or set `multiple: True` for a group preview. Previews use sample members and send no channel messages or notifications. Use `/birthday-admin stats` to check settings, the last processed date and counts across all saved registrations. The counts can include departed members.
+
+The deployment host determines when the scheduled job runs. Scheduled and normal manual runs can process the current Sydney date at any local time. A successful run marks that date as processed, and later normal runs skip it. If the scheduled job fails or misses a day, use `/birthday-admin run` on that Sydney date. There is no automatic same-day retry.
+
+Announcements use an English embed and mention only eligible current members. The bot calculates an opted-in member’s age as the celebration year minus the birth year.
+
+Wait for any scheduled run to finish and check the channel before running manually. If both runs start before either marks the date as processed, both may send announcements. A failed run may already have delivered some messages. A successful pass records the date even when nobody is eligible.
+
+If someone registers after today's announcements have been processed, use `/birthday-admin run force:True` and confirm to include them that day. This may notify members who were already celebrated. Otherwise, their registration remains eligible for its next annual celebration.
+
+### Remove Registrations
+
+Use `/birthday-admin remove user: @someone` to remove one registration, or `/birthday-admin remove-all` to clear the server's registrations while keeping its settings and processing history.
+
+For bulk removal and forced resends, choose **Confirm** or **Cancel** in the private prompt. The bot accepts buttons only from the administrator who opened the prompt, checks their permission again and closes the prompt after a choice or 60 seconds.
+
 ## Manage Thread Auto-Bumping
 
 Keep important threads active by auto-bumping them on a schedule.

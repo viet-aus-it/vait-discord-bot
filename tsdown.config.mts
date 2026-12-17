@@ -20,6 +20,7 @@ export default defineConfig({
     path.resolve(binPath, 'main.ts'),
     path.resolve(binPath, 'broadcast-reminder.ts'),
     path.resolve(binPath, 'autobump.ts'),
+    path.resolve(binPath, 'birthday-announcements.ts'),
     path.resolve(binPath, 'cleanup-expired-referrals.ts'),
     path.resolve(binPath, 'telemetry.ts'),
   ],

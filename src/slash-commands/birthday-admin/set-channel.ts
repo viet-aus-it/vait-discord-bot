@@ -1,0 +1,29 @@
+import { SlashCommandSubcommandBuilder, ChannelType } from 'discord.js';
+import type { ChatInputCommandInteraction } from 'discord.js';
+
+import { autoDismiss } from '../../utils/auto-dismiss';
+import { setSpanAttributes } from '../../utils/tracer';
+import { announcementChannel } from '../birthday/announcements';
+import { setBirthdayChannel } from '../server-settings/utils';
+
+const data = new SlashCommandSubcommandBuilder()
+  .setName('set-channel')
+  .setDescription('Set the announcement channel')
+  .addChannelOption((o) => o.setName('channel').setDescription('Announcement channel').addChannelTypes(ChannelType.GuildText).setRequired(true));
+
+export async function execute(interaction: ChatInputCommandInteraction) {
+  const guild = interaction.guild!;
+  const selected = interaction.options.getChannel('channel', true);
+  if (selected.type !== ChannelType.GuildText || ('guildId' in selected && selected.guildId !== guild.id) || !(await announcementChannel(guild, selected.id))) {
+    await interaction.editReply('Choose a server text channel where the bot can view, send messages and embed links.');
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_channel' });
+    autoDismiss(interaction, 15_000);
+    return;
+  }
+  await setBirthdayChannel(guild.id, selected.id);
+  await interaction.editReply({ content: `Announcement channel set to <#${selected.id}>.`, allowedMentions: { parse: [] } });
+  setSpanAttributes({ 'bot.birthday.success': true });
+  autoDismiss(interaction, 5_000);
+}
+
+export default { data, execute };

@@ -40,3 +40,10 @@ services:
     command: ['--import', '/app/build/server/telemetry.cjs', '--enable-source-maps', '/app/build/server/cleanup-expired-referrals.cjs']
     environment:
       - OTEL_SERVICE_NAME=vait-discord-bot-cleanup-referrals
+
+  birthday-announcements:
+    image: ghcr.io/viet-aus-it/discord-bot:production
+    env_file: '.env.production'
+    command: ['--import', '/app/build/server/telemetry.cjs', '--enable-source-maps', '/app/build/server/birthday-announcements.cjs']
+    environment:
+      - OTEL_SERVICE_NAME=vait-discord-bot-birthday-announcements

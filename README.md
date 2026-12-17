@@ -26,7 +26,7 @@ All documentation follows the [Diataxis](https://diataxis.fr/) framework. See th
 
 ## Bot Commands
 
-For bot usage documentation, see [Bot Commands Reference](docs/reference/01-commands-list.md).
+For bot usage documentation, see the [Bot Commands Reference](docs/reference/01-commands-list.md).
 
 ## Contributing
 
@@ -34,4 +34,4 @@ See our [Contributing Guide](docs/how-to/05-contributing.md) and [Development Wo
 
 ## Licence
 
-[MIT](LICENCE)
+[Repository licence](.github/LICENSE)

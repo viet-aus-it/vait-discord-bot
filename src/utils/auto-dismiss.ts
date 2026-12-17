@@ -1,0 +1,26 @@
+import { context } from '@opentelemetry/api';
+import { DiscordAPIError, RESTJSONErrorCodes, type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction } from 'discord.js';
+
+import { logger } from './logger';
+import { recordSpanError, tracer } from './tracer';
+
+type DismissibleReply = Pick<ChatInputCommandInteraction | ModalSubmitInteraction | ButtonInteraction, 'deleteReply'>;
+
+export function autoDismiss(interaction: DismissibleReply, delayMs: number, messageId = '@original'): void {
+  const parent = context.active();
+  setTimeout(
+    () =>
+      tracer.startActiveSpan('autoDismiss.deleteReply', {}, parent, async (span) => {
+        try {
+          await interaction.deleteReply(messageId);
+        } catch (error) {
+          if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) return;
+          recordSpanError(new Error('Could not delete interaction reply'), 'err-auto-dismiss-delete-failed');
+          logger.warn('[auto-dismiss]: Could not delete interaction reply', { code: error instanceof DiscordAPIError ? error.code : undefined });
+        } finally {
+          span.end();
+        }
+      }),
+    delayMs
+  ).unref();
+}

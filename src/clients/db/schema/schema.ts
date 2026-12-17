@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2';
 import { sql, type InferSelectModel } from 'drizzle-orm';
-import { foreignKey, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 export const aocLeaderboard = pgTable(
   'AocLeaderboard',
@@ -93,6 +93,8 @@ export const serverChannelsSettings = pgTable(
     aocKey: text(),
     aocLeaderboardId: text(),
     honeypotChannel: text(),
+    birthdayChannel: text(),
+    birthdayProcessedDate: date(),
   },
   (table) => [
     index('ServerChannelsSettings_guildId_idx').using('btree', table.guildId.asc().nullsLast()),
@@ -105,6 +107,28 @@ export const user = pgTable('User', {
   id: text().primaryKey().notNull(),
   reputation: integer().default(0).notNull(),
 });
+
+export const birthday = pgTable(
+  'Birthday',
+  {
+    guildId: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onUpdate: 'cascade', onDelete: 'restrict' }),
+    day: integer().notNull(),
+    month: integer().notNull(),
+    birthYear: integer(),
+    showAge: boolean().notNull().default(false),
+    updatedAt: timestamp({ precision: 3, withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.guildId, table.userId] }),
+    check('birthday_day_check', sql`${table.day} between 1 and 31`),
+    check('birthday_month_check', sql`${table.month} between 1 and 12`),
+    check('birthday_year_check', sql`${table.birthYear} is null or ${table.birthYear} > 0`),
+    check('birthday_age_visibility_check', sql`not ${table.showAge} or ${table.birthYear} is not null`),
+  ]
+);
 
 export type UserSelect = InferSelectModel<typeof user>;
 export type ReputationLogSelect = InferSelectModel<typeof reputationLog>;
