@@ -31,7 +31,7 @@ The bot replies with a random answer like "Yes", "Hell No", or "Go for it".
 /weather location: Melbourne
 ```
 
-Displays current weather conditions for the specified location.
+Displays current conditions and a three-day forecast from [Open-Meteo](https://open-meteo.com/). Use a comma before a region or country, as in `Sydney, NSW` or `Hanoi, Vietnam`. Leave the location blank to see Brisbane weather. Each day shows its highest hourly chance of precipitation.
 
 ### Get a Quote of the Day
 

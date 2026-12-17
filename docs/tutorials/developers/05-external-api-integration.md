@@ -143,5 +143,5 @@ You should see both tests pass.
 ## What's Next
 
 - [Scheduled Background Tasks](./06-scheduled-background-tasks.md)
-- The `weather` command (`src/slash-commands/weather/`) is the production example of this pattern
+- The `weather` command (`src/slash-commands/weather/`) uses Wretch for [Open-Meteo](https://open-meteo.com/) geocoding and forecast requests and validates both responses. It sends an initial status reply, edits it on success, or sends an ephemeral follow-up and removes the status on failure. A [deferred Discord reply](https://docs.discord.com/developers/interactions/receiving-and-responding#create-followup-message) retains its original visibility when completed.
 - [Testing Utilities](../../reference/07-testing-utilities.md) for MSW handler reference
