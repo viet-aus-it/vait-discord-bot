@@ -1,5 +1,5 @@
 import { differenceInMinutes, format } from 'date-fns';
-import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../../utils/date';
@@ -62,7 +62,9 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (getSavedleaderboardOp.isErr()) {
     recordSpanError(getSavedleaderboardOp.unwrapErr(), 'err-aoc-saved-leaderboard-fetch-failed');
     logger.error('[get-aoc-leaderboard]: Error connecting to the database', getSavedleaderboardOp.unwrapErr());
-    await interaction.editReply('ERROR: Error connecting to the database');
+    // Deferred reply ephemerality is fixed at defer time, so errors are deleted and re-sent as ephemeral follow-ups.
+    await interaction.deleteReply();
+    await interaction.followUp({ content: 'ERROR: Error connecting to the database', flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -80,17 +82,20 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const settingsOp = await Result.safe(getAocSettings(guildId));
   if (settingsOp.isErr()) {
     recordSpanError(settingsOp.unwrapErr(), 'err-aoc-settings-fetch-failed');
-    const errorMessage = 'Error getting AOC settings';
-    logger.error(`[get-aoc-leaderboard]: : ${errorMessage}`, settingsOp.unwrapErr());
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.error('[get-aoc-leaderboard]: Error getting AOC settings', settingsOp.unwrapErr());
+    await interaction.deleteReply();
+    await interaction.followUp({ content: 'ERROR: Error getting AOC settings', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const settings = settingsOp.unwrap();
   if (!settings || !settings.aocKey || !settings.aocLeaderboardId) {
-    const errorMessage = 'Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.';
-    logger.warn(`[get-aoc-leaderboard]: ${errorMessage}`);
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.warn('[get-aoc-leaderboard]: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
+    await interaction.deleteReply();
+    await interaction.followUp({
+      content: 'ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.',
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 
@@ -98,9 +103,9 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const fetchAndSaveOp = await Result.safe(fetchAndSaveLeaderboard(year, settings));
   if (fetchAndSaveOp.isErr()) {
     recordSpanError(fetchAndSaveOp.unwrapErr(), 'err-aoc-leaderboard-fetch-failed');
-    const errorMessage = `Error fetching and/or saving new leaderboard result`;
-    logger.error(`[get-aoc-leaderboard]: ${errorMessage}`, fetchAndSaveOp.unwrapErr());
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.error('[get-aoc-leaderboard]: Error fetching and/or saving new leaderboard result', fetchAndSaveOp.unwrapErr());
+    await interaction.deleteReply();
+    await interaction.followUp({ content: 'ERROR: Error fetching and/or saving new leaderboard result', flags: MessageFlags.Ephemeral });
     return;
   }
 

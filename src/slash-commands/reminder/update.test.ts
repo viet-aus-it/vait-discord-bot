@@ -1,4 +1,5 @@
 import { getUnixTime, getYear } from 'date-fns';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -37,7 +38,7 @@ describe('reminder update', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('Nothing to update. Skipping...');
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Nothing to update. Skipping...', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should send error reply if it cannot update reminder', async ({ interaction }) => {
@@ -49,7 +50,10 @@ describe('reminder update', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`Cannot update reminder for <@${userId}> and reminder id reminder-id. Please try again later.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `Cannot update reminder for <@${userId}> and reminder id reminder-id. Please try again later.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should send reply with default timezone if no timezone given', async ({ interaction }) => {

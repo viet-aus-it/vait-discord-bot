@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import type { ReminderSelect } from '../../clients/db/schema/schema';
@@ -23,7 +23,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-reminder-list-failed');
     logger.error('[reminder-list]: Error while retrieving reminders', op.unwrapErr());
-    await interaction.reply('There is some error retrieving your reminders. Please try again later.');
+    await interaction.reply({ content: 'There is some error retrieving your reminders. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 

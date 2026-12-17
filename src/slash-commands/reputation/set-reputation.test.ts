@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { GuildMember, User } from 'discord.js';
 import { beforeAll, describe, expect, vi } from 'vitest';
 
@@ -19,7 +20,7 @@ describe('rep set', () => {
     await setReputation(interaction);
 
     expect(interaction.reply).toHaveBeenCalled();
-    expect(interaction.reply).toHaveBeenCalledWith("You don't have enough permission to run this command.");
+    expect(interaction.reply).toHaveBeenCalledWith({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should call reply when user mentions another user', async ({ interaction }) => {

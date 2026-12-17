@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -19,7 +19,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-settings-reminder-save-failed');
     logger.error(`[set-reminder-channel]: ${interaction.member!.user.username} failed to set reminder channel to ${channel.name}`, op.unwrapErr());
-    await interaction.reply('Cannot save this reminder channel for this server. Please try again.');
+    await interaction.reply({ content: 'Cannot save this reminder channel for this server. Please try again.', flags: MessageFlags.Ephemeral });
     return;
   }
 

@@ -1,4 +1,4 @@
-import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -16,7 +16,9 @@ export const getQuoteOfTheDay: SlashCommandHandler = async (interaction) => {
   if (quote.isErr()) {
     recordSpanError(quote.unwrapErr(), 'err-quote-fetch-failed');
     logger.error('[quote-of-the-day]: Error getting quotes', quote.unwrapErr());
-    await interaction.editReply('Error getting quotes');
+    // Deferred reply ephemerality is fixed at defer time, so errors are deleted and re-sent as ephemeral follow-ups.
+    await interaction.deleteReply();
+    await interaction.followUp({ content: 'Error getting quotes', flags: MessageFlags.Ephemeral });
     return;
   }
 

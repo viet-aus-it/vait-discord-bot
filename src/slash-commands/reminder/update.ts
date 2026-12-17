@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { convertDateToEpoch } from '../../utils/date';
@@ -22,7 +22,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const message = interaction.options.getString('message');
   const dateString = interaction.options.getString('date');
   if (!message && !dateString) {
-    await interaction.reply('Nothing to update. Skipping...');
+    await interaction.reply({ content: 'Nothing to update. Skipping...', flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -38,7 +38,10 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-reminder-update-failed');
     logger.error('[reminder-update]: Error while updating reminder', op.unwrapErr());
-    await interaction.reply(`Cannot update reminder for <@${user.id}> and reminder id ${reminderId}. Please try again later.`);
+    await interaction.reply({
+      content: `Cannot update reminder for <@${user.id}> and reminder id ${reminderId}. Please try again later.`,
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 

@@ -1,5 +1,5 @@
 import { addSeconds, getUnixTime } from 'date-fns';
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 import parseDuration from 'parse-duration';
 
@@ -21,7 +21,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const duration = interaction.options.getString('duration', true);
   const parsedDuration = parseDuration(duration, 'second');
   if (!parsedDuration) {
-    await interaction.reply('Invalid duration. Please specify a duration to get reminded.');
+    await interaction.reply({ content: 'Invalid duration. Please specify a duration to get reminded.', flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -38,7 +38,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-reminder-in-failed');
     logger.error('[reminder-in]: Error while saving reminder', op.unwrapErr());
-    await interaction.reply(`Cannot save reminder for <@${user.id}>. Please try again later.`);
+    await interaction.reply({ content: `Cannot save reminder for <@${user.id}>. Please try again later.`, flags: MessageFlags.Ephemeral });
     return;
   }
 

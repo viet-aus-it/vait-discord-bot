@@ -1,4 +1,4 @@
-import { type ChatInputCommandInteraction, type GuildMember, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type ChatInputCommandInteraction, type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { isAdmin, isModerator } from '../../utils/permission';
@@ -16,7 +16,7 @@ export const setReputation = async (interaction: ChatInputCommandInteraction) =>
   const guildMember = interaction.member as GuildMember;
   if (!isAdmin(guildMember) && !isModerator(guildMember)) {
     logger.info(`[set-reputation]: ${guildMember.user.tag} doesn't have enough permission to run this command.`);
-    await interaction.reply("You don't have enough permission to run this command.");
+    await interaction.reply({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
     return;
   }
 

@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -9,7 +10,10 @@ describe('autobump-threads remove', () => {
     interaction.options.getChannel.mockReturnValueOnce(thread);
 
     await removeAutobumpThreadCommand(interaction);
-    expect(interaction.reply).toHaveBeenCalledWith(`ERROR: Cannot remove thread id <#${thread.id}> from the bump list for this server. Please try again.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `ERROR: Cannot remove thread id <#${thread.id}> from the bump list for this server. Please try again.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with success message if it can be saved into the database', async ({ interaction, thread }) => {

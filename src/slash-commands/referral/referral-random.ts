@@ -1,4 +1,4 @@
-import { type Guild, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type Guild, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -24,7 +24,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-random-failed');
     logger.error(`[referral-random]: Error getting referral codes for ${service} service`, op.unwrapErr());
-    await interaction.reply(`Error getting referral codes for ${service} service. Please try again later.`);
+    await interaction.reply({ content: `Error getting referral codes for ${service} service. Please try again later.`, flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -32,7 +32,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   setSpanAttributes({ 'bot.referral.service': service, 'bot.referral.count': referrals.length });
   if (referrals.length === 0) {
     logger.info(`[referral-random]: There is no code for ${service} service in the system.`);
-    await interaction.reply(`There is no code for ${service} service in the system.`);
+    await interaction.reply({ content: `There is no code for ${service} service in the system.`, flags: MessageFlags.Ephemeral });
     return;
   }
 

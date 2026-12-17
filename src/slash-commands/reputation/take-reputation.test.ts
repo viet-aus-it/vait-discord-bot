@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { GuildMember, User } from 'discord.js';
 import { beforeAll, describe, expect, vi } from 'vitest';
 
@@ -20,7 +21,7 @@ describe('rep take', () => {
     await takeReputation(interaction);
 
     expect(interaction.reply).toHaveBeenCalled();
-    expect(interaction.reply).toHaveBeenCalledWith("You don't have enough permission to run this command.");
+    expect(interaction.reply).toHaveBeenCalledWith({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('should send a message if the user has 0 rep', async ({ interaction }) => {

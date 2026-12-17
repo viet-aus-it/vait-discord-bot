@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect } from 'vitest';
 
@@ -14,8 +15,8 @@ describe('qotd', () => {
     server.use(endpoint);
 
     await getQuoteOfTheDay(interaction);
-    expect(interaction.editReply).toHaveBeenCalledOnce();
-    expect(interaction.editReply).toHaveBeenCalledWith('Error getting quotes');
+    expect(interaction.deleteReply).toHaveBeenCalledOnce();
+    expect(interaction.followUp).toHaveBeenCalledWith({ content: 'Error getting quotes', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should reply with error message if it error while downloading quotes', async ({ interaction }) => {
@@ -25,8 +26,8 @@ describe('qotd', () => {
     server.use(endpoint);
 
     await getQuoteOfTheDay(interaction);
-    expect(interaction.editReply).toHaveBeenCalledOnce();
-    expect(interaction.editReply).toHaveBeenCalledWith('Error getting quotes');
+    expect(interaction.deleteReply).toHaveBeenCalledOnce();
+    expect(interaction.followUp).toHaveBeenCalledWith({ content: 'Error getting quotes', flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should reply with a random quote', async ({ interaction }) => {

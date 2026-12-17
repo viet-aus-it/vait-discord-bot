@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -21,7 +21,10 @@ export const removeAutobumpThreadCommand: SlashCommandHandler = async (interacti
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-autobump-remove-failed');
     logger.error(`[remove-autobump-thread]: Cannot remove thread ${thread.id} from autobump list for guild ${guildId}`, op.unwrapErr());
-    await interaction.reply(`ERROR: Cannot remove thread id <#${thread.id}> from the bump list for this server. Please try again.`);
+    await interaction.reply({
+      content: `ERROR: Cannot remove thread id <#${thread.id}> from the bump list for this server. Please try again.`,
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 
