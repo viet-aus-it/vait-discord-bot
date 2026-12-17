@@ -114,14 +114,15 @@ describe('execute', () => {
     const service = 'some service';
     const code = 'SomeCode';
     const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
-    const guildId = (interaction.guild as Guild).id;
+    const mockGuild = interaction.guild!;
+    const guildId = mockGuild.id;
 
     await seedUser('1234');
     await seedReferralCode({ userId: '1234', guildId, service, code, expiryDate: expiryDate });
 
     interaction.options.getString.mockReturnValueOnce(service);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (interaction.guild?.members.fetch as any).mockResolvedValueOnce({ displayName: 'SomeMember' });
+    // members.fetch overloads resolve the mock type to Collection, so a single member needs a cast.
+    mockGuild.members.fetch.mockResolvedValueOnce({ displayName: 'SomeMember' } as never);
 
     await execute(interaction);
 
