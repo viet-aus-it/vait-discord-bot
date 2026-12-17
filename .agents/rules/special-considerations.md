@@ -28,7 +28,7 @@
 - **Test before deploying**: Always run `pnpm run test` and `pnpm run lint` before pushing
 - **Message content intent**: Required for bot to read message content
 - **Database migrations**: Must be run before starting bot locally (`pnpm run start` does this automatically)
-- **Node version**: Use Node 22+ (check `.nvmrc`)
+- **Node version**: Use Node 24+ (check `.nvmrc`)
 - **PNPM version**: Use PNPM 10+ (check `packageManager` in package.json)
 
 ## Special Considerations

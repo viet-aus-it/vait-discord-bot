@@ -5,7 +5,7 @@ FROM node:24.19 AS build
 WORKDIR /app
 
 # Install global node modules: pnpm
-RUN npm install -g pnpm@11.2
+RUN npm install -g pnpm@12.29.0
 ENV PNPM_ARGS="--frozen-lockfile --ignore-scripts"
 
 # Install Node modules

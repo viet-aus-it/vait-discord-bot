@@ -14,6 +14,7 @@ Create `src/slash-commands/announce/index.ts`:
 
 ```typescript
 import { type ChatInputCommandInteraction, type GuildMember, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
 import { isAdmin } from '../../utils/permission';
 import type { SlashCommand } from '../builder';
 
@@ -91,6 +92,7 @@ Create `src/slash-commands/announce/index.test.ts`:
 ```typescript
 import { PermissionsBitField } from 'discord.js';
 import { describe, expect } from 'vitest';
+
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('announce', () => {

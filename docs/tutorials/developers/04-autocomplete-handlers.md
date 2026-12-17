@@ -50,6 +50,7 @@ Create `src/slash-commands/lookup/index.ts`:
 
 ```typescript
 import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+
 import type { SlashCommand } from '../builder';
 import { autocomplete } from './lookup-autocomplete';
 

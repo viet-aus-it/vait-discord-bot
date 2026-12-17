@@ -100,6 +100,7 @@ Use `server.use()` within a test to add one-off handlers:
 
 ```typescript
 import { http, HttpResponse } from 'msw';
+
 import { server } from '../../../test/mocks/msw/server';
 
 server.use(

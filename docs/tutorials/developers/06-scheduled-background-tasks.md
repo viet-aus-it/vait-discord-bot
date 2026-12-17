@@ -13,6 +13,7 @@ Create `bin/cleanup-old-logs.ts`:
 
 ```typescript
 import { Result } from 'oxide.ts';
+
 import { getDbClient } from '../src/clients';
 import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
@@ -130,6 +131,7 @@ Wrap your task's main logic in a span to track execution in the OTel pipeline:
 
 ```typescript
 import { Result } from 'oxide.ts';
+
 import { recordSpanError, tracer } from '../src/utils/tracer';
 
 const cleanup = async () => {

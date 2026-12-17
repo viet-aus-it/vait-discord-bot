@@ -6,3 +6,11 @@ allowBuilds:
   ssh2: true
 minimumReleaseAgeExclude:
   - '@dotenvx/dotenvx@1.67.0'
+permissions:
+  drizzle-kit:
+    skills: [drizzle, drizzle-generate, drizzle-hints, drizzle-migrations, drizzle-output-modes, drizzle-pull, drizzle-push, drizzle-responses-and-errors]
+  tsdown:
+    skills: true
+skills:
+  dirs:
+    - .agents/skills

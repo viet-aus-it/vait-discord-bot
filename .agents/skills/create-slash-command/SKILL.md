@@ -52,6 +52,7 @@ Use the templates in `templates/` directory:
 
 ```typescript
 import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+
 import type { SlashCommand } from '../builder';
 
 const data = new SlashCommandBuilder()
@@ -102,8 +103,9 @@ Use the test fixtures from `test/fixtures/`:
 ```typescript
 import { faker } from '@faker-js/faker';
 import { describe, expect } from 'vitest';
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+
 import { myCommand } from '.';
+import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('my command tests', () => {
   chatInputCommandInteractionTest('Should do something specific', async ({ interaction }) => {
@@ -171,6 +173,7 @@ Import types from `src/slash-commands/builder.ts`:
 
 ```typescript
 import { Result } from 'oxide.ts';
+
 import { logger } from '../../utils/logger';
 import { recordSpanError } from '../../utils/tracer';
 
