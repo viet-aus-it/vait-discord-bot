@@ -48,7 +48,7 @@ describe('aoc-leaderboard', () => {
     describe('Format leaderboard', () => {
       it('Should match the leaderboard format', () => {
         const leaderboardMessage = formatLeaderboard({
-          result: parsedMockData as unknown,
+          result: parsedMockData,
           updatedAt: mockSystemTime,
         });
         expect(leaderboardMessage).toEqual(`\`\`\`

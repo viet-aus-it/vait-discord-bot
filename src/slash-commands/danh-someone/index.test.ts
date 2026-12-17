@@ -1,5 +1,6 @@
 import type { User } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
 
 import { danhSomeone } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -14,7 +15,7 @@ describe('hit', () => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
-      if (param === 'target1') return { id: '1' } as User;
+      if (param === 'target1') return Object.assign(mockDeep<User>(), { id: '1' });
 
       return null;
     });
@@ -28,7 +29,7 @@ describe('hit', () => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
-      if (param === 'target1') return { id: '2' } as User;
+      if (param === 'target1') return Object.assign(mockDeep<User>(), { id: '2' });
 
       return null;
     });
@@ -42,7 +43,7 @@ describe('hit', () => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
-      if (param === 'target1') return { id: '3' } as User;
+      if (param === 'target1') return Object.assign(mockDeep<User>(), { id: '3' });
 
       return null;
     });
@@ -58,7 +59,7 @@ describe('hit', () => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
-      if (param === 'target1') return { id: '3' } as User;
+      if (param === 'target1') return Object.assign(mockDeep<User>(), { id: '3' });
 
       return null;
     });
@@ -74,16 +75,16 @@ describe('hit', () => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser
-      .mockReturnValueOnce({ id: '3' } as User)
-      .mockReturnValueOnce({ id: '4' } as User)
-      .mockReturnValueOnce({ id: '5' } as User)
-      .mockReturnValueOnce({ id: '6' } as User)
-      .mockReturnValueOnce({ id: '7' } as User)
-      .mockReturnValueOnce({ id: '8' } as User)
-      .mockReturnValueOnce({ id: '9' } as User)
-      .mockReturnValueOnce({ id: '10' } as User)
-      .mockReturnValueOnce({ id: '11' } as User)
-      .mockReturnValueOnce({ id: '12' } as User);
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '3' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '4' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '5' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '6' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '7' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '8' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '9' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '10' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '11' }))
+      .mockReturnValueOnce(Object.assign(mockDeep<User>(), { id: '12' }));
     mockRandomInt.mockReturnValue(1);
     mockRandomBoolean.mockReturnValueOnce(false);
 

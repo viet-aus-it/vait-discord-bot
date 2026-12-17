@@ -1,6 +1,6 @@
-import { type APIRole, Collection, type GuildTextBasedChannel, type Role, type ThreadMember, type ThreadMemberManager } from 'discord.js';
+import { type APIRole, Collection, type GuildMember, type GuildTextBasedChannel, type Role, type ThreadMember, type ThreadMemberManager } from 'discord.js';
 import { describe, expect } from 'vitest';
-import type { DeepMockProxy } from 'vitest-mock-extended';
+import { type DeepMockProxy, mockDeep } from 'vitest-mock-extended';
 
 import { removeUserByRole } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -16,40 +16,44 @@ describe('removeuserbyrole', () => {
 
   chatInputCommandInteractionTest('should remove all users from the thread with the matching role', async ({ interaction }) => {
     const fakeRoles = new Collection<string, Role>();
-    fakeRoles.set('1', { id: 'role-id', name: 'name' } as Role);
+    fakeRoles.set('1', Object.assign(mockDeep<Role>(), { id: 'role-id', name: 'name' }));
+    const guildMemberWithRoles = () => {
+      const guildMember = mockDeep<GuildMember>();
+      Object.defineProperty(guildMember, 'roles', { value: { cache: fakeRoles } });
+      return guildMember;
+    };
     const mockMembers = new Collection<string, ThreadMember>();
-    mockMembers.set('1', {
-      id: 'user1-id',
-      guildMember: {
-        roles: {
-          cache: fakeRoles,
-        },
-      },
-    } as ThreadMember);
-    mockMembers.set('2', {
-      id: 'user2-id',
-      guildMember: {
-        roles: {
-          cache: fakeRoles,
-        },
-      },
-    } as ThreadMember);
-    mockMembers.set('3', {
-      id: 'user3-id',
-      guildMember: {
-        roles: {
-          cache: fakeRoles,
-        },
-      },
-    } as ThreadMember);
+    mockMembers.set(
+      '1',
+      Object.assign(mockDeep<ThreadMember>(), {
+        id: 'user1-id',
+        guildMember: guildMemberWithRoles(),
+      })
+    );
+    mockMembers.set(
+      '2',
+      Object.assign(mockDeep<ThreadMember>(), {
+        id: 'user2-id',
+        guildMember: guildMemberWithRoles(),
+      })
+    );
+    mockMembers.set(
+      '3',
+      Object.assign(mockDeep<ThreadMember>(), {
+        id: 'user3-id',
+        guildMember: guildMemberWithRoles(),
+      })
+    );
 
     interaction.channel?.isTextBased.mockReturnValueOnce(true);
     interaction.channel?.isThread.mockReturnValueOnce(true);
     ((interaction.channel as GuildTextBasedChannel).members as DeepMockProxy<ThreadMemberManager>).fetch.mockResolvedValueOnce(mockMembers);
-    interaction.options.getRole.mockReturnValueOnce({
-      id: 'role-id',
-      name: 'name',
-    } as APIRole);
+    interaction.options.getRole.mockReturnValueOnce(
+      Object.assign(mockDeep<APIRole>(), {
+        id: 'role-id',
+        name: 'name',
+      })
+    );
 
     await removeUserByRole(interaction);
 
