@@ -14,7 +14,7 @@ const getEmbed = (content: string) => {
   });
 };
 
-describe('get disclaimer test', () => {
+describe('disclaimer', () => {
   chatInputCommandInteractionTest('Should return the general disclaimer text in Vietnamese', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('general').mockReturnValueOnce('vi');
 

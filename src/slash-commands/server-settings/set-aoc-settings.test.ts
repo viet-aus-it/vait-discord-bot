@@ -8,7 +8,7 @@ import * as utils from './utils';
 const mockKey = faker.string.alphanumeric({ length: 127 });
 const mockLeaderboardId = faker.string.alphanumeric();
 
-describe('Set aoc key', () => {
+describe('server-settings set-advent-of-code-key', () => {
   chatInputCommandInteractionTest('should reply with error if it cannot set the key', async ({ interaction }) => {
     vi.spyOn(utils, 'setAocSettings').mockRejectedValueOnce(new Error('Synthetic Error save aoc settings'));
     interaction.options.getString.mockImplementation((name) => {

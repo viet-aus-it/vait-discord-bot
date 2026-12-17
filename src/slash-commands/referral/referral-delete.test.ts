@@ -9,7 +9,7 @@ const userId = 'user_12345';
 const guildId = 'guild_12345';
 const service = 'powershop';
 
-describe('Delete referral code', () => {
+describe('referral delete', () => {
   chatInputCommandInteractionTest('Should delete referral code successfully', async ({ interaction }) => {
     await seedUser(userId);
     await seedReferralCode({ userId, guildId, service, code: 'CODE123', expiryDate: new Date('2099-12-31') });

@@ -5,7 +5,7 @@ import { describe, expect } from 'vitest';
 import { allCapExpandText } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-describe('All caps test', () => {
+describe('allcap', () => {
   chatInputCommandInteractionTest('Should return text app cap and expanded', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('aaa');
 

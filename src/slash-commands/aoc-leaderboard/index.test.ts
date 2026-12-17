@@ -16,7 +16,7 @@ const mockLeaderboardId = faker.string.alphanumeric();
 
 const mockSystemTime = new Date(2024, 11, 25, 16, 0, 0); // 25/12/2024 16:00:00
 
-describe('Get AOC Leaderboard test', () => {
+describe('aoc-leaderboard', () => {
   describe('Static time tests', () => {
     beforeEach(() => {
       vi.useFakeTimers();

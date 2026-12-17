@@ -4,7 +4,7 @@ import { sydney } from '../../utils/date';
 import { announcementPayloads } from './announcements';
 import { celebrationDate, parseBirthday, upcomingDate } from './utils';
 
-describe('birthday dates and announcements', () => {
+describe('birthday announcements', () => {
   it('uses Sydney dates across daylight saving changes', () => {
     expect(sydney(new Date('2026-01-10T22:00:00Z'))).toEqual({ date: '2026-01-11', time: '09:00:00' });
     expect(sydney(new Date('2026-07-10T23:00:00Z'))).toEqual({ date: '2026-07-11', time: '09:00:00' });

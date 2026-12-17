@@ -5,7 +5,7 @@ import type { DeepMockProxy } from 'vitest-mock-extended';
 import { removeUserByRole } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-describe('Remove users who have the role', () => {
+describe('removeuserbyrole', () => {
   chatInputCommandInteractionTest('should reply with an error message if the command is not executed in a thread', async ({ interaction }) => {
     interaction.channel?.isThread.mockReturnValueOnce(false);
 

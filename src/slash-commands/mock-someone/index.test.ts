@@ -5,7 +5,7 @@ import { describe, expect } from 'vitest';
 import { mockSomeone } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-describe('mockSomeone test', () => {
+describe('mock', () => {
   chatInputCommandInteractionTest('Should mock text if it was called by /mock', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce(faker.lorem.words(25));
 

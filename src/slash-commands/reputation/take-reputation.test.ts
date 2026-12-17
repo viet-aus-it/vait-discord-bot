@@ -9,7 +9,7 @@ import { takeReputation } from './take-reputation';
 vi.mock('../../utils/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
 
-describe('takeRep', () => {
+describe('rep take', () => {
   beforeAll(() => {
     mockIsSentFromAdmin.mockReturnValue(true);
   });

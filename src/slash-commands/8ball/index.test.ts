@@ -4,7 +4,7 @@ import { describe, expect } from 'vitest';
 import { ask8Ball } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-describe('ask 8Ball test', () => {
+describe('8ball', () => {
   chatInputCommandInteractionTest('Should return yes or no randomly for any question', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce(faker.lorem.words(25));
 

@@ -7,35 +7,36 @@ import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-inp
 import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
 import { autocomplete, execute } from './referral-random';
 
-describe('autocomplete', () => {
-  autocompleteInteractionTest('should return nothing if the search term shorter than 4', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('solve');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+describe('referral random', () => {
+  describe('autocomplete', () => {
+    autocompleteInteractionTest('should return nothing if the search term shorter than 4', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('solve');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value.length).toEqual(1);
-  });
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value.length).toEqual(1);
+    });
 
-  autocompleteInteractionTest('should return nothing if no options found', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('some random search that not existed');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+    autocompleteInteractionTest('should return nothing if no options found', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('some random search that not existed');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value.length).toEqual(0);
-  });
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value.length).toEqual(0);
+    });
 
-  autocompleteInteractionTest('should return some options if search term longer than 4 and found', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('heal');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+    autocompleteInteractionTest('should return some options if search term longer than 4 and found', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('heal');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value).toMatchInlineSnapshot(`
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value).toMatchInlineSnapshot(`
       [
         {
           "name": "ahm health insurance",
@@ -79,53 +80,55 @@ describe('autocomplete', () => {
         },
       ]
     `);
-  });
-});
-
-describe('execute', () => {
-  chatInputCommandInteractionTest('should return found no code message when no code is found', async ({ interaction }) => {
-    const service = 'not existed service';
-    interaction.options.getString.mockReturnValueOnce(service);
-
-    await execute(interaction);
-
-    expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`There is no code for ${service} service in the system.`);
+    });
   });
 
-  chatInputCommandInteractionTest('should return code if found', async ({ interaction }) => {
-    const service = 'some service';
-    const code = 'SomeCode';
-    const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
-    const guildId = (interaction.guild as Guild).id;
+  describe('execute', () => {
+    chatInputCommandInteractionTest('should return found no code message when no code is found', async ({ interaction }) => {
+      const service = 'not existed service';
+      interaction.options.getString.mockReturnValueOnce(service);
 
-    await seedUser('12345');
-    await seedReferralCode({ userId: '12345', guildId, service, code, expiryDate: expiryDate });
+      await execute(interaction);
 
-    interaction.options.getString.mockReturnValueOnce(service);
+      expect(interaction.reply).toHaveBeenCalledOnce();
+      expect(interaction.reply).toHaveBeenCalledWith(`There is no code for ${service} service in the system.`);
+    });
 
-    await execute(interaction);
+    chatInputCommandInteractionTest('should return code if found', async ({ interaction }) => {
+      const service = 'some service';
+      const code = 'SomeCode';
+      const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
+      const guildId = (interaction.guild as Guild).id;
 
-    expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`Service ${service}: ${code}`));
-  });
+      await seedUser('12345');
+      await seedReferralCode({ userId: '12345', guildId, service, code, expiryDate: expiryDate });
 
-  chatInputCommandInteractionTest('should return member name if found', async ({ interaction }) => {
-    const service = 'some service';
-    const code = 'SomeCode';
-    const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
-    const guildId = (interaction.guild as Guild).id;
+      interaction.options.getString.mockReturnValueOnce(service);
 
-    await seedUser('1234');
-    await seedReferralCode({ userId: '1234', guildId, service, code, expiryDate: expiryDate });
+      await execute(interaction);
 
-    interaction.options.getString.mockReturnValueOnce(service);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (interaction.guild?.members.fetch as any).mockResolvedValueOnce({ displayName: 'SomeMember' });
+      expect(interaction.reply).toHaveBeenCalledOnce();
+      expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`Service ${service}: ${code}`));
+    });
 
-    await execute(interaction);
+    chatInputCommandInteractionTest('should return member name if found', async ({ interaction }) => {
+      const service = 'some service';
+      const code = 'SomeCode';
+      const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
+      const mockGuild = interaction.guild!;
+      const guildId = mockGuild.id;
 
-    expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`Service ${service.trim().toLowerCase()}: ${code}`));
+      await seedUser('1234');
+      await seedReferralCode({ userId: '1234', guildId, service, code, expiryDate: expiryDate });
+
+      interaction.options.getString.mockReturnValueOnce(service);
+      // members.fetch overloads resolve the mock type to Collection, so a single member needs a cast.
+      mockGuild.members.fetch.mockResolvedValueOnce({ displayName: 'SomeMember' } as never);
+
+      await execute(interaction);
+
+      expect(interaction.reply).toHaveBeenCalledOnce();
+      expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`Service ${service.trim().toLowerCase()}: ${code}`));
+    });
   });
 });

@@ -26,7 +26,7 @@ const mockGetString = (param: string, _required?: boolean) => {
   }
 };
 
-describe('update reminder', () => {
+describe('reminder update', () => {
   chatInputCommandInteractionTest("Should send error reply if there's nothing to update", async ({ interaction }) => {
     interaction.guildId = guildId;
     interaction.member!.user.id = userId;

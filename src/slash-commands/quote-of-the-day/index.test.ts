@@ -6,7 +6,7 @@ import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-inp
 import { server } from '../../../test/mocks/msw/server';
 import { ZEN_QUOTES_URL } from './fetch-quote';
 
-describe('Get quote of the day test', () => {
+describe('qotd', () => {
   chatInputCommandInteractionTest('Should reply with error if it downloaded a blank array', async ({ interaction }) => {
     const endpoint = http.get(ZEN_QUOTES_URL, () => {
       return HttpResponse.json([]);

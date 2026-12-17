@@ -9,35 +9,36 @@ import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
 import { autocomplete, DEFAULT_EXPIRY_DAYS_FROM_NOW, execute } from './referral-new';
 import { services } from './services';
 
-describe('autocomplete', () => {
-  autocompleteInteractionTest('should return nothing if the search term shorter than 4', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('solve');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+describe('referral new', () => {
+  describe('autocomplete', () => {
+    autocompleteInteractionTest('should return nothing if the search term shorter than 4', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('solve');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value.length).toEqual(1);
-  });
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value.length).toEqual(1);
+    });
 
-  autocompleteInteractionTest('should return nothing if no options found', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('some random search that not existed');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+    autocompleteInteractionTest('should return nothing if no options found', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('some random search that not existed');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value.length).toEqual(0);
-  });
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value.length).toEqual(0);
+    });
 
-  autocompleteInteractionTest('should return some options if search term longer than 4 and found', async ({ interaction }) => {
-    interaction.options.getString.mockReturnValueOnce('heal');
-    const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
+    autocompleteInteractionTest('should return some options if search term longer than 4 and found', async ({ interaction }) => {
+      interaction.options.getString.mockReturnValueOnce('heal');
+      const respondInput = captor<Parameters<AutocompleteInteraction['respond']>['0']>();
 
-    await autocomplete(interaction);
+      await autocomplete(interaction);
 
-    expect(interaction.respond).toHaveBeenCalledWith(respondInput);
-    expect(respondInput.value).toMatchInlineSnapshot(`
+      expect(interaction.respond).toHaveBeenCalledWith(respondInput);
+      expect(respondInput.value).toMatchInlineSnapshot(`
       [
         {
           "name": "ahm health insurance",
@@ -81,130 +82,103 @@ describe('autocomplete', () => {
         },
       ]
     `);
-  });
-});
-
-describe('execute', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    const date = new Date();
-    vi.setSystemTime(date);
+    });
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  chatInputCommandInteractionTest('should return no service error if service is not in services list', async ({ interaction }) => {
-    const service = 'not in the list';
-    interaction.options.getString.mockImplementation((name, required) => {
-      if (name === 'service') return service;
-      if (name === 'link_or_code') return null;
-      if (name === 'expiry_date' && required) return 'lol';
-
-      return null;
+  describe('execute', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      const date = new Date();
+      vi.setSystemTime(date);
     });
 
-    await execute(interaction);
-
-    expect(interaction.reply).toHaveBeenCalledWith(`No service named ${service}, ask the admin to add it`);
-  });
-
-  chatInputCommandInteractionTest('should return INVALID_DATE error when provide invalid expiry date format', async ({ interaction }) => {
-    interaction.options.getString.mockImplementation((name) => {
-      if (name === 'service') return services[0];
-      if (name === 'link_or_code') return null;
-      if (name === 'expiry_date') return 'lol';
-
-      return null;
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
-    await execute(interaction);
+    chatInputCommandInteractionTest('should return no service error if service is not in services list', async ({ interaction }) => {
+      const service = 'not in the list';
+      interaction.options.getString.mockImplementation((name, required) => {
+        if (name === 'service') return service;
+        if (name === 'link_or_code') return null;
+        if (name === 'expiry_date' && required) return 'lol';
 
-    expect(interaction.reply).toHaveBeenCalledWith('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
-  });
+        return null;
+      });
 
-  chatInputCommandInteractionTest('should return EXPIRED_DATE error when expiry date is in the past', async ({ interaction }) => {
-    const input: Record<string, string | null> = {
-      service: services[0],
-      link_or_code: null,
-      expiry_date: `04/04/${new Date().getFullYear() - 10}`,
-    };
+      await execute(interaction);
 
-    interaction.options.getString.mockImplementation((name: string) => input[name]);
-
-    await execute(interaction);
-
-    expect(interaction.reply).toHaveBeenCalledWith('expiry_date has already expired');
-  });
-
-  chatInputCommandInteractionTest('should block adding referral code if the user already has one', async ({ interaction }) => {
-    const data = {
-      service: services[0],
-      code: 'SomeCodeHere',
-      expiryDate: `04/04/${new Date().getFullYear() + 1}`,
-      userId: '1234',
-      guildId: '1234',
-    };
-
-    await seedUser(data.userId);
-    await seedReferralCode({
-      userId: data.userId,
-      guildId: data.guildId,
-      service: data.service,
-      code: 'EXISTING_CODE',
-      expiryDate: new Date(data.expiryDate),
+      expect(interaction.reply).toHaveBeenCalledWith(`No service named ${service}, ask the admin to add it`);
     });
 
-    interaction.user.id = data.userId;
-    (interaction.guild as Guild).id = data.guildId;
-    interaction.options.getString.mockImplementation((name: string) => {
-      if (name === 'service') return data.service;
-      if (name === 'link_or_code') return data.code;
-      if (name === 'expiry_date') return data.expiryDate;
+    chatInputCommandInteractionTest('should return INVALID_DATE error when provide invalid expiry date format', async ({ interaction }) => {
+      interaction.options.getString.mockImplementation((name) => {
+        if (name === 'service') return services[0];
+        if (name === 'link_or_code') return null;
+        if (name === 'expiry_date') return 'lol';
 
-      return null;
+        return null;
+      });
+
+      await execute(interaction);
+
+      expect(interaction.reply).toHaveBeenCalledWith('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
     });
 
-    await execute(interaction);
+    chatInputCommandInteractionTest('should return EXPIRED_DATE error when expiry date is in the past', async ({ interaction }) => {
+      const input: Record<string, string | null> = {
+        service: services[0],
+        link_or_code: null,
+        expiry_date: `04/04/${new Date().getFullYear() - 10}`,
+      };
 
-    expect(interaction.reply).toHaveBeenCalledWith(`You have already entered the referral code for ${services[0]}.`);
-  });
+      interaction.options.getString.mockImplementation((name: string) => input[name]);
 
-  chatInputCommandInteractionTest('should create a new referral code', async ({ interaction }) => {
-    const data = {
-      service: services[0],
-      code: 'SomeCodeHere',
-      expiryDate: `04/04/${new Date().getFullYear() + 1}`,
-      userId: '1234',
-      guildId: '12345',
-    };
+      await execute(interaction);
 
-    interaction.user.id = data.userId;
-    (interaction.guild as Guild).id = data.guildId;
-    interaction.options.getString.mockImplementation((name: string) => {
-      if (name === 'service') return data.service;
-      if (name === 'link_or_code') return data.code;
-      if (name === 'expiry_date') return data.expiryDate;
-
-      return null;
+      expect(interaction.reply).toHaveBeenCalledWith('expiry_date has already expired');
     });
 
-    await execute(interaction);
-
-    expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`just added referral code SomeCodeHere in ${services[0]}`));
-  });
-
-  chatInputCommandInteractionTest(
-    `should create a new referral code in ${DEFAULT_EXPIRY_DAYS_FROM_NOW} days from now when not given the expiry date`,
-    async ({ interaction }) => {
+    chatInputCommandInteractionTest('should block adding referral code if the user already has one', async ({ interaction }) => {
       const data = {
         service: services[0],
         code: 'SomeCodeHere',
+        expiryDate: `04/04/${new Date().getFullYear() + 1}`,
+        userId: '1234',
+        guildId: '1234',
+      };
+
+      await seedUser(data.userId);
+      await seedReferralCode({
+        userId: data.userId,
+        guildId: data.guildId,
+        service: data.service,
+        code: 'EXISTING_CODE',
+        expiryDate: new Date(data.expiryDate),
+      });
+
+      interaction.user.id = data.userId;
+      (interaction.guild as Guild).id = data.guildId;
+      interaction.options.getString.mockImplementation((name: string) => {
+        if (name === 'service') return data.service;
+        if (name === 'link_or_code') return data.code;
+        if (name === 'expiry_date') return data.expiryDate;
+
+        return null;
+      });
+
+      await execute(interaction);
+
+      expect(interaction.reply).toHaveBeenCalledWith(`You have already entered the referral code for ${services[0]}.`);
+    });
+
+    chatInputCommandInteractionTest('should create a new referral code', async ({ interaction }) => {
+      const data = {
+        service: services[0],
+        code: 'SomeCodeHere',
+        expiryDate: `04/04/${new Date().getFullYear() + 1}`,
         userId: '1234',
         guildId: '12345',
-        expiryDate: addDays(new Date(), DEFAULT_EXPIRY_DAYS_FROM_NOW),
       };
 
       interaction.user.id = data.userId;
@@ -212,7 +186,7 @@ describe('execute', () => {
       interaction.options.getString.mockImplementation((name: string) => {
         if (name === 'service') return data.service;
         if (name === 'link_or_code') return data.code;
-        if (name === 'expiry_date') return null;
+        if (name === 'expiry_date') return data.expiryDate;
 
         return null;
       });
@@ -221,6 +195,34 @@ describe('execute', () => {
 
       expect(interaction.reply).toHaveBeenCalledOnce();
       expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`just added referral code SomeCodeHere in ${services[0]}`));
-    }
-  );
+    });
+
+    chatInputCommandInteractionTest(
+      `should create a new referral code in ${DEFAULT_EXPIRY_DAYS_FROM_NOW} days from now when not given the expiry date`,
+      async ({ interaction }) => {
+        const data = {
+          service: services[0],
+          code: 'SomeCodeHere',
+          userId: '1234',
+          guildId: '12345',
+          expiryDate: addDays(new Date(), DEFAULT_EXPIRY_DAYS_FROM_NOW),
+        };
+
+        interaction.user.id = data.userId;
+        (interaction.guild as Guild).id = data.guildId;
+        interaction.options.getString.mockImplementation((name: string) => {
+          if (name === 'service') return data.service;
+          if (name === 'link_or_code') return data.code;
+          if (name === 'expiry_date') return null;
+
+          return null;
+        });
+
+        await execute(interaction);
+
+        expect(interaction.reply).toHaveBeenCalledOnce();
+        expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining(`just added referral code SomeCodeHere in ${services[0]}`));
+      }
+    );
+  });
 });

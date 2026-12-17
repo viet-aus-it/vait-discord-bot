@@ -8,7 +8,7 @@ import * as utils from './utils';
 
 const threadId = 'thread_1234';
 
-describe('Add autobump thread', () => {
+describe('autobump-threads add', () => {
   chatInputCommandInteractionTest('Should reply with error if the given channel is not a thread', async ({ interaction }) => {
     const mockChannel = mockDeep<TextChannel>();
     mockChannel.id = 'channel_1234';
