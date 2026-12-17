@@ -2,20 +2,22 @@
 
 Reference for the bot's [OpenTelemetry](https://opentelemetry.io/) (OTel) instrumentation. See [Why OpenTelemetry](../explanation/01-architecture.md#why-opentelemetry) for the design rationale.
 
+Axiom receives traces and logs through the OTLP exporters in `bin/telemetry.ts` (enabled by `ENABLE_OTEL`). In production the exporters send Axiom auth headers, spans go through `FilteringSpanProcessor` and logs are batched.
+
 ## Tracer Utilities (`src/utils/tracer.ts`)
 
-| Export                          | Description                                                                                                                                    |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tracer`                        | The OTel tracer instance, used to create spans via `tracer.startActiveSpan()`                                                                  |
-| `recordSpanError(error, slug)`  | Records an error on the active span: sets status to ERROR and `error.type` to the given slug. No-op when OTel is disabled.                     |
-| `setSpanAttributes(attributes)` | Sets multiple attributes on the active span in one call. Accepts a `Record<string, string \| number \| boolean>`. No-op when OTel is disabled. |
+| Export                          | Description                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tracer`                        | The OTel tracer instance, used to create spans via `tracer.startActiveSpan()`                                                                                           |
+| `recordSpanError(error, slug)`  | Records an error on the active span: sets status to ERROR (with `String(error)` as the status message) and `error.type` to the given slug. No-op when OTel is disabled. |
+| `setSpanAttributes(attributes)` | Sets multiple attributes on the active span in one call. Accepts OTel `Attributes`. No-op when OTel is disabled.                                                        |
 
 ## Span Lifecycle
 
 - Every span opened with `tracer.startActiveSpan()` **must** be ended gracefully via `span.end()`.
-- Wrap the span callback body in `Result.safe` so `span.end()` always runs without `try/finally`. Extract the logic into a named function at module level.
-- Calling `process.exit()` in a script before `span.end()` will drop the span — it will never be exported. In bin scripts, return an exit code from the span callback and call `process.exit()` after the span ends.
-- In production, background tasks use `BatchSpanProcessor`, which buffers spans and flushes on shutdown. The SIGTERM handler in `bin/telemetry.ts` handles graceful flush.
+- Wrap the span callback body in `Result.safe` so `span.end()` always runs without `try/finally`. Extract the logic into a named function at module level. The sole exception is `src/utils/auto-dismiss.ts`, which uses `try/catch/finally` (see [Error Handling](./08-error-handling.md#the-auto-dismiss-exception)).
+- Calling `process.exit()` in a script before `span.end()` will drop the span. It will never be exported. In bin scripts, return an exit code from the span callback and call `process.exit()` after the span ends.
+- In production, background tasks use `BatchSpanProcessor`, which buffers spans and flushes on shutdown. `bin/telemetry.ts` exports `shutdownTelemetry()`. The single SIGTERM handler lives in `bin/main.ts` (a `process.on` event listener, not try/catch): it awaits `shutdownTelemetry()` so buffered spans flush, then exits.
 
 ```typescript
 // Long-running process (bot, server)
@@ -71,6 +73,8 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 | `bot.command.name`         | Slash command name                                          |
 | `discord.interaction.type` | `chatInputCommand`, `contextMenuCommand`, or `autocomplete` |
 
+When a handler throws out of `execute` or `autocomplete`, the processor calls `recordSpanError` with a dynamic slug: `err-command-<name>-failed`, `err-contextmenu-<name>-failed` or `err-autocomplete-<name>-failed`.
+
 ### Command-Specific Attributes
 
 | Command                           | Attributes                                                             |
@@ -90,10 +94,12 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 | **autobump-threads** (add/remove) | `bot.autobump.thread_id`                                               |
 | **autobump-threads** (list)       | `bot.autobump.thread_count`                                            |
 | **moderate-users**                | `bot.moderate.role_id`, `bot.moderate.members_removed`                 |
+| **broadcast-reminder** (job)      | `bot.reminder.query_time`                                              |
+| **autobump** (job)                | `bot.autobump.thread_count`                                            |
 
 ### Birthday commands and scheduled runs
 
-Birthday commands use the interaction span and its invoker ID. They add `bot.birthday.*` attributes for the outcome, skip reason, applicable counts, registration existence and age-display flags. The registration lookup happens after a valid modal submission is acknowledged. The scheduled job uses a root span and one child span per configured guild, with the guild ID and scheduled mode. Scheduled invocations have no user ID.
+Birthday commands use the interaction span and its invoker ID. They add `bot.birthday.*` attributes: `success`, `skipped`, `skip_reason`, `mode`, `eligible_count`, `registration_count`, `removed_count`, `upcoming_count`, `registration_exists`, `birth_year_provided`, `age_display_enabled` and `announcement_channel_id`. The registration lookup happens after a valid modal submission is acknowledged. The scheduled job uses a root span and one child span per configured guild, with the guild ID and scheduled mode. Scheduled invocations have no user ID.
 
 Birthday operation failures pass the original error to `recordSpanError()` and log the error with context. The helper sets the error type and uses the error string as span status text. The feature does not add birth values as dedicated attributes. Raw database errors can include query parameters, so failed writes can expose registration values in diagnostics. Delayed reply deletion ignores an already-deleted Discord message and otherwise records a fixed error description and logs the Discord error code.
 
@@ -131,7 +137,7 @@ Both use `recordSpanError` (no `span.recordException`, matching the internal err
 
 ## FilteringSpanProcessor (`src/utils/filtering-span-processor.ts`)
 
-Tail-based sampling that decides after a span ends whether to export it:
+Tail-based sampling that decides after a span ends whether to export it. It is only used when `NODE_ENV === 'production'` (wrapping a `BatchSpanProcessor`, with logs on `BatchLogRecordProcessor`). Otherwise `bin/telemetry.ts` uses an unfiltered `SimpleSpanProcessor`, so every span is exported:
 
 | Rule                 | Condition                         | Action                 |
 | -------------------- | --------------------------------- | ---------------------- |
@@ -139,4 +145,4 @@ Tail-based sampling that decides after a span ends whether to export it:
 | Errors               | Span status is ERROR              | Always exported (100%) |
 | Success              | Everything else                   | Sampled at 1%          |
 
-Sampling is deterministic per trace ID — the same trace always gets the same sampling decision across restarts.
+Sampling is deterministic per trace ID; the same trace always gets the same sampling decision across restarts.

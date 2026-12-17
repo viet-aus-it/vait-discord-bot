@@ -11,10 +11,10 @@
 
 > See also: [`docs/reference/08-error-handling.md`](../../docs/reference/08-error-handling.md)
 
-- **Use Result types**: Prefer `Ok`/`Err` from oxide.ts over throwing exceptions. Use `Result.safe` instead of try/catch/finally.
+- **Use Result.safe**: Functions throw; callers wrap the promise with `Result.safe` from oxide.ts and branch on `isErr()`. No try/catch/finally anywhere in `src/` or `bin/`, with one documented exception: `src/utils/auto-dismiss.ts`, where `span.end()` must run after a fire-and-forget timer callback whatever the outcome and errors are never surfaced to a user. Process-level handlers in `bin/main.ts` (`uncaughtException`, `unhandledRejection`, `SIGTERM`) are event listeners, not try/catch. No `Ok()`/`Err()` constructors.
 - **Record span errors**: Use `recordSpanError` to attach errors to OTel spans
-- **Log errors**: Always log errors with winston logger
-- **User feedback**: Provide clear error messages to Discord users
+- **Log errors**: Log real failures with the winston logger at `error`, paired with `recordSpanError`. Business conditions (not found, expired, not configured) use `warn`/`info` with no error span
+- **User feedback**: Every user-facing failure reply is ephemeral (`flags: MessageFlags.Ephemeral`) and generic, so internals are not leaked. Informational empty states stay public. One exception: after a public `deferReply()` the ephemeral state is fixed at defer time, so the error is a public `editReply(text)` with a generic message (never raw error text). Used by aoc-leaderboard, quote-of-the-day and weather. Handlers needing private errors must `deferReply({ flags: MessageFlags.Ephemeral })` up front, which makes the success reply ephemeral too
 - **Graceful degradation**: Bot should continue running even if one command fails
 
 ## Security
@@ -47,5 +47,5 @@ When evaluating technical choices, consider:
 - **Type safety**: Ensure strict TypeScript compliance
 - **Error handling**: Check for proper Result type usage and error logging
 - **Testing**: Verify tests exist and cover edge cases
-- **Documentation**: Ensure complex logic has clear explanations
+- **Documentation**: Ensure comments explain why, not what
 - **Discord best practices**: Proper interaction handling, permission checks

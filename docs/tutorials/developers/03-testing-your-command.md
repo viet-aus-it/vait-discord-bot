@@ -16,11 +16,11 @@ Create a test file next to your command, e.g. `src/slash-commands/ping/index.tes
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import command from './index';
 
 describe('ping', () => {
   chatInputCommandInteractionTest('should reply with Pong!', async ({ interaction }) => {
-    const { execute } = await import('./index');
-    await execute(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('Pong!');
@@ -31,8 +31,17 @@ describe('ping', () => {
 Mock option values like this:
 
 ```typescript
+import type { User } from 'discord.js';
+import { mockDeep } from 'vitest-mock-extended';
+
 interaction.options.getString.mockReturnValueOnce('hello');
-interaction.options.getUser.mockReturnValueOnce({ id: '123', displayName: 'Sam' } as any);
+
+const mockUser = mockDeep<User>();
+mockUser.id = '123';
+// displayName is a readonly getter on User, so it is assigned at runtime rather than typed as a literal
+Object.assign(mockUser, { displayName: 'Sam' });
+interaction.options.getUser.mockReturnValueOnce(mockUser);
+
 interaction.options.getNumber.mockReturnValueOnce(42);
 ```
 
@@ -40,19 +49,22 @@ See [Testing Utilities](../../reference/07-testing-utilities.md) for the full fi
 
 ## Part 2: Test Database Interactions
 
-Database tests run against a real PostgreSQL container automatically. Seed test data, run the command, and assert the result:
+Database tests run against a real PostgreSQL container automatically. Seed test data, run the command, and assert the result. This example assumes the `/kudos check` subcommand from [tutorial 02](./02-database-backed-feature.md):
 
 ```typescript
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
+import check from './check';
 
-describe('my-db-command', () => {
+describe('kudos check', () => {
   chatInputCommandInteractionTest('should read from the database', async ({ interaction }) => {
     await seedUser('user-1', 10);
+    interaction.user.id = 'user-1';
+    interaction.options.getUser.mockReturnValueOnce(null);
 
-    await myCommand(interaction);
+    await check.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining('10'));
   });
@@ -63,12 +75,15 @@ See [Testing Utilities](../../reference/07-testing-utilities.md) for all availab
 
 ## Part 3: Test HTTP Requests with MSW
 
-For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept requests:
+For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept requests. This sketch uses a made-up weather endpoint and the `joke` command from [tutorial 05](./05-external-api-integration.md) has a complete runnable version. Real tests import from `msw/http`:
 
 ```typescript
-import { http, HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw/http';
+import { describe, expect } from 'vitest';
 
+import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
+import command from './index';
 
 describe('weather command', () => {
   chatInputCommandInteractionTest('should display weather', async ({ interaction }) => {
@@ -78,7 +93,7 @@ describe('weather command', () => {
       })
     );
 
-    await weatherCommand(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining('25'));
   });
@@ -87,16 +102,22 @@ describe('weather command', () => {
 
 ## Part 4: Mock Complex Discord Objects
 
+Use typed deep mocks rather than `as GuildMember` casts, so the compiler still catches property typos. This is a fragment, adapt the command call and assertion to your own command:
+
 ```typescript
 import { Collection, type GuildMember } from 'discord.js';
+import { mockDeep } from 'vitest-mock-extended';
 
 chatInputCommandInteractionTest('should handle guild members', async ({ interaction }) => {
+  const member = mockDeep<GuildMember>();
+  // displayName is a readonly getter on GuildMember, so it is assigned at runtime
+  Object.assign(member, { nickname: 'Sam', displayName: 'Sammy' });
+
   const mockMembers = new Collection<string, GuildMember>();
-  mockMembers.set('user-1', { nickname: 'Sam', displayName: 'Sammy' } as GuildMember);
+  mockMembers.set('user-1', member);
+  interaction.guild!.members.cache.get.mockImplementation((id) => mockMembers.get(id));
 
-  interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
-
-  await myCommand(interaction);
+  await command.execute(interaction);
 
   expect(interaction.reply).toHaveBeenCalledWith(expect.stringContaining('Sam'));
 });
@@ -116,6 +137,6 @@ pnpm test
 
 ## What's Next
 
-- [Testing Utilities](../../reference/07-testing-utilities.md) — full API reference for fixtures and seed helpers
-- [Testing Strategy](../../explanation/03-testing-strategy.md) — design decisions behind the testing approach
-- [pnpm Scripts](../../reference/02-pnpm-scripts.md) — all test-related scripts
+- [Testing Utilities](../../reference/07-testing-utilities.md) , full API reference for fixtures and seed helpers
+- [Testing Strategy](../../explanation/03-testing-strategy.md) ; design decisions behind the testing approach
+- [pnpm Scripts](../../reference/02-pnpm-scripts.md) ; all test-related scripts

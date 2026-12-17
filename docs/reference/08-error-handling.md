@@ -4,38 +4,36 @@ Error handling APIs and conventions used in the VAIT Discord Bot.
 
 ## Result Types
 
-The codebase uses [oxide.ts](https://www.npmjs.com/package/oxide.ts) `Ok` and `Err` types for explicit error handling.
+Functions throw on failure. Callers wrap the promise with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts) and branch on the result. The `Ok()` and `Err()` constructors are not used in this codebase.
 
 ```typescript
-import { Ok, Err, type Result } from 'oxide.ts';
+import { Result } from 'oxide.ts';
 ```
 
 ### Result API
 
-| Method               | Description                          |
-| -------------------- | ------------------------------------ |
-| `Ok(value)`          | Create a success result              |
-| `Err(error)`         | Create a failure result              |
-| `result.isOk()`      | Returns `true` if the result is Ok   |
-| `result.isErr()`     | Returns `true` if the result is Err  |
-| `result.unwrap()`    | Extract the Ok value (throws if Err) |
-| `result.unwrapErr()` | Extract the Err value (throws if Ok) |
+| Method                   | Description                                         |
+| ------------------------ | --------------------------------------------------- |
+| `Result.safe(promise)`   | Awaits the promise and captures a throw as an `Err` |
+| `result.isOk()`          | Returns `true` if the result is Ok                  |
+| `result.isErr()`         | Returns `true` if the result is Err                 |
+| `result.unwrap()`        | Extract the Ok value (throws if Err)                |
+| `result.unwrapErr()`     | Extract the Err value (throws if Ok)                |
+| `result.unwrapOr(value)` | Extract the Ok value, or the fallback if Err        |
 
 ### Example
 
 ```typescript
-const fetchData = async (id: string): Promise<Result<Data, string>> => {
-  const data = await db.query.data.findFirst({ where: { id } });
-  if (!data) {
-    return Err('Data not found');
-  }
-  return Ok(data);
+const fetchData = async (id: string): Promise<Data> => {
+  return db.query.data.findFirst({ where: { id } });
 };
 
-const result = await fetchData('123');
-if (result.isOk()) {
-  const data = result.unwrap();
+const op = await Result.safe(fetchData('123'));
+if (op.isErr()) {
+  // handle op.unwrapErr()
+  return;
 }
+const data = op.unwrap();
 ```
 
 ## Logger
@@ -59,25 +57,55 @@ import { logger } from '../../utils/logger';
 
 | Environment | Transports                                                                        |
 | ----------- | --------------------------------------------------------------------------------- |
-| Development | Console with pretty-printing and colours                                          |
-| Production  | Console + [Axiom](https://axiom.co/) (including exception and rejection handlers) |
+| Development | Console with pretty-printing and colours (debug level)                            |
+| Production  | Console with JSON output (info level), including exception and rejection handlers |
+
+The logger has no Axiom transport. Logs and traces reach [Axiom](https://axiom.co/) through the OTLP exporters configured in `bin/telemetry.ts`. See [Telemetry](./09-telemetry.md).
+
+## No try/catch/finally
+
+Functions throw and callers wrap the promise with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts), then branch on `isErr()`. The codebase does not use `try`/`catch`/`finally`, with one exception.
+
+### The auto-dismiss exception
+
+`src/utils/auto-dismiss.ts` schedules a detached, unref'd timer that deletes an interaction reply after a delay. It keeps a `try`/`catch`/`finally` because:
+
+- The span opened in the timer callback must be ended whatever the outcome, and the `finally` guarantees `span.end()` runs on every path, including the early return.
+- The `catch` inspects the original error to treat Discord's `UnknownMessage` (the reply was already dismissed) as a silent no-op, and otherwise records a span error and logs a warning.
+- It never surfaces errors to users: there is no interaction left to reply to, so the failure is telemetry and logs only.
+
+Do not copy this pattern into handlers. Anything that replies to a user uses `Result.safe`.
+
+### Process-level handlers
+
+`uncaughtException`, `unhandledRejection` and `SIGTERM` handlers in `bin/main.ts` are event listeners registered with `process.on`, not try/catch. They are the last line of defence, not a substitute for `Result.safe` in handlers.
+
+## Failure Handling in Handlers
+
+Handlers that can fail follow one shape:
+
+- Wrap the work with `Result.safe`
+- On `isErr()`, record the span error and log it as a pair, then reply with a generic ephemeral message and return
+- Business conditions (not found, expired, not configured) are not failures: log at `warn`/`info`, create no error span, and reply as appropriate for the condition
 
 ## Span Error Recording
 
 When a command handler catches an error internally (via `Result.safe`), it must record the error on the active OTel span so it appears in traces. Use `recordSpanError` from `src/utils/tracer.ts` before logging.
 
 ```typescript
+import { MessageFlags } from 'discord.js';
+
 import { recordSpanError } from '../../utils/tracer';
 
 if (op.isErr()) {
   recordSpanError(op.unwrapErr(), 'err-command-action-failed');
   logger.error('[command]: Error message', op.unwrapErr());
-  await interaction.reply('Something went wrong.');
+  await interaction.reply({ content: 'Something went wrong.', flags: MessageFlags.Ephemeral });
   return;
 }
 ```
 
-Error slugs follow the pattern `err-<command>-<action>-failed` (e.g., `err-reminder-in-failed`, `err-referral-delete-failed`). See [Telemetry](./09-telemetry.md) for the full attribute reference.
+Error slugs inside handlers follow `err-<command>-<action>-failed` (e.g., `err-reminder-in-failed`, `err-referral-delete-failed`). `src/utils/interaction-processor.ts` emits dynamic slugs when a handler throws out of `execute` or `autocomplete`: `err-command-<name>-failed`, `err-contextmenu-<name>-failed` and `err-autocomplete-<name>-failed`. A few older slugs (`err-keyword-processing-failed`, `err-fetch-message-failed`) do not follow the pattern. See [Telemetry](./09-telemetry.md) for the full attribute reference.
 
 ### Business conditions are not errors
 
@@ -87,7 +115,7 @@ This follows the OpenTelemetry [recording errors](https://opentelemetry.io/docs/
 
 ## Fatal Process Signals
 
-Uncaught exceptions and unhandled rejections are recorded as fatal spans (`fatal-uncaught-exception`, `fatal-unhandled-rejection`) by handlers in `bin/main.ts`, then the process exits with code 1. See [Telemetry](./09-telemetry.md#fatal-process-signals).
+Uncaught exceptions and unhandled rejections are recorded as fatal spans (`fatal-uncaught-exception`, `fatal-unhandled-rejection`) by `process.on` event listeners in `bin/main.ts` (not try/catch), then the process exits with code 1. See [Telemetry](./09-telemetry.md#fatal-process-signals).
 
 ## Pre-boot Env Failure
 
@@ -95,10 +123,24 @@ Uncaught exceptions and unhandled rejections are recorded as fatal spans (`fatal
 
 ## Discord Error Replies
 
-Ephemeral replies are visible only to the invoking user:
+Every user-facing failure reply is ephemeral, so only the invoking user sees it. Informational empty states (for example an empty list) are not failures and stay public. Use `flags: MessageFlags.Ephemeral`, not the deprecated `ephemeral: true` option:
 
 ```typescript
-await interaction.reply({ content: 'Something went wrong.', ephemeral: true });
+import { MessageFlags } from 'discord.js';
+
+await interaction.reply({ content: 'Something went wrong.', flags: MessageFlags.Ephemeral });
 ```
+
+### Exception: errors after a public deferReply
+
+Discord fixes a message's ephemeral state when the deferred reply is created ("an existing message's ephemeral state cannot be changed"). After a public `deferReply()`, the error is therefore sent as a public `editReply(text)` with a generic, user-safe message, never raw error text. Do not `deleteReply()` then send an ephemeral `followUp()`. The commands that use this exception are `aoc-leaderboard`, `quote-of-the-day` and `weather`.
+
+```typescript
+await interaction.deferReply();
+// ...work fails
+await interaction.editReply('Something went wrong.');
+```
+
+Handlers that need private errors must `deferReply({ flags: MessageFlags.Ephemeral })` up front, which makes the success reply ephemeral too.
 
 See [Bot Commands Design](../explanation/02-bot-commands-design.md) for the design rationale behind error handling choices.

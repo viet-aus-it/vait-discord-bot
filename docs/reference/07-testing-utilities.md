@@ -13,24 +13,26 @@ API reference for all test fixtures, seed helpers, and mock infrastructure.
 ```typescript
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
-chatInputCommandInteractionTest('description', async ({ interaction, message, thread }) => {
+chatInputCommandInteractionTest('description', async ({ interaction, message, thread, channel }) => {
   // interaction: DeepMockProxy<ChatInputCommandInteraction>
   // message: DeepMockProxy<Message<true>>
   // thread: DeepMockProxy<PublicThreadChannel>
+  // channel: DeepMockProxy<TextChannel>
 });
 ```
 
-| Fixture       | Type                                         | Description                                             |
-| ------------- | -------------------------------------------- | ------------------------------------------------------- |
-| `interaction` | `DeepMockProxy<ChatInputCommandInteraction>` | Mocked slash command interaction with `guildId` pre-set |
-| `message`     | `DeepMockProxy<Message<true>>`               | Mocked guild message with `guildId` pre-set             |
-| `thread`      | `DeepMockProxy<PublicThreadChannel>`         | Mocked public thread channel                            |
+| Fixture       | Type                                         | Description                                                            |
+| ------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| `interaction` | `DeepMockProxy<ChatInputCommandInteraction>` | Mocked slash command interaction with `guildId` and `guild.id` pre-set |
+| `message`     | `DeepMockProxy<Message<true>>`               | Mocked guild message with `guildId` pre-set                            |
+| `thread`      | `DeepMockProxy<PublicThreadChannel>`         | Mocked public thread channel                                           |
+| `channel`     | `DeepMockProxy<TextChannel>`                 | Mocked text channel with a generated `id`                              |
 
 All mocks are automatically reset between tests via [vitest-mock-extended](https://www.npmjs.com/package/vitest-mock-extended) `mockReset`.
 
 ### contextMenuCommandTest
 
-Test extension for context menu command interactions.
+Test extension for context menu command interactions. Currently no test uses it.
 
 **File:** `test/fixtures/context-menu-command-interaction.ts`
 
@@ -68,7 +70,7 @@ autocompleteInteractionTest('description', async ({ interaction }) => {
 
 **File:** `test/fixtures/db-seed.ts`
 
-All helpers interact with the real [PostgreSQL](https://www.postgresql.org/) database via [Drizzle](https://orm.drizzle.team/).
+Return types are inferred from the Drizzle insert, not declared. All helpers interact with the real [PostgreSQL](https://www.postgresql.org/) database via [Drizzle](https://orm.drizzle.team/).
 
 | Function             | Signature                                                                                   | Description                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -118,5 +120,5 @@ See [Testing Strategy](../explanation/03-testing-strategy.md) for the full expla
 
 **Key files:**
 
-- `test/mocks/database/globalSetup.ts` — starts PostgreSQL container, applies schema
-- `test/mocks/database/per-file-db.ts` — creates isolated DB per test file, registers `beforeEach(cleanDb)` and `afterAll` cleanup
+- `test/mocks/database/globalSetup.ts`: locally starts a PostgreSQL testcontainer and runs `drizzle-kit push`. In CI (`CI` set) it skips the container and runs `drizzle-kit push` against the service container from `DATABASE_URL`
+- `test/mocks/database/per-file-db.ts`: creates isolated DB per test file, registers `beforeEach(cleanDb)` and `afterAll` cleanup

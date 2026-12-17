@@ -20,25 +20,25 @@ src/slash-commands/ping/
 Create `src/slash-commands/ping/index.ts`:
 
 ```typescript
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder().setName('ping').setDescription('Check if the bot is alive').setContexts(InteractionContextType.Guild);
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+const ping: SlashCommandHandler = async (interaction) => {
   await interaction.reply('Pong!');
 };
 
 const command: SlashCommand = {
   data,
-  execute,
+  execute: ping,
 };
 
 export default command;
 ```
 
-For details on the `SlashCommand` interface and builder types, see [Command Interfaces](../../reference/06-command-interfaces.md).
+The handler stays private to the module and the default export is the only public surface. Tests call it through `command.execute`. For details on the `SlashCommand` interface and builder types, see [Command Interfaces](../../reference/06-command-interfaces.md).
 
 ## Step 3: Register the Command
 
@@ -64,7 +64,7 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('message').setDescription('Optional message to echo back').setRequired(false))
   .setContexts(InteractionContextType.Guild);
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+const ping: SlashCommandHandler = async (interaction) => {
   const message = interaction.options.getString('message');
   const reply = message ? `Pong! You said: ${message}` : 'Pong!';
   await interaction.reply(reply);
@@ -81,9 +81,9 @@ Deploy the command to your test server:
 pnpm run deploy:command
 ```
 
-Open Discord and type `/ping`. You should see your command in the autocomplete. Run it — the bot replies with "Pong!".
+Open Discord and type `/ping`. You should see your command in the autocomplete. Run it and the bot replies with "Pong!".
 
-Try `/ping message: hello` — you should see "Pong! You said: hello".
+Try `/ping message: hello`, you should see "Pong! You said: hello".
 
 ## Step 6: Write a Test
 
@@ -93,11 +93,11 @@ Create `src/slash-commands/ping/index.test.ts`:
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { execute } from './index';
+import command from './index';
 
 describe('ping', () => {
   chatInputCommandInteractionTest('should reply with Pong!', async ({ interaction }) => {
-    await execute(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('Pong!');
@@ -106,7 +106,7 @@ describe('ping', () => {
   chatInputCommandInteractionTest('should echo the message if provided', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('hello');
 
-    await execute(interaction);
+    await command.execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith('Pong! You said: hello');
   });
@@ -126,9 +126,12 @@ You should see both tests pass.
 Record errors on the active OTel span using `recordSpanError` so they appear in traces. This is a no-op when OTel is disabled, so it has no impact on regular operation.
 
 ```typescript
+import { Result } from 'oxide.ts';
+
 import { recordSpanError } from '../../utils/tracer';
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+// fetchSomething is a placeholder for any async call that can fail
+const ping: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(fetchSomething());
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-ping-fetch-failed');

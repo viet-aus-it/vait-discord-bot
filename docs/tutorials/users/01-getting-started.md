@@ -31,7 +31,7 @@ The bot replies with a random answer like "Yes", "Hell No", or "Go for it".
 /weather location: Melbourne
 ```
 
-Displays current weather conditions for the specified location.
+Displays current weather conditions for the specified location. The `location` option is optional and defaults to Brisbane.
 
 ### Get a Quote of the Day
 
@@ -43,5 +43,5 @@ Shows an inspirational quote to brighten your day.
 
 ## Next Steps
 
-- [Using Bot Commands](./02-using-bot-commands.md) — explore all command categories
-- [Bot Commands Reference](../../reference/01-commands-list.md) — the full command list
+- [Using Bot Commands](./02-using-bot-commands.md): explore all command categories
+- [Bot Commands Reference](../../reference/01-commands-list.md): the full command list

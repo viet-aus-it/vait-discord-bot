@@ -30,17 +30,17 @@ The project uses [wretch](https://github.com/elbywan/wretch) as the HTTP client.
 Create `src/slash-commands/joke/index.ts`:
 
 ```typescript
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { fetchJoke } from './fetch-joke';
 
 const data = new SlashCommandBuilder().setName('joke').setDescription('Get a random joke').setContexts(InteractionContextType.Guild);
 
-export const joke = async (interaction: ChatInputCommandInteraction) => {
+const joke: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();
 
   const result = await Result.safe(fetchJoke());
@@ -67,7 +67,7 @@ Key parts:
 
 - `deferReply()` tells Discord the bot is working. Without it, the interaction times out after 3 seconds.
 - After deferring, use `editReply()` instead of `reply()` to send the response.
-- `Result.safe()` wraps the async call — if it throws, you get an `Err` instead of a crash.
+- `Result.safe()` wraps the async call, so if it throws, you get an `Err` instead of a crash.
 
 See [Error Handling](../../reference/08-error-handling.md) for the Result type API reference.
 
@@ -97,12 +97,12 @@ Open Discord and run `/joke`. You should see "Bot is thinking..." for a moment, 
 Create `src/slash-commands/joke/index.test.ts`:
 
 ```typescript
-import { http, HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
-import { joke } from './index';
+import command from './index';
 
 describe('joke', () => {
   chatInputCommandInteractionTest('should reply with a joke', async ({ interaction }) => {
@@ -112,7 +112,7 @@ describe('joke', () => {
       })
     );
 
-    await joke(interaction);
+    await command.execute(interaction);
 
     expect(interaction.deferReply).toHaveBeenCalledOnce();
     expect(interaction.editReply).toHaveBeenCalledWith('Why did the chicken cross the road?\n\n||To get to the other side||');
@@ -125,7 +125,7 @@ describe('joke', () => {
       })
     );
 
-    await joke(interaction);
+    await command.execute(interaction);
 
     expect(interaction.editReply).toHaveBeenCalledWith('Could not fetch a joke right now.');
   });

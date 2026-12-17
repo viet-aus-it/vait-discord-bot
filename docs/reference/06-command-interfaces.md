@@ -74,7 +74,37 @@ type ContextMenuCommandInteractionHandler = (interaction: ContextMenuCommandInte
 
 Commands are registered in their respective index files:
 
-- **Slash commands:** `src/slash-commands/index.ts` — exports `commands: SlashCommand[]`
-- **Context menu commands:** `src/context-menu-commands/index.ts` — exports `commandList: ContextMenuCommand[]`
+- **Slash commands:** `src/slash-commands/index.ts` (exports `commands: SlashCommand[]`)
+- **Context menu commands:** `src/context-menu-commands/index.ts` (exports `commands: ContextMenuCommand[]`)
 
-Both arrays are consumed by `pnpm run deploy:command` to register commands with the [Discord API](https://discord.com/developers/docs/interactions/application-commands).
+Both arrays are consumed by `bin/main.ts` (global deployment in production) and the interaction processor (dispatch), and `pnpm run deploy:command` uses them to register guild commands with the [Discord API](https://discord.com/developers/docs/interactions/application-commands).
+
+## Handler Convention
+
+Top-level commands and subcommand modules use different shapes.
+
+### Top-level command (`index.ts`)
+
+Define the handler as a non-exported `const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), then default-export the `SlashCommand`. Tests call `command.execute(interaction)`.
+
+```typescript
+const execute: SlashCommandHandler = async (interaction) => {
+  await interaction.reply('pong');
+};
+
+const command: SlashCommand = { data, execute };
+export default command;
+```
+
+### Subcommand module (one file per subcommand)
+
+Export the handler by name and default-export the `Subcommand`. The router `index.ts` imports the default object and dispatches by name. Subcommand tests import `{ execute }`.
+
+```typescript
+export const execute: SlashCommandHandler = async (interaction) => {
+  await interaction.reply('pong');
+};
+
+const command: Subcommand = { data, execute };
+export default command;
+```

@@ -6,49 +6,52 @@ Complete reference of all VAIT Discord Bot commands.
 
 ### Fun
 
-| Command              | Description                                                         |
-| -------------------- | ------------------------------------------------------------------- |
-| `/8ball <question>`  | Ask the magic 8ball a question and receive a random response        |
-| `/allcap <text>`     | Transform text into spaced uppercase format                         |
-| `/cowsay <text>`     | Generate ASCII art of a cow speaking your text                      |
-| `/disclaimer en\|vi` | Display a humorous disclaimer in English or Vietnamese              |
-| `/hit @username`     | Deal random damage to up to 10 tagged members                       |
-| `/insult @username`  | Generate a random insult targeting a specific user                  |
-| `/mock`              | Reformat the previous message in alternating case (sPoNgEbOb style) |
-| `/powerball`         | Generate random Powerball numbers                                   |
-| `/qotd`              | Display an inspirational quote of the day                           |
+| Command                              | Description                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `/8ball <question>`                  | Ask the magic 8ball a question and receive a random response                                |
+| `/allcap [sentence]`                 | Transform text into spaced uppercase format                                                 |
+| `/cowsay [sentence]`                 | Generate ASCII art of a cow speaking your text                                              |
+| `/disclaimer [type] [lang]`          | Display a disclaimer. `type`: general (default) or financial. `lang`: en or vi (default vi) |
+| `/hit <target1> [target2..target11]` | Deal random damage to the tagged members, `target1` is required                             |
+| `/insult [target]`                   | Generate a random insult, aimed at `target` (free text) if given                            |
+| `/mock [sentence]`                   | Reformat a sentence in alternating case (sPoNgEbOb style)                                   |
+| `/powerball <count>`                 | Generate random Powerball numbers for 1 to 10 games                                         |
+| `/qotd`                              | Display an inspirational quote of the day                                                   |
 
 ### Utilities
 
-| Command               | Description                                       |
-| --------------------- | ------------------------------------------------- |
-| `/weather <location>` | Display current weather conditions for a location |
-| `/aoc-leaderboard`    | Show the server's Advent of Code leaderboard      |
+| Command               | Description                                              |
+| --------------------- | -------------------------------------------------------- |
+| `/weather [location]` | Display current weather conditions, defaults to Brisbane |
+| `/aoc-leaderboard`    | Show the server's Advent of Code leaderboard             |
 
 ### Reputation
 
-| Command                   | Description                             |
-| ------------------------- | --------------------------------------- |
-| `/rep check`              | Check your current reputation score     |
-| `/rep give @user`         | Give 1 reputation point to another user |
-| `/rep leaderboard [size]` | Display the top users by reputation     |
+| Command                   | Description                                              |
+| ------------------------- | -------------------------------------------------------- |
+| `/rep check`              | Check your current reputation score                      |
+| `/rep give @user`         | Give 1 reputation point to another user                  |
+| `/rep leaderboard [size]` | Display the top users by reputation (default 10, max 25) |
 
 ### Referral
 
-| Command                      | Description                                                  |
-| ---------------------------- | ------------------------------------------------------------ |
-| `/referral new`              | Add a referral code with service name, code, and expiry date |
-| `/referral random <service>` | Retrieve a random referral code for a service                |
+| Command                                                   | Description                                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/referral new <service> <link_or_code> [expiry_date]`    | Add a referral code or link. `expiry_date` is `DD/MM/YYYY`, default 30 days from now |
+| `/referral random <service>`                              | Retrieve a random referral code for a service                                        |
+| `/referral list`                                          | List your referral codes                                                             |
+| `/referral update <service> [link_or_code] [expiry_date]` | Update your referral code for a service                                              |
+| `/referral delete <service>`                              | Delete your referral code for a service                                              |
 
 ### Reminders
 
-| Command                             | Description                        |
-| ----------------------------------- | ---------------------------------- |
-| `/reminder on <date> <message>`     | Set a reminder for a specific date |
-| `/reminder in <duration> <message>` | Set a reminder after a duration    |
-| `/reminder list`                    | List your active reminders         |
-| `/reminder update <id>`             | Update an existing reminder        |
-| `/reminder delete <id>`             | Delete a reminder                  |
+| Command                                  | Description                                            |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `/reminder on <date> <message>`          | Set a reminder for a specific date, `DD/MM/YYYY hh:mm` |
+| `/reminder in <duration> <message>`      | Set a reminder after a duration                        |
+| `/reminder list`                         | List your active reminders                             |
+| `/reminder update <id> [date] [message]` | Update an existing reminder                            |
+| `/reminder delete <id>`                  | Delete a reminder                                      |
 
 ### Birthday
 
@@ -65,25 +68,31 @@ See [Using Bot Commands](../tutorials/users/02-using-bot-commands.md#birthdays) 
 
 ## Admin/Mod Commands
 
-All `/birthday-admin` commands are guild-only and require Administrator permission. Moderator access alone is insufficient.
+Required permissions differ per command:
 
-| Command                                       | Description                                                                                |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `/rep take @user`                             | Remove 1 reputation point from a user                                                      |
-| `/rep set @user <amount>`                     | Set a user's reputation to a specific number                                               |
-| `/server-settings honeypot-channel <channel>` | Set a honeypot channel — users who post in it are banned and their recent messages deleted |
-| `/server-settings reminder-channel <channel>` | Set the channel for reminder notifications                                                 |
-| `/server-settings aoc-settings <key> <id>`    | Configure Advent of Code leaderboard tracking                                              |
-| `/autobump-threads`                           | Manage automatic thread bumping                                                            |
-| `/removeuserbyrole <role>`                    | Remove users by role from threads                                                          |
-| `/birthday-admin set-channel <channel>`       | Set the birthday announcement channel                                                      |
-| `/birthday-admin view-channel`                | View the birthday announcement channel                                                     |
-| `/birthday-admin clear-channel`               | Disable birthday announcements                                                             |
-| `/birthday-admin remove <user>`               | Remove a member's birthday registration                                                    |
-| `/birthday-admin remove-all`                  | Remove all birthday registrations in the server                                            |
-| `/birthday-admin stats`                       | View birthday statistics and settings                                                      |
-| `/birthday-admin preview [multiple]`          | Preview one or more birthdays privately                                                    |
-| `/birthday-admin run [force]`                 | Run today's birthday announcements                                                         |
+- `/rep take` and `/rep set`: Administrator permission or a role named "moderator" (checked when the command runs)
+- `/server-settings`, `/autobump-threads` and `/removeuserbyrole`: Manage Channels permission
+- `/birthday-admin` (guild-only): Administrator permission. Moderator access alone is insufficient.
+
+| Command                                                          | Description                                                                               |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `/rep take @user`                                                | Remove 1 reputation point from a user                                                     |
+| `/rep set @user <rep>`                                           | Set a user's reputation to a specific number (minimum 0)                                  |
+| `/server-settings honeypot-channel <channel>`                    | Set a honeypot channel; users who post in it are banned and their recent messages deleted |
+| `/server-settings reminder-channel <channel>`                    | Set the channel for reminder notifications                                                |
+| `/server-settings set-advent-of-code-key <key> <leaderboard-id>` | Configure Advent of Code leaderboard tracking                                             |
+| `/autobump-threads list`                                         | List threads that are automatically bumped                                                |
+| `/autobump-threads add <thread>`                                 | Add a thread to the autobump list                                                         |
+| `/autobump-threads remove <thread>`                              | Remove a thread from the autobump list                                                    |
+| `/removeuserbyrole <name>`                                       | Remove all users with a role from the current thread (`name` is a role)                   |
+| `/birthday-admin set-channel <channel>`                          | Set the birthday announcement channel                                                     |
+| `/birthday-admin view-channel`                                   | View the birthday announcement channel                                                    |
+| `/birthday-admin clear-channel`                                  | Disable birthday announcements                                                            |
+| `/birthday-admin remove <user>`                                  | Remove a member's birthday registration                                                   |
+| `/birthday-admin remove-all`                                     | Remove all birthday registrations in the server                                           |
+| `/birthday-admin stats`                                          | View birthday statistics and settings                                                     |
+| `/birthday-admin preview [multiple]`                             | Preview one or more birthdays privately                                                   |
+| `/birthday-admin run [force]`                                    | Run today's birthday announcements                                                        |
 
 `set-channel` requires a server text channel and `remove` requires a Discord user. The optional Boolean options `multiple` and `force` default to false. Bulk removal and forced runs require confirmation. See the [Server Admin Guide](../tutorials/users/03-admin-guide.md#manage-birthday-celebrations) for setup and recovery.
 

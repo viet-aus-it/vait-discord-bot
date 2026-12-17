@@ -1,7 +1,7 @@
-// Parent command index.ts
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+// Router index.ts: imports each subcommand module (see subcommand-module.ts)
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import subcommand1 from './subcommand1';
 import subcommand2 from './subcommand2';
 
@@ -14,19 +14,16 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [subcommand1, subcommand2];
 
-const execute = async (interaction: ChatInputCommandInteraction) => {
+const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);
   const subcommand = subcommands.find((cmd) => cmd.data.name === requestedSubcommand);
   if (!subcommand) {
-    await interaction.reply({ content: 'Unknown subcommand.', ephemeral: true });
+    await interaction.reply({ content: 'Unknown subcommand.', flags: MessageFlags.Ephemeral });
     return;
   }
   await subcommand.execute(interaction);
 };
 
-const command: SlashCommand = {
-  data,
-  execute,
-};
+const command: SlashCommand = { data, execute };
 
 export default command;
