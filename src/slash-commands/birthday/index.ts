@@ -3,7 +3,7 @@ import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'disco
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import meCommand from './me';
 import removeCommand from './remove';
 import setCommand from './set';
@@ -20,7 +20,7 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [setCommand, meCommand, removeCommand, upcomingCommand];
 
-export const execute: SlashCommand['execute'] = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   try {
     if (!interaction.guildId) {
       await interaction.reply({ content: 'Use this command in a server.', flags: MessageFlags.Ephemeral });
@@ -45,4 +45,5 @@ export const execute: SlashCommand['execute'] = async (interaction) => {
   }
 };
 
-export default { data, execute } satisfies SlashCommand;
+const command: SlashCommand = { data, execute };
+export default command;

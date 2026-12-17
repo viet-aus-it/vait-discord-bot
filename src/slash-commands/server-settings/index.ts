@@ -16,7 +16,7 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [setReminderChannel, setHoneypotChannel, setAocSettings];
 
-const execute: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);
   const subcommand = subcommands.find((cmd) => cmd.data.name === requestedSubcommand);
   return subcommand?.execute(interaction);
