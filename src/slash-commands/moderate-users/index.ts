@@ -1,7 +1,8 @@
 import { type GuildMember, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
-import { setSpanAttributes } from '../../utils/tracer';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
@@ -11,7 +12,7 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels);
 
-const removeUserByRole: SlashCommandHandler = async (interaction) => {
+const execute: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
   const channel = interaction.channel;
   if (!channel?.isThread()) {
@@ -23,11 +24,22 @@ const removeUserByRole: SlashCommandHandler = async (interaction) => {
   logger.info(`[remove-user-by-role]: ${guildMember.user.tag} is removing all users with role from thread ${channel.id}.`);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const role = interaction.options.getRole('name', true);
-  const members = await channel.members.fetch({ withMember: true });
-  const memberList = members.filter((user) => user.guildMember?.roles.cache.some((r) => r.id === role.id));
-  const removeMemberPromises = memberList.map((user) => channel.members.remove(user.id));
+  const op = await Result.safe(
+    (async () => {
+      const members = await channel.members.fetch({ withMember: true });
+      const matched = members.filter((user) => user.guildMember?.roles.cache.some((r) => r.id === role.id));
+      await Promise.all(matched.map((user) => channel.members.remove(user.id)));
+      return matched;
+    })()
+  );
+  if (op.isErr()) {
+    recordSpanError(op.unwrapErr(), 'err-moderate-remove-users-failed');
+    logger.error('[remove-user-by-role]: Error while removing users from thread', op.unwrapErr());
+    await interaction.editReply('Cannot remove users. Please try again later.');
+    return;
+  }
 
-  await Promise.all(removeMemberPromises);
+  const memberList = op.unwrap();
   setSpanAttributes({ 'bot.moderate.role_id': role.id, 'bot.moderate.members_removed': memberList.size });
   logger.info(`[remove-user-by-role]: Removed ${memberList.size} users from thread ${channel.id}.`);
   await interaction.editReply('Done');
@@ -35,7 +47,7 @@ const removeUserByRole: SlashCommandHandler = async (interaction) => {
 
 const command: SlashCommand = {
   data,
-  execute: removeUserByRole,
+  execute,
 };
 
 export default command;

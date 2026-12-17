@@ -72,4 +72,14 @@ describe('Remove users who have the role', () => {
     expect(interaction.deferReply).toHaveBeenCalled();
     expect(interaction.editReply).toHaveBeenCalled();
   });
+
+  chatInputCommandInteractionTest('should report a failure if removing members rejects', async ({ interaction }) => {
+    interaction.channel?.isThread.mockReturnValueOnce(true);
+    ((interaction.channel as GuildTextBasedChannel).members as DeepMockProxy<ThreadMemberManager>).fetch.mockRejectedValueOnce(new Error('discord down'));
+    interaction.options.getRole.mockReturnValueOnce(Object.assign(mockDeep<APIRole>(), { id: 'role-id', name: 'name' }));
+
+    await command.execute(interaction);
+
+    expect(interaction.editReply).toHaveBeenCalledWith('Cannot remove users. Please try again later.');
+  });
 });

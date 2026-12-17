@@ -5,7 +5,8 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { isAdmin } from '../../utils/permission';
-import { setReputation } from './set-reputation';
+import { execute } from './set-reputation';
+import * as utils from './utils';
 
 vi.mock('../../utils/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
@@ -18,7 +19,7 @@ describe('setRep', () => {
   chatInputCommandInteractionTest('should reply with an error message if the user is not an admin', async ({ interaction }) => {
     mockIsSentFromAdmin.mockReturnValueOnce(false);
 
-    await setReputation(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalled();
     expect(interaction.reply).toHaveBeenCalledWith({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
@@ -33,9 +34,21 @@ describe('setRep', () => {
       return Object.assign(mockDeep<GuildMember>(), { displayName: `test${key}` });
     });
 
-    await setReputation(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith("test1 just set test0's rep to 1234.\ntest0 → 1234 reps");
+  });
+
+  chatInputCommandInteractionTest('should reply ephemerally if seting rep fails', async ({ interaction }) => {
+    const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
+    interaction.member!.user.id = '1';
+    interaction.options.getUser.mockReturnValueOnce(mockUser);
+    vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+
+    await execute(interaction);
+
+    expect(interaction.reply).toHaveBeenCalledOnce();
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot set reputation. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 });
