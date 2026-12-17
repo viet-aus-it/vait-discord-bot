@@ -1,4 +1,4 @@
-import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -43,14 +43,14 @@ export const mockSomeone: SlashCommandHandler = async (interaction) => {
   if (fetchedMessage.isErr()) {
     recordSpanError(fetchedMessage.unwrapErr(), 'err-fetch-message-failed');
     logger.error('[mock]: Cannot fetch latest message.', fetchedMessage.unwrapErr());
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const { content } = fetchedMessage.unwrap();
   if (isBlank(content)) {
     logger.warn('[mock]: Previous message is blank, nothing to mock');
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 

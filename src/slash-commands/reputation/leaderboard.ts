@@ -1,4 +1,4 @@
-import { type ChatInputCommandInteraction, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type ChatInputCommandInteraction, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
@@ -36,7 +36,7 @@ export const getLeaderboard = async (interaction: ChatInputCommandInteraction) =
   const size = interaction.options.getNumber('size', false) ?? DEFAULT_LEADERBOARD;
   if (size > MAX_LEADERBOARD) {
     logger.info('[rep-leaderboard]: size is too big', size);
-    await interaction.reply(`The size is too big. Max is ${MAX_LEADERBOARD}`);
+    await interaction.reply({ content: `The size is too big. Max is ${MAX_LEADERBOARD}`, flags: MessageFlags.Ephemeral });
     return;
   }
 

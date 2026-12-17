@@ -1,4 +1,13 @@
-import { type APIRole, Collection, type GuildMember, type GuildTextBasedChannel, type Role, type ThreadMember, type ThreadMemberManager } from 'discord.js';
+import {
+  type APIRole,
+  Collection,
+  type GuildMember,
+  type GuildTextBasedChannel,
+  MessageFlags,
+  type Role,
+  type ThreadMember,
+  type ThreadMemberManager,
+} from 'discord.js';
 import { describe, expect } from 'vitest';
 import { type DeepMockProxy, mockDeep } from 'vitest-mock-extended';
 
@@ -11,7 +20,10 @@ describe('removeuserbyrole', () => {
 
     await removeUserByRole(interaction);
 
-    expect(interaction.reply).toHaveBeenCalledWith("You can't remove all users from entire channel. This command only works in a thread.");
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: "You can't remove all users from entire channel. This command only works in a thread.",
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('should remove all users from the thread with the matching role', async ({ interaction }) => {

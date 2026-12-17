@@ -16,7 +16,7 @@ export const removeUserByRole: SlashCommandHandler = async (interaction) => {
   const channel = interaction.channel;
   if (!channel?.isThread()) {
     logger.info(`[remove-user-by-role]: ${guildMember.user.tag} tried to remove all users with role from entire channel.`);
-    await interaction.reply("You can't remove all users from entire channel. This command only works in a thread.");
+    await interaction.reply({ content: "You can't remove all users from entire channel. This command only works in a thread.", flags: MessageFlags.Ephemeral });
     return;
   }
 

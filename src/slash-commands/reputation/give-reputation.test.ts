@@ -1,4 +1,4 @@
-import { Collection, type User } from 'discord.js';
+import { Collection, MessageFlags, type User } from 'discord.js';
 import { describe, expect } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -93,7 +93,7 @@ describe('rep give', () => {
       await giveRepSlashCommand(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
-      expect(interaction.reply).toHaveBeenCalledWith('You cannot give rep to a bot or yourself');
+      expect(interaction.reply).toHaveBeenCalledWith({ content: 'You cannot give rep to a bot or yourself', flags: MessageFlags.Ephemeral });
     });
 
     chatInputCommandInteractionTest('should send reject message if user mention a bot', async ({ interaction }) => {
@@ -103,7 +103,7 @@ describe('rep give', () => {
       await giveRepSlashCommand(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
-      expect(interaction.reply).toHaveBeenCalledWith('You cannot give rep to a bot or yourself');
+      expect(interaction.reply).toHaveBeenCalledWith({ content: 'You cannot give rep to a bot or yourself', flags: MessageFlags.Ephemeral });
     });
 
     chatInputCommandInteractionTest('should call reply and add rep if user mention another user', async ({ interaction }) => {

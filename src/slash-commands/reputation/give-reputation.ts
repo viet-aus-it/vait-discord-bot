@@ -1,4 +1,4 @@
-import { type ChatInputCommandInteraction, type Message, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type ChatInputCommandInteraction, type Message, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
@@ -57,7 +57,7 @@ export const giveRepSlashCommand = async (interaction: ChatInputCommandInteracti
 
   const isAuthor = author.id === discordUser.id;
   if (isAuthor || discordUser.bot) {
-    await interaction.reply('You cannot give rep to a bot or yourself');
+    await interaction.reply({ content: 'You cannot give rep to a bot or yourself', flags: MessageFlags.Ephemeral });
     return;
   }
 
