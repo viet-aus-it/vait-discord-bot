@@ -1,4 +1,5 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
@@ -20,30 +21,43 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [setCommand, meCommand, removeCommand, upcomingCommand];
 
+export const handle: SlashCommandHandler = async (interaction) => {
+  if (!interaction.guildId) {
+    await interaction.reply({ content: 'Use this command in a server.', flags: MessageFlags.Ephemeral });
+
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'guild_required' });
+    autoDismiss(interaction, 15_000);
+    return;
+  }
+
+  const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
+  await subcommand?.execute(interaction);
+};
+
 export const execute: SlashCommandHandler = async (interaction) => {
-  try {
-    if (!interaction.guildId) {
-      await interaction.reply({ content: 'Use this command in a server.', flags: MessageFlags.Ephemeral });
-      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'guild_required' });
-      autoDismiss(interaction, 15_000);
-      return;
-    }
-    const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
-    await subcommand?.execute(interaction);
-  } catch (error) {
+  const result = await Result.safe(handle(interaction));
+  if (result.isErr()) {
+    const error = result.unwrapErr();
     recordSpanError(error, 'err-birthday-command-failed');
-    setSpanAttributes({ 'bot.birthday.success': false });
+
     logger.error('[birthday]: Command failed', {
       userId: interaction.user.id,
       guildId: interaction.guildId,
       error,
       stack: error instanceof Error ? error.stack : undefined,
     });
+
+    setSpanAttributes({ 'bot.birthday.success': false });
+
     if (interaction.deferred) await interaction.editReply('Could not complete the birthday command. Please try again.');
     else if (!interaction.replied)
       await interaction.reply({ content: 'Could not complete the birthday command. Please try again.', flags: MessageFlags.Ephemeral });
   }
 };
 
-const command: SlashCommand = { data, execute };
+const command: SlashCommand = {
+  data,
+  execute,
+};
+
 export default command;

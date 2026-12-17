@@ -4,7 +4,7 @@ import { Result } from 'oxide.ts';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand, SlashCommandHandler } from '../builder';
-import { fetchComic, XKCD_URL } from './fetch-comic';
+import { fetchComic, XKCD_URL, XkcdError } from './fetch-comic';
 
 const EMBED_TITLE_LIMIT = 256;
 const EMBED_DESCRIPTION_LIMIT = 4096;
@@ -32,8 +32,13 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
   const result = await Result.safe(fetchComic(requested));
   if (result.isErr()) {
     const error = result.unwrapErr();
-    recordSpanError(error, 'err-xkcd-fetch-failed');
     setSpanAttributes({ 'bot.xkcd.success': false });
+    if (error instanceof XkcdError) {
+      logger.info('[xkcd]: Comic not available', { requested, kind: error.kind, reason: error.message });
+      await interaction.editReply(error.message);
+      return;
+    }
+    recordSpanError(error, 'err-xkcd-fetch-failed');
     logger.error('[xkcd]: Could not retrieve comic', {
       requested,
       error,
@@ -45,12 +50,7 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  const { comic, error } = result.unwrap();
-  if (!comic) {
-    setSpanAttributes({ 'bot.xkcd.success': false });
-    await interaction.editReply(error);
-    return;
-  }
+  const comic = result.unwrap();
 
   const embed = new EmbedBuilder()
     .setTitle(limitText(`#${comic.num}: ${comic.title}`, EMBED_TITLE_LIMIT))

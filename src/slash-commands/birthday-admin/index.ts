@@ -1,4 +1,5 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
@@ -30,31 +31,45 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [setChannelCommand, viewChannelCommand, clearChannelCommand, removeCommand, removeAllCommand, statsCommand, previewCommand, runCommand];
 
+export const handle: SlashCommandHandler = async (interaction) => {
+  if (!interaction.guild || !isAdmin(interaction.inCachedGuild() ? interaction.member : null)) {
+    await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
+
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission_denied' });
+    autoDismiss(interaction, 10_000);
+    return;
+  }
+
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+  const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
+  await subcommand?.execute(interaction);
+};
+
 export const execute: SlashCommandHandler = async (interaction) => {
-  try {
-    if (!interaction.guild || !isAdmin(interaction.inCachedGuild() ? interaction.member : null)) {
-      await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
-      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission_denied' });
-      autoDismiss(interaction, 10_000);
-      return;
-    }
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-    const subcommand = subcommands.find(({ data }) => data.name === interaction.options.getSubcommand(true));
-    await subcommand?.execute(interaction);
-  } catch (error) {
+  const result = await Result.safe(handle(interaction));
+  if (result.isErr()) {
+    const error = result.unwrapErr();
     recordSpanError(error, 'err-birthday-admin-failed');
-    setSpanAttributes({ 'bot.birthday.success': false });
+
     logger.error('[birthday]: Admin command failed', {
       adminId: interaction.user.id,
       guildId: interaction.guildId,
       error,
       stack: error instanceof Error ? error.stack : undefined,
     });
+
+    setSpanAttributes({ 'bot.birthday.success': false });
+
     if (interaction.deferred) await interaction.editReply('Could not complete the birthday admin command. Please try again.');
     else if (!interaction.replied)
       await interaction.reply({ content: 'Could not complete the birthday admin command. Please try again.', flags: MessageFlags.Ephemeral });
   }
 };
 
-const command: SlashCommand = { data, execute };
+const command: SlashCommand = {
+  data,
+  execute,
+};
+
 export default command;

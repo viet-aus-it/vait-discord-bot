@@ -11,7 +11,7 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('Add thread to autobump list')
   .addChannelOption((option) => option.setName('thread').setDescription('thread to be auto-bumped').setRequired(true));
 
-export const addAutobumpThreadCommand: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
   const thread = interaction.options.getChannel('thread', true);
   logger.info(`[add-autobump-thread]: Adding thread ${thread.id} to autobump list for guild ${guildId}`);
@@ -38,7 +38,7 @@ export const addAutobumpThreadCommand: SlashCommandHandler = async (interaction)
 
 const command: Subcommand = {
   data,
-  execute: addAutobumpThreadCommand,
+  execute,
 };
 
 export default command;

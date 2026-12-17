@@ -1,6 +1,5 @@
 import wretch from 'wretch';
 
-import { logger } from '../../utils/logger';
 import { AocLeaderboard } from './schema';
 
 function getAocClient(aocKey: string) {
@@ -17,7 +16,6 @@ export async function fetchLeaderboard(aocKey: string, leaderboardId: string, ye
 
   const parsedResult = AocLeaderboard.safeParse(result);
   if (!parsedResult.success) {
-    logger.error('ERROR: Cannot get leaderboard format.', parsedResult.error);
     throw new Error(parsedResult.error.stack);
   }
 

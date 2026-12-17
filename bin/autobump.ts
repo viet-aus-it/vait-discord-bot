@@ -78,7 +78,7 @@ const handleAutobump = async (span: Span, token: string) => {
     const bumpPromises = autobumpThreads.map(async (id) => {
       const thread = await guild.channels.fetch(id);
       if (!thread?.isThread()) {
-        logger.error(`[autobump]: Channel ${id} is not a thread`);
+        logger.warn(`[autobump]: Channel ${id} is not a thread`);
         return { threadId: id, success: false };
       }
       const success = await bumpThread(thread, clientId);

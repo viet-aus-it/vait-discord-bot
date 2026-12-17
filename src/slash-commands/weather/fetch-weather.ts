@@ -95,6 +95,7 @@ const requestWeather = <Schema extends z.ZodType>(stage: WeatherRequestError['st
 const searchLocation = async (name: string) => {
   const params = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' });
   const { results } = await requestWeather('geocoding', GEOCODING_URL, params, geocodingSchema);
+
   return results?.[0];
 };
 
@@ -103,15 +104,19 @@ const resolveLocation = async (query: string) => {
 
   let location = await searchLocation(query);
   const lastSpace = query.lastIndexOf(' ');
+
   if (!location && lastSpace !== -1 && !query.includes(',')) {
     location = await searchLocation(`${query.slice(0, lastSpace)}, ${query.slice(lastSpace + 1)}`);
   }
+
   if (!location) throw new WeatherLocationNotFound(query);
+
   return location;
 };
 
 export const fetchWeather = async (query?: string | null) => {
   const location = await resolveLocation(query?.trim().replace(/\s+/g, ' ') ?? '');
+
   const params = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
@@ -124,6 +129,7 @@ export const fetchWeather = async (query?: string | null) => {
     wind_speed_unit: 'kmh',
   });
   const forecast = await requestWeather('forecast', FORECAST_URL, params, forecastSchema);
+
   return { location, ...forecast };
 };
 
