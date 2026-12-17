@@ -1,5 +1,5 @@
 import { say } from 'cowsay';
-import { InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -68,7 +68,7 @@ const cowsay: SlashCommandHandler = async (interaction) => {
   }
 
   // If /cowsay is detected but content is blank, fetch the latest message in channel
-  const fetchedMessage = await Result.safe(fetchLastMessageBeforeId(interaction.channel as TextChannel, interaction.id));
+  const fetchedMessage = await Result.safe(fetchLastMessageBeforeId(interaction.channel, interaction.id));
 
   // If it's still blank at this point, then exit
   if (fetchedMessage.isErr() || isBlank(fetchedMessage.unwrap().content)) {

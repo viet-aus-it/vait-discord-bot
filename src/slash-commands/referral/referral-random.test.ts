@@ -1,7 +1,7 @@
 import { MessageFlags } from 'discord.js';
-import type { AutocompleteInteraction, Guild } from 'discord.js';
-import { describe, expect } from 'vitest';
-import { captor } from 'vitest-mock-extended';
+import type { AutocompleteInteraction, GuildMember } from 'discord.js';
+import { describe, expect, vi } from 'vitest';
+import { captor, mock } from 'vitest-mock-extended';
 
 import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -98,7 +98,8 @@ describe('execute', () => {
     const service = 'some service';
     const code = 'SomeCode';
     const expiryDate = new Date(`05/04/${new Date().getFullYear() + 1}`);
-    const guildId = (interaction.guild as Guild).id;
+    const guildId = 'guild_referral_random';
+    interaction.guildId = guildId;
 
     await seedUser('12345');
     await seedReferralCode({ userId: '12345', guildId, service, code, expiryDate: expiryDate });
@@ -122,8 +123,10 @@ describe('execute', () => {
     await seedReferralCode({ userId: '1234', guildId, service, code, expiryDate: expiryDate });
 
     interaction.options.getString.mockReturnValueOnce(service);
-    // members.fetch overloads resolve the mock type to Collection, so a single member needs a cast.
-    mockGuild.members.fetch.mockResolvedValueOnce({ displayName: 'SomeMember' } as never);
+    // members.fetch overloads resolve the mock type to Collection, so narrow to the single-member signature.
+    vi.mocked<(id: string) => Promise<GuildMember>>(mockGuild.members.fetch).mockResolvedValueOnce(
+      Object.assign(mock<GuildMember>(), { displayName: 'SomeMember' })
+    );
 
     await execute(interaction);
 

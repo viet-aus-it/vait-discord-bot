@@ -1,5 +1,5 @@
 import { addDays, getUnixTime } from 'date-fns';
-import { type Guild, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -60,7 +60,12 @@ export const execute: SlashCommandHandler = async (interaction) => {
     expiryDate = addDays(new Date(), DEFAULT_EXPIRY_DAYS_FROM_NOW);
   }
 
-  const guildId = (interaction.guild as Guild).id;
+  const { guildId } = interaction;
+  if (!guildId) {
+    await interaction.reply({ content: 'This command can only be used in a server.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
   const userId = interaction.user.id;
   const nickname = interaction.user.displayName;
 

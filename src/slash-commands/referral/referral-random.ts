@@ -1,4 +1,4 @@
-import { type Guild, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -18,7 +18,11 @@ export const data = new SlashCommandSubcommandBuilder()
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const service = interaction.options.getString('service', true)?.trim().toLowerCase() ?? '';
-  const guildId = (interaction.guild as Guild).id;
+  const { guildId } = interaction;
+  if (!guildId) {
+    await interaction.reply({ content: 'This command can only be used in a server.', flags: MessageFlags.Ephemeral });
+    return;
+  }
 
   const op = await Result.safe(getAllReferralCodesForService({ guildId, service }));
   if (op.isErr()) {

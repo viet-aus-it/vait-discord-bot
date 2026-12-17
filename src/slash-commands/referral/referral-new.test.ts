@@ -1,6 +1,6 @@
 import { addDays } from 'date-fns';
 import { MessageFlags } from 'discord.js';
-import type { AutocompleteInteraction, Guild } from 'discord.js';
+import type { AutocompleteInteraction } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
@@ -161,7 +161,7 @@ describe('execute', () => {
     });
 
     interaction.user.id = data.userId;
-    (interaction.guild as Guild).id = data.guildId;
+    interaction.guildId = data.guildId;
     interaction.options.getString.mockImplementation((name: string) => {
       if (name === 'service') return data.service;
       if (name === 'link_or_code') return data.code;
@@ -188,7 +188,7 @@ describe('execute', () => {
     };
 
     interaction.user.id = data.userId;
-    (interaction.guild as Guild).id = data.guildId;
+    interaction.guildId = data.guildId;
     interaction.options.getString.mockImplementation((name: string) => {
       if (name === 'service') return data.service;
       if (name === 'link_or_code') return data.code;
@@ -215,7 +215,7 @@ describe('execute', () => {
       };
 
       interaction.user.id = data.userId;
-      (interaction.guild as Guild).id = data.guildId;
+      interaction.guildId = data.guildId;
       interaction.options.getString.mockImplementation((name: string) => {
         if (name === 'service') return data.service;
         if (name === 'link_or_code') return data.code;

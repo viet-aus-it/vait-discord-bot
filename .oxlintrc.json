@@ -4,7 +4,7 @@
     "correctness": "warn"
   },
   "rules": {
-    "typescript/no-explicit-any": "off",
+    "typescript/no-explicit-any": "error",
     "eslint/no-empty-pattern": "off",
     "typescript/no-non-null-assertion": "off"
   },

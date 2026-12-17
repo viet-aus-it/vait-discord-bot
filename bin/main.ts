@@ -1,5 +1,5 @@
 import { context, ROOT_CONTEXT } from '@opentelemetry/api';
-import { Events, type Message } from 'discord.js';
+import { Events } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { getDiscordClient } from '../src/clients';
@@ -77,7 +77,9 @@ const main = async () => {
 
   const configs = getConfigs();
   client.on(Events.MessageCreate, (msg) => {
-    return context.with(ROOT_CONTEXT, () => processMessage(msg as Message<true>, configs));
+    // Only guild intents are enabled, so this never drops a message in practice.
+    if (!msg.inGuild()) return;
+    return context.with(ROOT_CONTEXT, () => processMessage(msg, configs));
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {

@@ -1,5 +1,6 @@
 import { Collection, type GuildMember } from 'discord.js';
 import { describe, expect } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
@@ -18,7 +19,7 @@ describe('leaderboard', () => {
     await seedUser(userid, 1);
 
     const mockMembers = new Collection<string, GuildMember>();
-    mockMembers.set(userid, { nickname: 'sam', displayName: 'sammy' } as GuildMember);
+    mockMembers.set(userid, Object.assign(mockDeep<GuildMember>(), { nickname: 'sam', displayName: 'sammy' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
     await getLeaderboardCommand(interaction);
@@ -39,7 +40,7 @@ describe('leaderboard', () => {
       await seedUser(userid, 1);
 
       const mockMembers = new Collection<string, GuildMember>();
-      mockMembers.set(userid, { nickname: null, displayName: 'sammy' } as GuildMember);
+      mockMembers.set(userid, Object.assign(mockDeep<GuildMember>(), { nickname: null, displayName: 'sammy' }));
       interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
       await getLeaderboardCommand(interaction);
@@ -78,8 +79,8 @@ describe('leaderboard', () => {
     await seedUser('1', 1);
 
     const mockMembers = new Collection<string, GuildMember>();
-    mockMembers.set('1', { nickname: 'sam' } as GuildMember);
-    mockMembers.set('2', { nickname: null, displayName: 'sam2' } as GuildMember);
+    mockMembers.set('1', Object.assign(mockDeep<GuildMember>(), { nickname: 'sam' }));
+    mockMembers.set('2', Object.assign(mockDeep<GuildMember>(), { nickname: null, displayName: 'sam2' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
     await getLeaderboardCommand(interaction);
@@ -111,9 +112,9 @@ describe('leaderboard', () => {
     await seedUser('1', 1);
 
     const mockMembers = new Collection<string, GuildMember>();
-    mockMembers.set('1', { nickname: 'sam' } as GuildMember);
-    mockMembers.set('2', { nickname: 'sam2' } as GuildMember);
-    mockMembers.set('3', { nickname: 'sam3' } as GuildMember);
+    mockMembers.set('1', Object.assign(mockDeep<GuildMember>(), { nickname: 'sam' }));
+    mockMembers.set('2', Object.assign(mockDeep<GuildMember>(), { nickname: 'sam2' }));
+    mockMembers.set('3', Object.assign(mockDeep<GuildMember>(), { nickname: 'sam3' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
     await getLeaderboardCommand(interaction);
@@ -133,7 +134,7 @@ describe('leaderboard', () => {
     const mockMembers = new Collection<string, GuildMember>();
     for (let i = DEFAULT_LEADERBOARD; i >= 1; i--) {
       await seedUser(`${i}`, i);
-      mockMembers.set(`${i}`, { nickname: `sam${i}` } as GuildMember);
+      mockMembers.set(`${i}`, Object.assign(mockDeep<GuildMember>(), { nickname: `sam${i}` }));
     }
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
