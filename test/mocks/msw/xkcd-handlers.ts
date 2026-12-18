@@ -1,5 +1,4 @@
-import { HttpResponse, http } from 'msw/http';
-import type { HttpHandler } from 'msw/http';
+import { HttpResponse, http, type HttpHandler } from 'msw/http';
 
 const XKCD_URL = 'https://xkcd.com/';
 

@@ -1,6 +1,5 @@
 import { addDays } from 'date-fns';
-import { MessageFlags } from 'discord.js';
-import type { AutocompleteInteraction } from 'discord.js';
+import { MessageFlags, type AutocompleteInteraction } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 

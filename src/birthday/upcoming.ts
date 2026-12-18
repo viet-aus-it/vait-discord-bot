@@ -1,5 +1,4 @@
-import { SlashCommandSubcommandBuilder, MessageFlags } from 'discord.js';
-import type { MessageMentionOptions } from 'discord.js';
+import { SlashCommandSubcommandBuilder, MessageFlags, type MessageMentionOptions } from 'discord.js';
 
 import { autoDismiss } from '../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';

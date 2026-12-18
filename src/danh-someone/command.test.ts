@@ -11,7 +11,7 @@ const mockRandomInt = vi.mocked(getRandomIntInclusive);
 const mockRandomBoolean = vi.mocked(getRandomBoolean);
 
 describe('hit', () => {
-  chatInputCommandInteractionTest('should not allow user to hit bot', ({ interaction }) => {
+  chatInputCommandInteractionTest('should not allow user to hit bot', async ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
@@ -20,12 +20,12 @@ describe('hit', () => {
       return null;
     });
 
-    danhSomeone(interaction);
+    await danhSomeone(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith("<@2>, I'm your father, you can't hit me.");
   });
 
-  chatInputCommandInteractionTest('should not allow user to hit themself', ({ interaction }) => {
+  chatInputCommandInteractionTest('should not allow user to hit themself', async ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
@@ -34,12 +34,12 @@ describe('hit', () => {
       return null;
     });
 
-    danhSomeone(interaction);
+    await danhSomeone(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('Stop hitting yourself <@2>, hit someone else.');
   });
 
-  chatInputCommandInteractionTest('should allow user to hit someone else', ({ interaction }) => {
+  chatInputCommandInteractionTest('should allow user to hit someone else', async ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
@@ -50,12 +50,12 @@ describe('hit', () => {
     mockRandomInt.mockReturnValueOnce(1);
     mockRandomBoolean.mockReturnValueOnce(false);
 
-    danhSomeone(interaction);
+    await danhSomeone(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('<@3> takes 1 dmg.');
   });
 
-  chatInputCommandInteractionTest('should allow user to hit someone else with a crit', ({ interaction }) => {
+  chatInputCommandInteractionTest('should allow user to hit someone else with a crit', async ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser.mockImplementationOnce((param: string) => {
@@ -66,12 +66,12 @@ describe('hit', () => {
     mockRandomInt.mockReturnValueOnce(1);
     mockRandomBoolean.mockReturnValueOnce(true);
 
-    danhSomeone(interaction);
+    await danhSomeone(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('<@3> takes 1 dmg. Critical Hit!');
   });
 
-  chatInputCommandInteractionTest('should allow user to hit many people', ({ interaction }) => {
+  chatInputCommandInteractionTest('should allow user to hit many people', async ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';
     interaction.options.getUser
@@ -88,7 +88,7 @@ describe('hit', () => {
     mockRandomInt.mockReturnValue(1);
     mockRandomBoolean.mockReturnValueOnce(false);
 
-    danhSomeone(interaction);
+    await danhSomeone(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
       `<@3> takes 1 dmg.

@@ -138,5 +138,5 @@ See [Testing Strategy](../explanation/03-testing-strategy.md) for the full expla
 
 **Key files:**
 
-- `test/mocks/database/globalSetup.ts`: locally starts a PostgreSQL testcontainer and runs `drizzle-kit push`. In CI (`CI` set) it skips the container and runs `drizzle-kit push` against the service container from `DATABASE_URL`
+- `test/mocks/database/global-setup.ts`: locally starts a PostgreSQL testcontainer and runs `drizzle-kit push`. In CI (`CI` set) it skips the container and runs `drizzle-kit push` against the service container from `DATABASE_URL`
 - `test/mocks/database/per-file-db.ts`: creates isolated DB per test file, registers `beforeEach(cleanDb)` and `afterAll` cleanup

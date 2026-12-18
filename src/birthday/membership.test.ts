@@ -1,5 +1,4 @@
-import { Collection, DiscordAPIError, RESTJSONErrorCodes } from 'discord.js';
-import type { FetchMemberOptions, Guild, GuildMember } from 'discord.js';
+import { Collection, DiscordAPIError, RESTJSONErrorCodes, type FetchMemberOptions, type Guild, type GuildMember } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 

@@ -1,5 +1,13 @@
-import { ChannelType, Collection, PermissionsBitField } from 'discord.js';
-import type { FetchMembersOptions, Guild, GuildBasedChannel, GuildMember, TextChannel } from 'discord.js';
+import {
+  ChannelType,
+  Collection,
+  PermissionsBitField,
+  type FetchMembersOptions,
+  type Guild,
+  type GuildBasedChannel,
+  type GuildMember,
+  type TextChannel,
+} from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 

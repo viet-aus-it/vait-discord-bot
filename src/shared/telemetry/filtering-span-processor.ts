@@ -1,5 +1,4 @@
-import type { Context } from '@opentelemetry/api';
-import { SpanStatusCode } from '@opentelemetry/api';
+import { type Context, SpanStatusCode } from '@opentelemetry/api';
 import type { ReadableSpan, Span, SpanProcessor } from '@opentelemetry/sdk-trace-base';
 
 interface FilteringProcessorConfig {

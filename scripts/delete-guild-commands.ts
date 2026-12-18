@@ -28,4 +28,4 @@ const deploy = async () => {
   process.exit(1);
 };
 
-deploy();
+void deploy();

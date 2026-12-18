@@ -33,4 +33,4 @@ const cleanup = async () => {
   process.exit(exitCode);
 };
 
-cleanup();
+void cleanup();

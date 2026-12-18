@@ -18,9 +18,8 @@ export const getDiscordClient = (options: ClientOptions): Promise<Client> => {
       ],
       partials: [Partials.Channel, Partials.Message, Partials.Reaction],
     });
-    client
-      .on(Events.ClientReady, () => resolve(client))
-      .on(Events.Error, reject)
-      .login(options.token);
+    client.on(Events.ClientReady, () => resolve(client)).on(Events.Error, reject);
+    // A login failure rejects unobserved, so the process crashes non-zero (main's fatal handler logs it first).
+    void client.login(options.token);
   });
 };

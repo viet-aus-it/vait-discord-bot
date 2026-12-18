@@ -62,12 +62,14 @@ const forecastSchema = z.object({
 
 export type Location = z.infer<typeof locationSchema>;
 
-const requestWeather = <Schema extends z.ZodType>(url: string, params: URLSearchParams, schema: Schema) =>
-  wretch(url)
+const requestWeather = async <Schema extends z.ZodType>(url: string, params: URLSearchParams, schema: Schema) => {
+  const response = await wretch(url)
     .options({ signal: AbortSignal.timeout(5_000) })
-    .get(`?${params}`)
-    .json<unknown>()
-    .then((response) => schema.parse(response));
+    .get(`?${params.toString()}`)
+    .json<unknown>();
+
+  return schema.parse(response);
+};
 
 const searchLocation = async (name: string) => {
   const params = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' });

@@ -84,6 +84,5 @@ vait-discord-bot/
 - **Co-located tests**: test files sit next to the source files they test
 - **Top-level command exports**: `command.ts` declares `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), builds `const command: SlashCommand = { data, execute }` and default-exports it. Tests import the named handler and call it directly, not `command.execute(interaction)`
 - **Subcommand module exports**: each subcommand file has `export const execute: SlashCommandHandler`, `const command: Subcommand = { data, execute }` and `export default command`. The router `command.ts` imports the default object and dispatches by name; subcommand tests import `{ execute }`
-- **File naming exception**: `test/mocks/database/globalSetup.ts` is a documented camelCase exception to kebab-case
 - **Named exports**: helper functions use named exports
 - **Import grouping**: external imports first, then internal, then types

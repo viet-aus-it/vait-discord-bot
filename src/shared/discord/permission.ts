@@ -1,5 +1,4 @@
-import type { GuildMember } from 'discord.js';
-import { PermissionFlagsBits } from 'discord.js';
+import { type GuildMember, PermissionFlagsBits } from 'discord.js';
 
 export const isAdmin = (member: GuildMember | null) => {
   if (!member) return false;
