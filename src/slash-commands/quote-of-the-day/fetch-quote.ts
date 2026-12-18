@@ -20,7 +20,7 @@ export interface Quote {
 export const ZEN_QUOTES_URL = 'https://zenquotes.io/api/random/6a874c704a11dea9305fe58e145d51c218f9f143';
 const quotesApi = wretch(ZEN_QUOTES_URL);
 
-export const fetchQuote = async () => {
+export async function fetchQuote() {
   const response = await quotesApi.get().json<ZenQuote[]>();
   const parsedBody = ZenQuoteResponse.parse(response);
 
@@ -31,4 +31,4 @@ export const fetchQuote = async () => {
     html: h,
   };
   return result;
-};
+}
