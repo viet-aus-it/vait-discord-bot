@@ -1,4 +1,4 @@
-import type { AutocompleteHandler } from '../../shared/discord/slash-command';
+import type { AutocompleteHandler } from '../shared/discord/slash-command';
 import { searchServices } from './services';
 
 export const autocomplete: AutocompleteHandler = async (interaction) => {

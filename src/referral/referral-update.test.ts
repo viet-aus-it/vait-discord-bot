@@ -3,9 +3,9 @@ import { format } from 'date-fns';
 import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
-import { DAY_MONTH_YEAR_FORMAT } from '../../shared/lib/date';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
+import { DAY_MONTH_YEAR_FORMAT } from '../shared/lib/date';
 import { execute } from './referral-update';
 import * as utils from './utils';
 

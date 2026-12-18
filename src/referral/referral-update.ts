@@ -2,9 +2,9 @@ import { getUnixTime } from 'date-fns';
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { parseDate } from './parse-date';
 import { autocomplete } from './referral-autocomplete';
 import { updateReferralCode } from './utils';

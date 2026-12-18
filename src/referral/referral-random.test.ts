@@ -3,9 +3,9 @@ import type { AutocompleteInteraction, GuildMember } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 import { captor, mock } from 'vitest-mock-extended';
 
-import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
+import { autocompleteInteractionTest } from '../../test/fixtures/autocomplete-interaction';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { autocomplete, execute } from './referral-random';
 
 describe('referral random', () => {

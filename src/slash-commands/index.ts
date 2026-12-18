@@ -1,3 +1,4 @@
+import * as referral from '../referral';
 import * as reminder from '../reminder';
 import * as reputation from '../reputation';
 import * as serverSettings from '../server-settings';
@@ -16,7 +17,6 @@ import mockCommand from './mock-someone';
 import removeUserByRole from './moderate-users';
 import playPowerball from './powerball';
 import quoteOfTheDay from './quote-of-the-day';
-import referral from './referral';
 import weatherCommand from './weather';
 import xkcd from './xkcd';
 
@@ -34,7 +34,7 @@ export const commands: SlashCommand[] = [
   mockCommand,
   playPowerball,
   quoteOfTheDay,
-  referral,
+  ...referral.commands,
   ...reminder.commands,
   removeUserByRole,
   ...reputation.commands,

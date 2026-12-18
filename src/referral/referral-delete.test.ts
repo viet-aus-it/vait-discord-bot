@@ -1,8 +1,8 @@
 import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './referral-delete';
 import * as utils from './utils';
 

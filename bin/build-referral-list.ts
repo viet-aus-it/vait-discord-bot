@@ -11,7 +11,7 @@ import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
 import { shutdownTelemetry } from './telemetry';
 
 const ozbargainApi = wretch('https://www.ozbargain.com.au/wiki/list_of_referral_links');
-const referralModuleDir = path.join('src', 'slash-commands', 'referral');
+const referralModuleDir = path.join('src', 'referral');
 const OUTPUT_DIR = path.join(referralModuleDir, 'generated');
 
 const getOzbReferralNodes = async (): Promise<HTMLElement[]> => {

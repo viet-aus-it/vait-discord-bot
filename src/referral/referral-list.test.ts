@@ -2,8 +2,8 @@ import { faker } from '@faker-js/faker';
 import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { execute, MAX_REFERRAL_CODE_LENGTH } from './referral-list';
 import * as utils from './utils';
 

@@ -4,9 +4,9 @@ import type { AutocompleteInteraction } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
-import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReferralCode, seedUser } from '../../../test/fixtures/db-seed';
+import { autocompleteInteractionTest } from '../../test/fixtures/autocomplete-interaction';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { autocomplete, DEFAULT_EXPIRY_DAYS_FROM_NOW, execute } from './referral-new';
 import { services } from './services';
 
