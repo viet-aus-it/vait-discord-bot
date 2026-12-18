@@ -1,1 +1,3 @@
-export const isBlank = (content: string) => content.trim() === '';
+export function isBlank(content: string) {
+  return content.trim() === '';
+}

@@ -1,6 +1,6 @@
 import type { TextBasedChannel } from 'discord.js';
 
-export const fetchLastMessageBeforeId = async (channel: TextBasedChannel | null, id: string) => {
+export async function fetchLastMessageBeforeId(channel: TextBasedChannel | null, id: string) {
   if (!channel) {
     throw new Error('Cannot fetch previous messages');
   }
@@ -12,4 +12,4 @@ export const fetchLastMessageBeforeId = async (channel: TextBasedChannel | null,
   }
 
   return messageRightBefore;
-};
+}

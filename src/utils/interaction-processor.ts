@@ -7,7 +7,7 @@ import { commands as slashCommandList } from '../slash-commands';
 import { logger } from './logger';
 import { recordSpanError, tracer } from './tracer';
 
-const handleInteraction = async (interaction: Interaction, span: Span) => {
+async function handleInteraction(interaction: Interaction, span: Span) {
   if (interaction.guildId) span.setAttribute('discord.guild.id', interaction.guildId);
   if (interaction.channelId) span.setAttribute('discord.channel.id', interaction.channelId);
   span.setAttribute('enduser.id', interaction.user.id);
@@ -79,11 +79,11 @@ const handleInteraction = async (interaction: Interaction, span: Span) => {
   }
 
   logger.info(`[process-interaction]: INTERACTION TYPE NOT RECOGNIZED. TYPE: ${interaction.type}`);
-};
+}
 
-export const processInteraction = async (interaction: Interaction): Promise<void> => {
+export async function processInteraction(interaction: Interaction): Promise<void> {
   return tracer.startActiveSpan('processInteraction', async (span) => {
     await Result.safe(handleInteraction(interaction, span));
     span.end();
   });
-};
+}

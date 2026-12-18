@@ -9,18 +9,22 @@ export const DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT = 'dd/MM/yyyy HH:mm';
 const SYDNEY = tz('Australia/Sydney');
 const UTC = tz('UTC');
 
-export const sydney = (now: Date) => ({
-  date: format(now, 'yyyy-MM-dd', { in: SYDNEY }),
-  time: format(now, 'HH:mm:ss', { in: SYDNEY }),
-});
+export function sydney(now: Date) {
+  return {
+    date: format(now, 'yyyy-MM-dd', { in: SYDNEY }),
+    time: format(now, 'HH:mm:ss', { in: SYDNEY }),
+  };
+}
 
-export const addCalendarDays = (date: string, days: number) => format(addDays(new Date(date), days, { in: UTC }), 'yyyy-MM-dd');
+export function addCalendarDays(date: string, days: number) {
+  return format(addDays(new Date(date), days, { in: UTC }), 'yyyy-MM-dd');
+}
 
-export const convertDateToEpoch = (input: string) => {
+export function convertDateToEpoch(input: string) {
   const date = parse(input, DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT, new Date());
   return getUnixTime(date);
-};
+}
 
-export const getCurrentUnixTime = () => {
+export function getCurrentUnixTime() {
   return getUnixTime(new Date());
-};
+}

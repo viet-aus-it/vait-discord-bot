@@ -55,11 +55,11 @@ export const ConfigSchema = z
   );
 export type ConfigSchema = z.infer<typeof ConfigSchema>;
 
-export const loadEnv = () => {
+export function loadEnv() {
   const validatedEnv = ConfigSchema.safeParse(process.env);
   if (!validatedEnv.success) {
     console.error(`Error loading environment details. ${validatedEnv.error.message}`);
     throw new Error('INVALID CONFIG!', { cause: validatedEnv.error.issues });
   }
   return validatedEnv.data;
-};
+}

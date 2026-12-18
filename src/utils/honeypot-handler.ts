@@ -7,15 +7,15 @@ import { recordSpanError, setSpanAttributes } from './tracer';
 
 const honeypotChannels = new Map<string, string>();
 
-export const getHoneypotChannelId = (guildId: string): string | undefined => {
+export function getHoneypotChannelId(guildId: string): string | undefined {
   return honeypotChannels.get(guildId);
-};
+}
 
-export const setHoneypotChannelId = (guildId: string, channelId: string): void => {
+export function setHoneypotChannelId(guildId: string, channelId: string): void {
   honeypotChannels.set(guildId, channelId);
-};
+}
 
-export const loadHoneypotChannels = async (): Promise<number> => {
+export async function loadHoneypotChannels(): Promise<number> {
   const db = getDbClient();
   const settings = await db.query.serverChannelsSettings.findMany({
     where: { honeypotChannel: { isNotNull: true } },
@@ -29,11 +29,11 @@ export const loadHoneypotChannels = async (): Promise<number> => {
   }
 
   return honeypotChannels.size;
-};
+}
 
 const BAN_DELETE_WINDOW_SECONDS = 3600;
 
-export const handleHoneypotTrigger = async (message: Message<true>): Promise<void> => {
+export async function handleHoneypotTrigger(message: Message<true>): Promise<void> {
   const { guild, author, member } = message;
 
   if (!member) {
@@ -64,4 +64,4 @@ export const handleHoneypotTrigger = async (message: Message<true>): Promise<voi
     recordSpanError(result.unwrapErr(), 'err-honeypot-ban-failed');
     logger.error(`[honeypot]: Failed to ban ${author.username}`, result.unwrapErr());
   }
-};
+}

@@ -5,7 +5,7 @@ import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { FilteringSpanProcessor } from './filtering-span-processor';
 
-const createMockSpan = (overrides: { attributes?: ReadableSpan['attributes']; statusCode?: SpanStatusCode; traceId?: string }) => {
+function createMockSpan(overrides: { attributes?: ReadableSpan['attributes']; statusCode?: SpanStatusCode; traceId?: string }) {
   const spanContext = mockDeep<SpanContext>({
     traceId: overrides.traceId ?? '00000000000000000000000000000000',
     spanId: '0000000000000000',
@@ -17,7 +17,7 @@ const createMockSpan = (overrides: { attributes?: ReadableSpan['attributes']; st
   });
   span.spanContext.mockReturnValue(spanContext);
   return span;
-};
+}
 
 describe('FilteringSpanProcessor', () => {
   it('always exports spans with ERROR status code', () => {

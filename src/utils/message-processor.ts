@@ -6,10 +6,10 @@ import { getHoneypotChannelId, handleHoneypotTrigger } from './honeypot-handler'
 import { logger } from './logger';
 import { recordSpanError, tracer } from './tracer';
 
-const keywordMatched = (sentence: string, keyword: string): boolean => {
+function keywordMatched(sentence: string, keyword: string): boolean {
   const regex = new RegExp(`\\b${keyword}\\b`, 'i');
   return regex.test(sentence);
-};
+}
 
 interface KeywordMatchCommand {
   matchers: Array<string>;
@@ -23,7 +23,7 @@ interface KeywordMatchResult {
   promise: Promise<void>;
 }
 
-const processKeywordMatch = (message: Message<true>, config: KeywordMatchCommands): Array<KeywordMatchResult | undefined> => {
+function processKeywordMatch(message: Message<true>, config: KeywordMatchCommands): Array<KeywordMatchResult | undefined> {
   return config.map((conf) => {
     const matchedKeyword = conf.matchers.find((keyword) => keywordMatched(message.content, keyword));
 
@@ -33,13 +33,13 @@ const processKeywordMatch = (message: Message<true>, config: KeywordMatchCommand
 
     return { keyword: matchedKeyword, promise: conf.fn(message) };
   });
-};
+}
 
 export interface CommandConfig {
   keywordMatchCommands: KeywordMatchCommands;
 }
 
-const handleMessage = async (message: Message<true>, config: CommandConfig, span: Span) => {
+async function handleMessage(message: Message<true>, config: CommandConfig, span: Span) {
   span.setAttributes({
     'discord.channel.id': message.channelId,
     'discord.message.id': message.id,
@@ -81,11 +81,11 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
     recordSpanError(keywordResult.unwrapErr(), 'err-keyword-processing-failed');
     logger.error('ERROR PROCESSING MESSAGE', keywordResult.unwrapErr());
   }
-};
+}
 
-export const processMessage = async (message: Message<true>, config: CommandConfig): Promise<void> => {
+export async function processMessage(message: Message<true>, config: CommandConfig): Promise<void> {
   return tracer.startActiveSpan('processMessage', async (span) => {
     await Result.safe(handleMessage(message, config, span));
     span.end();
   });
-};
+}
