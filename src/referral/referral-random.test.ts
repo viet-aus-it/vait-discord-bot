@@ -1,5 +1,4 @@
-import { MessageFlags } from 'discord.js';
-import type { AutocompleteInteraction, GuildMember } from 'discord.js';
+import { MessageFlags, type AutocompleteInteraction, type GuildMember } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 import { captor, mock } from 'vitest-mock-extended';
 

@@ -91,4 +91,4 @@ const broadcastReminder = async () => {
   process.exit(exitCode);
 };
 
-broadcastReminder();
+void broadcastReminder();

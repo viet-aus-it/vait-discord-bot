@@ -3,7 +3,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import { getOrCreateUser } from '../member/utils';
 import { getDbClient } from '../shared/db';
-import { reminder, ReminderSelect } from '../shared/db/schema/schema';
+import { type ReminderSelect, reminder } from '../shared/db/schema/schema';
 
 type SaveReminderInput = {
   userId: string;

@@ -4,7 +4,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { server } from '../../test/mocks/msw/server';
 import { xkcdComic as comic } from '../../test/mocks/msw/xkcd-handlers';
 import { disconnectDb } from '../shared/db';
-import { XKCD_URL } from './fetch-comic';
+import type * as Random from '../shared/lib/random';
+import { type fetchComic as FetchComic, XKCD_URL } from './fetch-comic';
 
 const LATEST_URL = `${XKCD_URL}info.0.json`;
 const COMIC_URL = `${XKCD_URL}:number/info.0.json`;
@@ -12,8 +13,8 @@ const FIXED_DATE = Date.parse('2026-07-10T00:00:00Z');
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('fetch-comic', () => {
-  let fetchComic: typeof import('./fetch-comic').fetchComic;
-  let random: typeof import('../shared/lib/random');
+  let fetchComic: typeof FetchComic;
+  let random: typeof Random;
 
   beforeEach(async () => {
     vi.setSystemTime(FIXED_DATE);

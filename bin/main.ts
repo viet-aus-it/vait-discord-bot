@@ -87,27 +87,29 @@ const main = async () => {
 };
 
 const registerFatalHandlers = () => {
-  process.on('uncaughtException', (error) => {
+  process.on('uncaughtException', async (error) => {
     tracer.startActiveSpan('fatal-uncaught-exception', (span) => {
       recordSpanError(error, 'err-uncaught-exception');
       span.end();
     });
     logger.error('[main]: Fatal uncaught exception', error);
-    shutdownTelemetry().finally(() => process.exit(1));
+    await Result.safe(shutdownTelemetry());
+    process.exit(1);
   });
 
-  process.on('unhandledRejection', (reason) => {
+  process.on('unhandledRejection', async (reason) => {
     tracer.startActiveSpan('fatal-unhandled-rejection', (span) => {
       recordSpanError(reason, 'err-unhandled-rejection');
       span.end();
     });
     logger.error('[main]: Fatal unhandled rejection', reason);
-    shutdownTelemetry().finally(() => process.exit(1));
+    await Result.safe(shutdownTelemetry());
+    process.exit(1);
   });
 };
 
 registerFatalHandlers();
-main();
+void main();
 // Flush telemetry before exiting; a failed flush must not escape as an unhandledRejection (exit 1). Docker's stop grace period backstops a hung flush.
 process.on('SIGTERM', async () => {
   await Result.safe(shutdownTelemetry());

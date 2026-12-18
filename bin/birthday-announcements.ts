@@ -27,11 +27,12 @@ const handleBirthdayAnnouncements = async () => {
 
   const client = await getDiscordClient({ token });
   let exitCode = 0;
+  const announceGuild = async (guildId: string) => processBirthdayGuild(await client.guilds.fetch(guildId));
   const processGuilds = async () => {
     for (const { guildId } of guilds) {
       await tracer.startActiveSpan('birthdayAnnouncements.guild', async (span) => {
         setSpanAttributes({ 'discord.guild.id': guildId, 'bot.birthday.mode': 'scheduled' });
-        const result = await Result.safe(client.guilds.fetch(guildId).then((guild) => processBirthdayGuild(guild)));
+        const result = await Result.safe(announceGuild(guildId));
         if (result.isErr()) {
           const error = result.unwrapErr();
           recordSpanError(error, 'err-birthday-scheduled-guild-failed');
@@ -70,4 +71,4 @@ const birthdayAnnouncements = async () => {
   process.exit(exitCode);
 };
 
-birthdayAnnouncements();
+void birthdayAnnouncements();

@@ -115,4 +115,4 @@ const autobump = async () => {
   process.exit(exitCode);
 };
 
-autobump();
+void autobump();

@@ -24,6 +24,6 @@ export default defineConfig({
     },
     clearMocks: true,
     setupFiles: ['./test/mocks/database/per-file-db.ts', './test/mocks/msw/setup.ts'],
-    globalSetup: ['./test/mocks/database/globalSetup.ts'],
+    globalSetup: ['./test/mocks/database/global-setup.ts'],
   },
 });

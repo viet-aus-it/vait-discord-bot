@@ -15,7 +15,7 @@ See [Project Structure](../reference/03-project-structure.md) for the layout and
 - `shared/` never imports a feature, `commands.ts` or `config.ts`
 - `bin/main.ts` injects the command lists into `processInteraction(interaction, { slashCommands, contextMenuCommands })`, and `processMessage(message, config)` receives the honeypot handlers through its config argument. This keeps `shared/` free of feature knowledge.
 
-The rules are enforced in review. An oxlint `no-restricted-imports` rule can be added if violations start to creep in.
+Enforced by `.oxlintrc.json`.
 
 ### Why user and admin are separate top-level commands
 

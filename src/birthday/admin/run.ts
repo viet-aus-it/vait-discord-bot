@@ -1,5 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
-import type { ChatInputCommandInteraction, ButtonInteraction } from 'discord.js';
+import { SlashCommandSubcommandBuilder, type ChatInputCommandInteraction, type ButtonInteraction } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../shared/discord/auto-dismiss';

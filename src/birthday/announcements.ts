@@ -1,5 +1,4 @@
-import { ChannelType, PermissionFlagsBits } from 'discord.js';
-import type { Guild, MessageCreateOptions } from 'discord.js';
+import { ChannelType, PermissionFlagsBits, type Guild, type MessageCreateOptions } from 'discord.js';
 
 import { getBirthdayAnnouncementSettings, setBirthdayProcessedDate } from '../server-settings/utils';
 import { sydney } from '../shared/lib/date';

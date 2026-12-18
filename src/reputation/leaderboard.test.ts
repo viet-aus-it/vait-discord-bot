@@ -100,7 +100,7 @@ describe('rep leaderboard', () => {
   chatInputCommandInteractionTest(`should reject if it goes over MAX of ${MAX_LEADERBOARD}`, async ({ interaction }) => {
     interaction.options.getNumber.mockReturnValueOnce(MAX_LEADERBOARD + 1);
 
-    execute(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({ content: `The size is too big. Max is ${MAX_LEADERBOARD}`, flags: MessageFlags.Ephemeral });

@@ -1,13 +1,55 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "promise", "import"],
   "categories": {
     "correctness": "warn"
   },
   "rules": {
     "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports" }],
+    "import/no-duplicates": ["error", { "preferInline": true }],
+    "typescript/no-floating-promises": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "eslint/no-console": "error",
+    "promise/prefer-await-to-then": "error",
     "eslint/func-style": ["error", "expression"],
     "eslint/no-empty-pattern": "off",
-    "typescript/no-non-null-assertion": "off"
+    "typescript/no-non-null-assertion": "off",
+    "typescript/unbound-method": "off"
   },
+  "overrides": [
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../../*", "../../*/**", "!../../shared/**", "!../../../test/**"],
+                "message": "src/shared must not import features, src/commands.ts or src/config.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["bin/telemetry.ts", "src/shared/lib/load-env.ts", "test/mocks/database/global-setup.ts"],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/no-standalone-expect": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/require-top-level-describe": ["error", { "maxNumberOfTopLevelDescribes": 1 }]
+      }
+    }
+  ],
   "ignorePatterns": [".agents/**"]
 }

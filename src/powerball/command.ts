@@ -45,7 +45,7 @@ export const powerball: SlashCommandHandler = async (interaction) => {
   logger.info(`[powerball]: ${interaction.user.tag} is getting some Powerball numbers.`);
   const gameCount = interaction.options.getInteger('count', true);
   const games = getPowerBallGame(gameCount);
-  interaction.reply(games);
+  await interaction.reply(games);
 };
 
 const command: SlashCommand = {

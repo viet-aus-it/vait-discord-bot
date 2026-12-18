@@ -1,5 +1,4 @@
-import { ChannelType, MessageFlags } from 'discord.js';
-import type { FetchMemberOptions, GuildBasedChannel, GuildMember, ButtonInteraction, Message } from 'discord.js';
+import { ChannelType, MessageFlags, type FetchMemberOptions, type GuildBasedChannel, type GuildMember, type ButtonInteraction, type Message } from 'discord.js';
 import { afterEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 

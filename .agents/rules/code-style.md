@@ -2,20 +2,13 @@
 
 ## Formatting
 
-- **Indentation**: 2 spaces (no tabs)
-- **Quotes**: Single quotes for strings
-- **Semicolons**: Always use semicolons
-- **Trailing commas**: ES5 style (no trailing commas in function parameters)
-- **Line width**: 160 characters maximum
-- **Line endings**: LF (Unix-style)
+Enforced by oxfmt (`.oxfmtrc.json`) and `.editorconfig`; run `pnpm run format`. Do not restate the settings here.
 
 ## TypeScript
 
-- **Imports**: Use `import type { ... }` for type-only imports
-- **Types**: Prefer explicit types, avoid `any` (use sparingly when absolutely necessary)
 - **Strict mode**: Enabled (`strict: true` in tsconfig)
 - **Type inference**: Let TypeScript infer when obvious, be explicit when clarity is needed
-- **Functions**: Declare as arrow consts (`export const getUser = async (id: string) => {...}`), enforced by oxlint `eslint/func-style: expression`. No exceptions today. If the language genuinely needs a declaration (overloads, generators), add `// oxlint-disable-next-line eslint/func-style -- <why>`
+- **Functions**: Enforced by oxlint `eslint/func-style: expression` (arrow consts, `export const getUser = async (id: string) => {...}`). If the language genuinely needs a declaration (overloads, generators), add `// oxlint-disable-next-line eslint/func-style -- <why>`
 
 ## Naming Conventions
 
@@ -24,8 +17,8 @@
 - **Variables/Functions**: camelCase (`getUserData`, `messageContent`)
 - **Types/Interfaces/Classes**: PascalCase (`UserData`, `CommandHandler`)
 - **Constants**: UPPER_SNAKE_CASE (`MAX_RETRIES`, `DEFAULT_TIMEOUT`)
-- **Files**: kebab-case (`user-reputation.ts`, `fetch-weather.ts`)
-- **Test Files**: `.test.ts` suffix (`command.test.ts`), with exactly one top-level `describe` named after the module under test; nested `describe` blocks only where tests naturally group
+- **Files**: kebab-case (`user-reputation.ts`, `fetch-weather.ts`), enforced by oxlint `unicorn/filename-case`
+- **Test Files**: `.test.ts` suffix (`command.test.ts`)
 - **Private members**: Prefix with `_` when needed (`_internalState`)
 
 ## Project Structure
@@ -50,9 +43,8 @@
 ## Code Organization
 
 - **Exports**: Default export for main module, named exports for utilities
-- **Imports**: Group by external, internal, then types
-- **Error Handling**: Use `oxide.ts` Results, either wrap a throwing promise with `Result.safe(promise)` or return `Ok()`/`Err()` explicitly (both encouraged), then use `isErr()`/`unwrapErr()`/`unwrap()`/`unwrapOr`. Avoid raw promise chains (`.then()`/`.catch()`). No try/catch/finally, except `src/shared/discord/auto-dismiss.ts` (see [Error Handling](../../docs/reference/08-error-handling.md#the-auto-dismiss-exception))
+- **Error Handling**: Use `oxide.ts` Results, either wrap a throwing promise with `Result.safe(promise)` or return `Ok()`/`Err()` explicitly (both encouraged), then use `isErr()`/`unwrapErr()`/`unwrap()`/`unwrapOr`. Raw promise chains are lint-banned. try/catch/finally is not used (a convention, not lint-enforced), except `src/shared/discord/auto-dismiss.ts` and colocated tests (see [Error Handling](../../docs/reference/08-error-handling.md#the-auto-dismiss-exception))
 - **Top-level command handlers**: Named export `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), `const command: SlashCommand = { data, execute }`, `export default command`. Tests import the named handler and call it directly, not `command.execute(interaction)`
 - **Subcommand modules**: `export const execute: SlashCommandHandler`, `const command: Subcommand = { data, execute }`, `export default command`. The router imports the default object; subcommand tests import `{ execute }`
-- **Logging**: Use winston logger via `src/shared/telemetry/logger.ts`
+- **Logging**: Use winston logger via `src/shared/telemetry/logger.ts`; `console` is lint-banned
 - **Comments**: Explain why, not what. The code states what it does; comments justify intent, trade-offs, constraints and edge cases the code cannot show. Keep them to 1-3 lines, and do not reference ticket IDs or people

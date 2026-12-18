@@ -1,7 +1,5 @@
-import { trace } from '@opentelemetry/api';
-import type { Span } from '@opentelemetry/api';
-import { MessageFlags } from 'discord.js';
-import type { ModalSubmitInteraction } from 'discord.js';
+import { trace, type Span } from '@opentelemetry/api';
+import { MessageFlags, type ModalSubmitInteraction } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 

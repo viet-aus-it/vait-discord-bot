@@ -67,4 +67,4 @@ const build = async () => {
   process.exit(exitCode);
 };
 
-build();
+void build();
