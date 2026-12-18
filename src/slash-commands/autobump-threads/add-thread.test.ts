@@ -1,4 +1,4 @@
-import { ChannelType, type PublicThreadChannel, type TextChannel } from 'discord.js';
+import { ChannelType, MessageFlags, type PublicThreadChannel, type TextChannel } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
@@ -17,7 +17,7 @@ describe('autobump-threads add', () => {
     interaction.options.getChannel.mockReturnValueOnce(mockChannel);
 
     await addAutobumpThreadCommand(interaction);
-    expect(interaction.reply).toHaveBeenCalledWith(`ERROR: The channel <#${mockChannel.id}> is not a thread.`);
+    expect(interaction.reply).toHaveBeenCalledWith({ content: `ERROR: The channel <#${mockChannel.id}> is not a thread.`, flags: MessageFlags.Ephemeral });
   });
 
   chatInputCommandInteractionTest('Should reply with error if it cannot be saved into the database', async ({ interaction }) => {
@@ -28,7 +28,10 @@ describe('autobump-threads add', () => {
     vi.spyOn(utils, 'addAutobumpThread').mockRejectedValueOnce(new Error('Synthetic Error'));
 
     await addAutobumpThreadCommand(interaction);
-    expect(interaction.reply).toHaveBeenCalledWith('ERROR: Cannot save this thread to be autobumped for this server. Please try again.');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'ERROR: Cannot save this thread to be autobumped for this server. Please try again.',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with success message if it can be saved into the database', async ({ interaction }) => {

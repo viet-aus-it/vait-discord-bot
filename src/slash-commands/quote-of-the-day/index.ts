@@ -16,6 +16,7 @@ export const getQuoteOfTheDay: SlashCommandHandler = async (interaction) => {
   if (quote.isErr()) {
     recordSpanError(quote.unwrapErr(), 'err-quote-fetch-failed');
     logger.error('[quote-of-the-day]: Error getting quotes', quote.unwrapErr());
+    // Deferred replies are public and cannot become ephemeral, so errors are edited in place.
     await interaction.editReply('Error getting quotes');
     return;
   }

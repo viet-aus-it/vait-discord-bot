@@ -1,4 +1,4 @@
-import { ChannelType, SlashCommandSubcommandBuilder } from 'discord.js';
+import { ChannelType, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -19,7 +19,7 @@ export const addAutobumpThreadCommand: SlashCommandHandler = async (interaction)
   const isThread = thread.type === ChannelType.PublicThread || thread.type === ChannelType.PrivateThread;
   if (!isThread) {
     logger.warn(`[add-autobump-thread]: The channel ${thread.id} of ${guildId} is not a thread.`);
-    await interaction.reply(`ERROR: The channel <#${thread.id}> is not a thread.`);
+    await interaction.reply({ content: `ERROR: The channel <#${thread.id}> is not a thread.`, flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -28,7 +28,7 @@ export const addAutobumpThreadCommand: SlashCommandHandler = async (interaction)
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-autobump-add-failed');
     logger.error(`[add-autobump-thread]: Cannot save thread ${thread.id} to be autobumped for guild ${guildId}`, op.unwrapErr());
-    await interaction.reply('ERROR: Cannot save this thread to be autobumped for this server. Please try again.');
+    await interaction.reply({ content: 'ERROR: Cannot save this thread to be autobumped for this server. Please try again.', flags: MessageFlags.Ephemeral });
     return;
   }
 

@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -11,7 +12,10 @@ describe('autobump-threads list', () => {
     await listAutobumpThreadsCommand(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith("ERROR: Cannot get list of threads from the database, maybe the server threads aren't setup yet?");
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: "ERROR: Cannot get list of threads from the database, maybe the server threads aren't setup yet?",
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with empty message if no autobump thread has been set', async ({ interaction }) => {
@@ -20,7 +24,10 @@ describe('autobump-threads list', () => {
     await listAutobumpThreadsCommand(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('ERROR: No threads have been setup for autobumping in this server');
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: 'ERROR: No threads have been setup for autobumping in this server',
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('Should reply with list of autobump thread if it has been set', async ({ interaction }) => {

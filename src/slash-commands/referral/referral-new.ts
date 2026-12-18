@@ -1,5 +1,5 @@
 import { addDays, getUnixTime } from 'date-fns';
-import { type Guild, SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -34,7 +34,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const hasService = services.find((option) => option.toLowerCase() === service);
   if (!hasService) {
     logger.info(`[referral-new]: No service named ${service}.`);
-    await interaction.reply(`No service named ${service}, ask the admin to add it`);
+    await interaction.reply({ content: `No service named ${service}, ask the admin to add it`, flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -46,12 +46,12 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
     if (parseDateCase === 'INVALID_DATE') {
       logger.info(`[referral-new]: expiry_date is invalid date format input:${expiryDateInput}`);
-      await interaction.reply('expiry_date is an invalid date. Please use the format DD/MM/YYYY.');
+      await interaction.reply({ content: 'expiry_date is an invalid date. Please use the format DD/MM/YYYY.', flags: MessageFlags.Ephemeral });
       return;
     }
     if (parseDateCase === 'EXPIRED_DATE') {
       logger.info(`[referral-new]: expiry_date is already expired input:${expiryDateInput}`);
-      await interaction.reply('expiry_date has already expired');
+      await interaction.reply({ content: 'expiry_date has already expired', flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -60,7 +60,12 @@ export const execute: SlashCommandHandler = async (interaction) => {
     expiryDate = addDays(new Date(), DEFAULT_EXPIRY_DAYS_FROM_NOW);
   }
 
-  const guildId = (interaction.guild as Guild).id;
+  const { guildId } = interaction;
+  if (!guildId) {
+    await interaction.reply({ content: 'This command can only be used in a server.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
   const userId = interaction.user.id;
   const nickname = interaction.user.displayName;
 
@@ -68,14 +73,14 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (findOp.isErr()) {
     recordSpanError(findOp.unwrapErr(), 'err-referral-new-search-failed');
     logger.error('[referral-new]: Error while searching for referral code', findOp.unwrapErr());
-    await interaction.reply('This might be an error with the database. Please try again later.');
+    await interaction.reply({ content: 'This might be an error with the database. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const existingReferralCode = findOp.unwrap();
   if (existingReferralCode) {
     logger.warn(`[referral-new]: Referral code for ${service} by ${nickname} already exists.`);
-    await interaction.reply(`You have already entered the referral code for ${service}.`);
+    await interaction.reply({ content: `You have already entered the referral code for ${service}.`, flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -83,7 +88,10 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (createOp.isErr()) {
     recordSpanError(createOp.unwrapErr(), 'err-referral-new-create-failed');
     logger.error('[referral-new]: Error while creating referral code', createOp.unwrapErr());
-    await interaction.reply('Failed to add referral code. This might be an error with the database. Please try again later.');
+    await interaction.reply({
+      content: 'Failed to add referral code. This might be an error with the database. Please try again later.',
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 

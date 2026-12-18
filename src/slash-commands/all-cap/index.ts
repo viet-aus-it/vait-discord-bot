@@ -1,4 +1,4 @@
-import { InteractionContextType, SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { isBlank } from '../../utils/is-blank';
@@ -33,20 +33,20 @@ export const allCapExpandText: SlashCommandHandler = async (interaction) => {
   }
 
   // If /allcap is detected but content is blank, fetch the latest message in channel
-  const fetchedMessage = await Result.safe(fetchLastMessageBeforeId(interaction.channel as TextChannel, interaction.id));
+  const fetchedMessage = await Result.safe(fetchLastMessageBeforeId(interaction.channel, interaction.id));
 
   // If it's still blank at this point, then exit
   if (fetchedMessage.isErr()) {
     recordSpanError(fetchedMessage.unwrapErr(), 'err-fetch-message-failed');
     logger.error('[allcap]: Cannot fetch message to allcap', fetchedMessage.unwrapErr());
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const fetchedContent = fetchedMessage.unwrap().content;
   if (isBlank(fetchedContent)) {
     logger.warn('[allcap]: Cannot find non-blank message to allcap');
-    await interaction.reply('Cannot fetch latest message. Please try again later.');
+    await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 

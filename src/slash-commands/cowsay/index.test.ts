@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { Collection, type Message } from 'discord.js';
+import { Collection, MessageFlags, type Message } from 'discord.js';
 import { describe, expect, it } from 'vitest';
 
 import { cowsay, removeBacktick } from '.';
@@ -58,7 +58,7 @@ describe('cowsay', () => {
 
           await cowsay(interaction);
           expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
-          expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
+          expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
         });
 
         chatInputCommandInteractionTest('It should refer to previous message', async ({ interaction, message }) => {

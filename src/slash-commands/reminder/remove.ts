@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -27,7 +27,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-reminder-delete-failed');
     logger.error('[reminder-delete]: Error while deleting reminder', op.unwrapErr());
-    await interaction.reply(`Cannot delete reminder id ${reminderId}. Please try again later.`);
+    await interaction.reply({ content: `Cannot delete reminder id ${reminderId}. Please try again later.`, flags: MessageFlags.Ephemeral });
     return;
   }
 

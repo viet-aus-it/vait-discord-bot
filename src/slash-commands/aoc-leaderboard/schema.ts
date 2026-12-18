@@ -24,15 +24,11 @@ export const AocLeaderboard = z
     members: z.record(z.string(), Member),
   })
   .transform((board) => {
-    const sortedMembers = Object.values(board.members)
-      .toSorted((prev, next) => next.local_score - prev.local_score)
-      .reduce(
-        (accum, member) => {
-          accum[member.id] = member;
-          return accum;
-        },
-        {} as Record<string, Member>
-      );
+    const sortedMembers: Record<string, Member> = Object.fromEntries(
+      Object.values(board.members)
+        .toSorted((prev, next) => next.local_score - prev.local_score)
+        .map((member) => [member.id, member])
+    );
     return {
       ...board,
       members: sortedMembers,

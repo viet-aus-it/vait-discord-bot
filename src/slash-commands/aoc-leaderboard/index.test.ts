@@ -47,7 +47,7 @@ describe('aoc-leaderboard', () => {
     describe('Format leaderboard', () => {
       it('Should match the leaderboard format', () => {
         const leaderboardMessage = formatLeaderboard({
-          result: parsedMockData as unknown,
+          result: parsedMockData,
           updatedAt: mockSystemTime,
         });
         expect(leaderboardMessage).toEqual(`\`\`\`
@@ -88,12 +88,14 @@ Last updated at: 25/12/2024 16:00
 
       await execute(interaction);
 
+      expect(interaction.editReply).toHaveBeenCalledOnce();
       expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Error connecting to the database');
     });
 
     chatInputCommandInteractionTest('Should reply with error if server is not configured', async ({ interaction }) => {
       await execute(interaction);
 
+      expect(interaction.editReply).toHaveBeenCalledOnce();
       expect(interaction.editReply).toHaveBeenCalledWith('ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
     });
 

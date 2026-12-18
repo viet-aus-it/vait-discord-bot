@@ -66,27 +66,28 @@ const handleAutobump = async (span: Span, token: string) => {
   const client = await getDiscordClient({ token });
   const clientId = client.user?.id;
 
-  const jobs = await data.reduce(
-    async (accumulator, { guildId, autobumpThreads }) => {
-      const guild = client.guilds.cache.find((g) => g.available && g.id === guildId);
-      if (!guild) {
-        logger.info(`[autobump]: Cannot find guild ${guildId} for autobump`);
-        return accumulator;
-      }
+  const jobs = await data.reduce(async (accumulator, { guildId, autobumpThreads }) => {
+    const guild = client.guilds.cache.find((g) => g.available && g.id === guildId);
+    if (!guild) {
+      logger.info(`[autobump]: Cannot find guild ${guildId} for autobump`);
+      return accumulator;
+    }
 
-      const prev = await accumulator;
-      logger.info(`[autobump]: Bumping ${autobumpThreads.length} threads in guild ${guild.name} (${guild.id})`);
-      const bumpPromises = autobumpThreads.map(async (id) => {
-        const thread = (await guild.channels.fetch(id)) as ThreadChannel;
-        const success = await bumpThread(thread, clientId);
-        return { threadId: id, success };
-      });
-      const results = await Promise.all(bumpPromises);
-      logger.info(`[autobump]: Bumped ${results.filter((r) => r.success).length} threads in guild ${guild.name} (${guild.id})`);
-      return [...prev, ...results];
-    },
-    Promise.resolve([] as AutobumpJobResult[])
-  );
+    const prev = await accumulator;
+    logger.info(`[autobump]: Bumping ${autobumpThreads.length} threads in guild ${guild.name} (${guild.id})`);
+    const bumpPromises = autobumpThreads.map(async (id) => {
+      const thread = await guild.channels.fetch(id);
+      if (!thread?.isThread()) {
+        logger.error(`[autobump]: Channel ${id} is not a thread`);
+        return { threadId: id, success: false };
+      }
+      const success = await bumpThread(thread, clientId);
+      return { threadId: id, success };
+    });
+    const results = await Promise.all(bumpPromises);
+    logger.info(`[autobump]: Bumped ${results.filter((r) => r.success).length} threads in guild ${guild.name} (${guild.id})`);
+    return [...prev, ...results];
+  }, Promise.resolve<AutobumpJobResult[]>([]));
 
   logger.info(`[autobump]: Thread autobump complete. Jobs: ${jobs.length}`);
   return 0;

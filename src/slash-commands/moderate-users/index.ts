@@ -1,4 +1,4 @@
-import { type GuildMember, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ThreadChannel } from 'discord.js';
+import { type GuildMember, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
@@ -13,10 +13,10 @@ const data = new SlashCommandBuilder()
 
 export const removeUserByRole: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
-  const channel = interaction.channel as ThreadChannel;
+  const channel = interaction.channel;
   if (!channel?.isThread()) {
     logger.info(`[remove-user-by-role]: ${guildMember.user.tag} tried to remove all users with role from entire channel.`);
-    await interaction.reply("You can't remove all users from entire channel. This command only works in a thread.");
+    await interaction.reply({ content: "You can't remove all users from entire channel. This command only works in a thread.", flags: MessageFlags.Ephemeral });
     return;
   }
 

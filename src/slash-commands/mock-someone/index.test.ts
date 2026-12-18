@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { Collection, type Message } from 'discord.js';
+import { Collection, MessageFlags, type Message } from 'discord.js';
 import { describe, expect } from 'vitest';
 
 import { mockSomeone } from '.';
@@ -23,7 +23,7 @@ describe('mock', () => {
         await mockSomeone(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
-        expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
+        expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
       });
 
       chatInputCommandInteractionTest('Should reply with error if previous message is blank', async ({ interaction, message }) => {
@@ -35,7 +35,7 @@ describe('mock', () => {
         await mockSomeone(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
         expect(interaction.reply).toHaveBeenCalledOnce();
-        expect(interaction.reply).toHaveBeenCalledWith('Cannot fetch latest message. Please try again later.');
+        expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
       });
 
       chatInputCommandInteractionTest('Should mock the previous message', async ({ interaction, message }) => {

@@ -1,4 +1,4 @@
-import { SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
@@ -32,14 +32,17 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-delete-failed');
     logger.error('[referral-delete]: Error while deleting referral code', op.unwrapErr());
-    await interaction.reply('Failed to delete referral code. Please try again later.');
+    await interaction.reply({ content: 'Failed to delete referral code. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const result = op.unwrap();
   if (result.count === 0) {
     logger.info(`[referral-delete]: No referral found for service ${service} for user ${userId}`);
-    await interaction.reply(`Cannot find referral code for service "${service}". Please check the service name and try again.`);
+    await interaction.reply({
+      content: `Cannot find referral code for service "${service}". Please check the service name and try again.`,
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
 

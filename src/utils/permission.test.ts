@@ -1,6 +1,6 @@
 import { Collection, type GuildMember, PermissionFlagsBits, type Role } from 'discord.js';
 import { describe, expect, it } from 'vitest';
-import { mockDeep } from 'vitest-mock-extended';
+import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { isAdmin, isModerator } from './permission';
 
@@ -12,24 +12,19 @@ describe('permission', () => {
     });
 
     it('Should return false for user without roles', () => {
-      const fakeMember = {
-        roles: {
-          cache: new Collection<string, Role>(),
-        },
-      } as GuildMember;
+      const fakeMember = mockDeep<GuildMember>();
+      Object.assign(fakeMember.roles, { cache: new Collection<string, Role>() });
       const output = isModerator(fakeMember);
       expect(output).toBeFalsy();
     });
 
     it('Should return true for user with moderator role', () => {
-      const fakeRole = { name: 'Moderator' } as Role;
+      const fakeRole = mock<Role>();
+      fakeRole.name = 'Moderator';
       const fakeRoles = new Collection<string, Role>();
       fakeRoles.set('1', fakeRole);
-      const fakeMember = {
-        roles: {
-          cache: fakeRoles,
-        },
-      } as GuildMember;
+      const fakeMember = mockDeep<GuildMember>();
+      Object.assign(fakeMember.roles, { cache: fakeRoles });
       const output = isModerator(fakeMember);
       expect(output).toBeTruthy();
     });

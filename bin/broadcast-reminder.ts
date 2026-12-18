@@ -32,46 +32,43 @@ const handleBroadcast = async (span: Span, token: string) => {
 
   const client = await getDiscordClient({ token });
 
-  const jobs = await remindersData.reduce(
-    async (accumulator, reminder) => {
-      const guild = client.guilds.cache.find((g) => g.available && g.id === reminder.guildId);
-      if (!guild) {
-        logger.info(`[broadcast-reminder]: Cannot find guild ${reminder.guildId} for reminder`);
-        return accumulator;
-      }
+  const jobs = await remindersData.reduce(async (accumulator, reminder) => {
+    const guild = client.guilds.cache.find((g) => g.available && g.id === reminder.guildId);
+    if (!guild) {
+      logger.info(`[broadcast-reminder]: Cannot find guild ${reminder.guildId} for reminder`);
+      return accumulator;
+    }
 
-      const channelId = await Result.safe(getReminderChannel(guild.id));
-      if (channelId.isErr()) {
-        logger.info(`[broadcast-reminder]: Cannot find reminder channel settings for guild ${reminder.guildId}`);
-        return accumulator;
-      }
+    const channelId = await Result.safe(getReminderChannel(guild.id));
+    if (channelId.isErr()) {
+      logger.info(`[broadcast-reminder]: Cannot find reminder channel settings for guild ${reminder.guildId}`);
+      return accumulator;
+    }
 
-      const data = channelId.unwrap();
-      if (!data) {
-        logger.info(`[broadcast-reminder]: Cannot unwrap reminder channel for guild ${reminder.guildId}`);
-        return accumulator;
-      }
-      const channel = client.channels.cache.get(data);
-      if (!channel) {
-        logger.info(`[broadcast-reminder]: Cannot find reminder channel id ${data} for guild ${reminder.guildId}`);
-        return accumulator;
-      }
-      if (channel.type !== ChannelType.GuildText) {
-        logger.info(`[broadcast-reminder]: Reminder channel id ${data} for guild ${reminder.guildId} is not a text channel`);
-        return accumulator;
-      }
+    const data = channelId.unwrap();
+    if (!data) {
+      logger.info(`[broadcast-reminder]: Cannot unwrap reminder channel for guild ${reminder.guildId}`);
+      return accumulator;
+    }
+    const channel = client.channels.cache.get(data);
+    if (!channel) {
+      logger.info(`[broadcast-reminder]: Cannot find reminder channel id ${data} for guild ${reminder.guildId}`);
+      return accumulator;
+    }
+    if (channel.type !== ChannelType.GuildText) {
+      logger.info(`[broadcast-reminder]: Reminder channel id ${data} for guild ${reminder.guildId} is not a text channel`);
+      return accumulator;
+    }
 
-      const prev = await accumulator;
+    const prev = await accumulator;
 
-      logger.info(`[broadcast-reminder]: Broadcasting reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
-      const message = formatReminderMessage(reminder);
-      const promise = channel.send(message);
-      logger.info(`[broadcast-reminder]: Broadcasted reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
+    logger.info(`[broadcast-reminder]: Broadcasting reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
+    const message = formatReminderMessage(reminder);
+    const promise = channel.send(message);
+    logger.info(`[broadcast-reminder]: Broadcasted reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
 
-      return [...prev, promise];
-    },
-    Promise.resolve([] as unknown[])
-  );
+    return [...prev, promise];
+  }, Promise.resolve<unknown[]>([]));
 
   await removeReminders(remindersData);
 

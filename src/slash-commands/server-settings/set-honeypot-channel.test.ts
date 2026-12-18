@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { afterEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -32,7 +33,10 @@ describe('server-settings honeypot-channel', () => {
 
       expect(mockSetHoneypotChannelId).not.toHaveBeenCalled();
       expect(interaction.reply).toHaveBeenCalledOnce();
-      expect(interaction.reply).toHaveBeenCalledWith('Cannot save this honeypot channel for this server. Please try again.');
+      expect(interaction.reply).toHaveBeenCalledWith({
+        content: 'Cannot save this honeypot channel for this server. Please try again.',
+        flags: MessageFlags.Ephemeral,
+      });
     });
   });
 });

@@ -62,6 +62,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (getSavedleaderboardOp.isErr()) {
     recordSpanError(getSavedleaderboardOp.unwrapErr(), 'err-aoc-saved-leaderboard-fetch-failed');
     logger.error('[get-aoc-leaderboard]: Error connecting to the database', getSavedleaderboardOp.unwrapErr());
+    // Deferred replies are public and cannot become ephemeral, so errors are edited in place.
     await interaction.editReply('ERROR: Error connecting to the database');
     return;
   }
@@ -80,17 +81,15 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const settingsOp = await Result.safe(getAocSettings(guildId));
   if (settingsOp.isErr()) {
     recordSpanError(settingsOp.unwrapErr(), 'err-aoc-settings-fetch-failed');
-    const errorMessage = 'Error getting AOC settings';
-    logger.error(`[get-aoc-leaderboard]: : ${errorMessage}`, settingsOp.unwrapErr());
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.error('[get-aoc-leaderboard]: Error getting AOC settings', settingsOp.unwrapErr());
+    await interaction.editReply('ERROR: Error getting AOC settings');
     return;
   }
 
   const settings = settingsOp.unwrap();
   if (!settings || !settings.aocKey || !settings.aocLeaderboardId) {
-    const errorMessage = 'Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.';
-    logger.warn(`[get-aoc-leaderboard]: ${errorMessage}`);
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.warn('[get-aoc-leaderboard]: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
+    await interaction.editReply('ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
     return;
   }
 
@@ -98,9 +97,8 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const fetchAndSaveOp = await Result.safe(fetchAndSaveLeaderboard(year, settings));
   if (fetchAndSaveOp.isErr()) {
     recordSpanError(fetchAndSaveOp.unwrapErr(), 'err-aoc-leaderboard-fetch-failed');
-    const errorMessage = `Error fetching and/or saving new leaderboard result`;
-    logger.error(`[get-aoc-leaderboard]: ${errorMessage}`, fetchAndSaveOp.unwrapErr());
-    await interaction.editReply(`ERROR: ${errorMessage}`);
+    logger.error('[get-aoc-leaderboard]: Error fetching and/or saving new leaderboard result', fetchAndSaveOp.unwrapErr());
+    await interaction.editReply('ERROR: Error fetching and/or saving new leaderboard result');
     return;
   }
 

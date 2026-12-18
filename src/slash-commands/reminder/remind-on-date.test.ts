@@ -1,4 +1,5 @@
 import { getYear } from 'date-fns';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
@@ -35,7 +36,10 @@ describe('reminder on', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith(`Cannot save reminder for <@${userId}>. Please try again later.`);
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: `Cannot save reminder for <@${userId}>. Please try again later.`,
+      flags: MessageFlags.Ephemeral,
+    });
   });
 
   chatInputCommandInteractionTest('should send reply if it can save reminder', async ({ interaction }) => {
