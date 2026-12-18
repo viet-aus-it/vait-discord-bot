@@ -32,8 +32,16 @@ export const weather: SlashCommandHandler = async (interaction) => {
 
   const failed = async (stage: 'geocoding' | 'forecast', error: Error) => {
     recordSpanError(error, 'err-weather-fetch-failed');
-    // error.name tells HTTPError, TimeoutError, ZodError and SyntaxError apart without a custom class.
-    logger.error('[weather]: Error getting weather data', { location, stage, failure: error.name, detail: String(error), cause: error.cause });
+    // error.name separates TimeoutError, ZodError and SyntaxError without a custom class.
+    // wretch HTTP failures are a plain Error, so their status is logged separately.
+    logger.error('[weather]: Error getting weather data', {
+      location,
+      stage,
+      failure: error.name,
+      status: 'status' in error ? error.status : undefined,
+      detail: String(error),
+      cause: error.cause,
+    });
     await replyUnavailable(interaction, 'Could not get weather for that location. Check the location name or try again later.');
   };
 

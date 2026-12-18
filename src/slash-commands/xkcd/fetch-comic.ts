@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { getRandomIntInclusive } from '../../utils/random';
 
 export const XKCD_URL = 'https://xkcd.com/';
-const MISSING_COMIC = 404;
+export const MISSING_COMIC = 404;
 const LATEST_CACHE_TTL_MS = 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 5000;
 

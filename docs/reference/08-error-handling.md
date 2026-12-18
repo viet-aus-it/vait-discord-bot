@@ -94,7 +94,7 @@ Handlers that can fail follow one shape:
 
 - Return a plain value (for example `undefined` for "no such comic") for expected outcomes. Throw a plain `Error` only for real failures.
 - Do not define custom `Error` subclasses or branch on `instanceof` for our own types.
-- Wrap each fallible step in its own `Result.safe` when the handler needs to know which step failed. The call site identifies the stage, and `error.name` (`TimeoutError`, `ZodError`, `HTTPError`) distinguishes the kind.
+- Wrap each fallible step in its own `Result.safe` when the handler needs to know which step failed. The call site identifies the stage, and `error.name` (`TimeoutError`, `ZodError`) distinguishes the kind. wretch HTTP failures are a plain `Error` with a `status` property to log.
 
 ## Span Error Recording
 

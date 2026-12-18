@@ -4,7 +4,7 @@ import { Result } from 'oxide.ts';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommand, SlashCommandHandler } from '../builder';
-import { fetchComic, XKCD_URL } from './fetch-comic';
+import { fetchComic, MISSING_COMIC, XKCD_URL } from './fetch-comic';
 
 const EMBED_TITLE_LIMIT = 256;
 const EMBED_DESCRIPTION_LIMIT = 4096;
@@ -50,8 +50,8 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
     setSpanAttributes({ 'bot.xkcd.success': false });
     logger.info('[xkcd]: Comic not available', { requested });
     await interaction.editReply(
-      requested === 404
-        ? 'XKCD #404 does not exist.'
+      requested === MISSING_COMIC
+        ? `XKCD #${MISSING_COMIC} does not exist.`
         : requested === null
           ? 'I couldn’t load an XKCD comic. Try again shortly.'
           : `I couldn't find XKCD #${requested}.`
