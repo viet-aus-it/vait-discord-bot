@@ -2,10 +2,10 @@ import { differenceInMinutes, format } from 'date-fns';
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
-import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../../shared/lib/date';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
+import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../shared/lib/date';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import type { AocLeaderboard as AocLeaderboardSchema } from './schema';
 import { fetchAndSaveLeaderboard, getAocSettings, getSavedLeaderboard } from './utils';
 

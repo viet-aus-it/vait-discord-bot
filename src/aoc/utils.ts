@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 
-import { getDbClient } from '../../shared/db';
-import { aocLeaderboard, ServerChannelsSettingsSelect } from '../../shared/db/schema/schema';
-import { logger } from '../../shared/telemetry/logger';
+import { getDbClient } from '../shared/db';
+import { aocLeaderboard, ServerChannelsSettingsSelect } from '../shared/db/schema/schema';
+import { logger } from '../shared/telemetry/logger';
 import { fetchLeaderboard } from './client';
 import type { AocLeaderboard } from './schema';
 
