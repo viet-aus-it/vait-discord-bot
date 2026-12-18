@@ -3,7 +3,7 @@ import { describe, expect } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import { handleHoneypotTrigger } from './honeypot-handler';
+import { handleHoneypotTrigger } from './honeypot';
 
 describe('handleHoneypotTrigger', () => {
   chatInputCommandInteractionTest('should skip if member is null', async ({ message }) => {

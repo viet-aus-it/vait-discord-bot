@@ -2,11 +2,11 @@ import { MessageFlags } from 'discord.js';
 import { afterEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import { setHoneypotChannelId } from '../utils/honeypot-handler';
+import { setHoneypotChannelId } from '../moderation/honeypot';
 import { execute } from './set-honeypot-channel';
 import * as utils from './utils';
 
-vi.mock('../utils/honeypot-handler');
+vi.mock('../moderation/honeypot');
 const mockSetHoneypotChannelId = vi.mocked(setHoneypotChannelId);
 
 describe('server-settings honeypot-channel', () => {
