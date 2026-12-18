@@ -1,34 +1,34 @@
 import { getDbClient } from '../../src/clients/db';
 import { aocLeaderboard, birthday, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/clients/db/schema/schema';
 
-export const seedUser = async (id: string, reputation = 0) => {
+export async function seedUser(id: string, reputation = 0) {
   const db = getDbClient();
   const [row] = await db.insert(user).values({ id, reputation }).returning();
   return row;
-};
+}
 
-export const seedServerSettings = async (guildId: string, overrides: Record<string, unknown> = {}) => {
+export async function seedServerSettings(guildId: string, overrides: Record<string, unknown> = {}) {
   const db = getDbClient();
   const [row] = await db
     .insert(serverChannelsSettings)
     .values({ guildId, autobumpThreads: [], ...overrides })
     .returning();
   return row;
-};
+}
 
-export const seedReferralCode = async (data: { userId: string; guildId: string; service: string; code: string; expiryDate: Date }) => {
+export async function seedReferralCode(data: { userId: string; guildId: string; service: string; code: string; expiryDate: Date }) {
   const db = getDbClient();
   const [row] = await db.insert(referralCode).values(data).returning();
   return row;
-};
+}
 
-export const seedReminder = async (data: { userId: string; guildId: string; onTimestamp: number; message: string }) => {
+export async function seedReminder(data: { userId: string; guildId: string; onTimestamp: number; message: string }) {
   const db = getDbClient();
   const [row] = await db.insert(reminder).values(data).returning();
   return row;
-};
+}
 
-export const cleanDb = async () => {
+export async function cleanDb() {
   const db = getDbClient();
   await db.delete(reputationLog);
   await db.delete(referralCode);
@@ -37,4 +37,4 @@ export const cleanDb = async () => {
   await db.delete(user);
   await db.delete(aocLeaderboard);
   await db.delete(serverChannelsSettings);
-};
+}

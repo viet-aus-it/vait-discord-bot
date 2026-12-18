@@ -6,7 +6,7 @@ export const hanoi = { name: 'Hanoi', admin1: 'hanoi', country: 'Vietnam', latit
 export const sydney = { name: 'Sydney', admin1: 'New South Wales', country: 'Australia', latitude: -33.86785, longitude: 151.20732 };
 export const hoChiMinhCity = { name: 'Ho Chi Minh City', admin1: 'Ho Chi Minh City (HCMC)', country: 'Vietnam', latitude: 10.82302, longitude: 106.62965 };
 
-export const weatherFixture = () => {
+export function weatherFixture() {
   const dates = ['2026-12-17', '2026-12-18', '2026-12-19'];
   return {
     current: {
@@ -34,7 +34,7 @@ export const weatherFixture = () => {
       precipitation_probability_max: [0, 42, 85],
     },
   };
-};
+}
 
 export const weatherHandlers: HttpHandler[] = [
   http.get(GEOCODING_URL, ({ request }) => {
