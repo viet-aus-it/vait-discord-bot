@@ -6,7 +6,7 @@ import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const MAX_MENTIONS = 10;
 
-const getData = () => {
+function getData() {
   const data = new SlashCommandBuilder()
     .setName('hit')
     .setDescription('Hit up to 10 people. At least 1 user must be provided.')
@@ -18,7 +18,7 @@ const getData = () => {
   }
 
   return data;
-};
+}
 
 export const danhSomeone: SlashCommandHandler = async (interaction) => {
   const botId = interaction.client.user!.id;
