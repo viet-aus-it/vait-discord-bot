@@ -49,7 +49,7 @@ async function handleBirthdayAnnouncements() {
   return exitCode;
 }
 
-const birthdayAnnouncements = async () => {
+async function birthdayAnnouncements() {
   logger.info('[birthday]: Scheduled job started');
   const exitCode = await tracer.startActiveSpan('birthdayAnnouncements', async (span) => {
     setSpanAttributes({ 'bot.birthday.mode': 'scheduled' });
@@ -68,6 +68,6 @@ const birthdayAnnouncements = async () => {
   // A cleanup failure must not skip process.exit and leave the job with an unhandled rejection instead of its real exit code.
   await Result.safe(Promise.all([disconnectDb(), shutdownTelemetry()]));
   process.exit(exitCode);
-};
+}
 
 birthdayAnnouncements();

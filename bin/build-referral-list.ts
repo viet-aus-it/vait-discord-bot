@@ -14,40 +14,40 @@ const ozbargainApi = wretch('https://www.ozbargain.com.au/wiki/list_of_referral_
 const referralModuleDir = path.join('src', 'slash-commands', 'referral');
 const OUTPUT_DIR = path.join(referralModuleDir, 'generated');
 
-const getOzbReferralNodes = async (): Promise<HTMLElement[]> => {
+async function getOzbReferralNodes(): Promise<HTMLElement[]> {
   logger.info('[get-ozbargain-referral-nodes]: Fetching Ozbargain referral list');
   const rawHtml = await ozbargainApi.get().text();
   const htmlTree = parseHtml(rawHtml);
   const nodes = htmlTree.querySelectorAll('.level1');
   logger.info('[get-ozbargain-referral-nodes]: Fetch Ozbargain referral list complete');
   return nodes;
-};
+}
 
-const cleanOutputDir = () => {
+function cleanOutputDir() {
   logger.info('[clean-output-dir]: Cleaning output directory');
   fs.rmSync(OUTPUT_DIR, { recursive: true });
   fs.mkdirSync(OUTPUT_DIR);
   logger.info('[clean-output-dir]: Output directory cleaned');
-};
+}
 
-const buildOzbServicesFile = (nodes: HTMLElement[]) => {
+function buildOzbServicesFile(nodes: HTMLElement[]) {
   logger.info('[build-ozbaragain-services-file]: Building Ozbargain referral list');
   const content = JSON.stringify(nodes.map((node) => node.text.toLowerCase()));
   const filePath = path.join(OUTPUT_DIR, 'ozbargain-services.json');
   fs.writeFileSync(filePath, content);
   logger.info('[build-ozbaragain-services-file]: Ozbargain referral list complete');
-};
+}
 
-const handleBuild = async () => {
+async function handleBuild() {
   logger.info('[build-referral-list]: Building Ozbargain referral list');
   const nodes = await getOzbReferralNodes();
   cleanOutputDir();
   buildOzbServicesFile(nodes);
   logger.info('[build-referral-list]: Ozbargain referral list complete');
   return nodes.length;
-};
+}
 
-const build = async () => {
+async function build() {
   loadEnv();
 
   const result = await tracer.startActiveSpan('buildOzbargainReferralList', async (span) => {
@@ -65,6 +65,6 @@ const build = async () => {
   const exitCode = result.isOk() ? 0 : 1;
   await shutdownTelemetry();
   process.exit(exitCode);
-};
+}
 
 build();

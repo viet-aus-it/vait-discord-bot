@@ -16,7 +16,7 @@ interface AutobumpJobResult {
   success: boolean;
 }
 
-const performBump = async (thread: ThreadChannel, clientId?: string) => {
+async function performBump(thread: ThreadChannel, clientId?: string) {
   const messages = await thread.messages.fetch({ limit: 100 });
 
   await thread.setArchived(false);
@@ -32,9 +32,9 @@ const performBump = async (thread: ThreadChannel, clientId?: string) => {
   }
 
   await thread.send(DEFAULT_AUTOBUMP_MESSAGE);
-};
+}
 
-const bumpThread = async (thread: ThreadChannel, clientId?: string): Promise<boolean> => {
+async function bumpThread(thread: ThreadChannel, clientId?: string): Promise<boolean> {
   const op = await Result.safe(performBump(thread, clientId));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-autobump-bump-failed');
@@ -42,9 +42,9 @@ const bumpThread = async (thread: ThreadChannel, clientId?: string): Promise<boo
     return false;
   }
   return true;
-};
+}
 
-const handleAutobump = async (span: Span, token: string) => {
+async function handleAutobump(span: Span, token: string) {
   const settings = await Result.safe(listAllThreads());
   if (settings.isErr()) {
     recordSpanError(settings.unwrapErr(), 'err-autobump-list-failed');
@@ -98,9 +98,9 @@ const handleAutobump = async (span: Span, token: string) => {
 
   logger.info(`[autobump]: Thread autobump complete. Jobs: ${jobs.length}`);
   return 0;
-};
+}
 
-const autobump = async () => {
+async function autobump() {
   const env = loadEnv();
   logger.info('AUTOBUMPING THREADS');
 
@@ -113,6 +113,6 @@ const autobump = async () => {
   const exitCode = result.isOk() ? result.unwrap() : 1;
   await shutdownTelemetry();
   process.exit(exitCode);
-};
+}
 
 autobump();

@@ -6,7 +6,7 @@ import { logger } from '../src/utils/logger';
 import { recordSpanError, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-const handleCleanup = async () => {
+async function handleCleanup() {
   const op = await Result.safe(cleanupExpiredCode());
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-cleanup-referrals-failed');
@@ -16,9 +16,9 @@ const handleCleanup = async () => {
 
   logger.info('[cleanup-expired-referrals]: Removed expired referrals');
   return 0;
-};
+}
 
-const cleanup = async () => {
+async function cleanup() {
   loadEnv();
   logger.info('[cleanup-expired-referrals]: CLEANING UP EXPIRED REFERRALS');
 
@@ -31,6 +31,6 @@ const cleanup = async () => {
   const exitCode = result.isOk() ? result.unwrap() : 1;
   await shutdownTelemetry();
   process.exit(exitCode);
-};
+}
 
 cleanup();

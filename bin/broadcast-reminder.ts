@@ -11,7 +11,7 @@ import { logger } from '../src/utils/logger';
 import { recordSpanError, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-const handleBroadcast = async (span: Span, token: string) => {
+async function handleBroadcast(span: Span, token: string) {
   const queryTime = getCurrentUnixTime();
   span.setAttribute('bot.reminder.query_time', queryTime);
 
@@ -74,9 +74,9 @@ const handleBroadcast = async (span: Span, token: string) => {
 
   logger.info(`[broadcast-reminder]: Reminders fan out complete. Jobs: ${jobs.length}`);
   return 0;
-};
+}
 
-const broadcastReminder = async () => {
+async function broadcastReminder() {
   const env = loadEnv();
   logger.info('BROADCASTING REMINDERS');
 
@@ -89,6 +89,6 @@ const broadcastReminder = async () => {
   const exitCode = result.isOk() ? result.unwrap() : 1;
   await shutdownTelemetry();
   process.exit(exitCode);
-};
+}
 
 broadcastReminder();

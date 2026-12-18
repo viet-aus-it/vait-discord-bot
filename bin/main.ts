@@ -15,7 +15,7 @@ import { processMessage } from '../src/utils/message-processor';
 import { recordSpanError, setSpanAttributes, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-const handleDeployCommands = async ({ token, clientId }: Omit<DiscordRequestConfig, 'guildId'>) => {
+async function handleDeployCommands({ token, clientId }: Omit<DiscordRequestConfig, 'guildId'>) {
   logger.info('[deploy-commands]: Deploying global commands in production mode');
   const commands = [...slashCommandList, ...contextMenuCommandList];
   const op = await Result.safe(deployGlobalCommands(commands, { token, clientId }));
@@ -27,9 +27,9 @@ const handleDeployCommands = async ({ token, clientId }: Omit<DiscordRequestConf
 
   logger.info('[deploy-commands]: Successfully deployed global commands');
   return 0;
-};
+}
 
-const deployCommands = async ({ token, clientId, nodeEnv }: Omit<DiscordRequestConfig, 'guildId'> & { nodeEnv: ConfigSchema['NODE_ENV'] }) => {
+async function deployCommands({ token, clientId, nodeEnv }: Omit<DiscordRequestConfig, 'guildId'> & { nodeEnv: ConfigSchema['NODE_ENV'] }) {
   if (nodeEnv !== 'production') {
     logger.info('[deploy-commands]: Skipping command deployment in development mode');
     return;
@@ -43,9 +43,9 @@ const deployCommands = async ({ token, clientId, nodeEnv }: Omit<DiscordRequestC
 
   if (result.isOk() && result.unwrap() === 1) process.exit(1);
   if (result.isErr()) process.exit(1);
-};
+}
 
-const handleLoadHoneypots = async () => {
+async function handleLoadHoneypots() {
   const op = await Result.safe(loadHoneypotChannels());
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-load-honeypots-failed');
@@ -53,16 +53,16 @@ const handleLoadHoneypots = async () => {
     return;
   }
   setSpanAttributes({ 'bot.honeypot.channel_count': op.unwrap() });
-};
+}
 
-const loadHoneypots = async () => {
+async function loadHoneypots() {
   return tracer.startActiveSpan('loadHoneypots', async (span) => {
     await Result.safe(handleLoadHoneypots());
     span.end();
   });
-};
+}
 
-const main = async () => {
+async function main() {
   const env = loadEnv();
   logger.info('[main]: STARTING BOT');
 
@@ -85,9 +85,9 @@ const main = async () => {
   client.on(Events.InteractionCreate, async (interaction) => {
     return context.with(ROOT_CONTEXT, () => processInteraction(interaction));
   });
-};
+}
 
-const registerFatalHandlers = () => {
+function registerFatalHandlers() {
   process.on('uncaughtException', (error) => {
     tracer.startActiveSpan('fatal-uncaught-exception', (span) => {
       recordSpanError(error, 'err-uncaught-exception');
@@ -105,7 +105,7 @@ const registerFatalHandlers = () => {
     logger.error('[main]: Fatal unhandled rejection', reason);
     shutdownTelemetry().finally(() => process.exit(1));
   });
-};
+}
 
 registerFatalHandlers();
 main();
