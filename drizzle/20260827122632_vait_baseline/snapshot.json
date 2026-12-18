@@ -1,46 +1,269 @@
 {
-  "version": "8",
+  "type": "base",
+  "version": "10",
   "dialect": "postgres",
   "id": "02f96c70-8856-4de6-90c4-373a4b5c68f8",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "AocLeaderboard"],
+      "writes": [
+        "s|tbl|public.AocLeaderboard",
+        "n|tbl|public.AocLeaderboard",
+        "e|tbl|public.AocLeaderboard",
+        "n|rel|public.AocLeaderboard",
+        "n|type|public.AocLeaderboard"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "ReferralCode"],
+      "writes": [
+        "s|tbl|public.ReferralCode",
+        "n|tbl|public.ReferralCode",
+        "e|tbl|public.ReferralCode",
+        "n|rel|public.ReferralCode",
+        "n|type|public.ReferralCode",
+        "n|rel|public.ReferralCode_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "Reminder"],
+      "writes": [
+        "s|tbl|public.Reminder",
+        "n|tbl|public.Reminder",
+        "e|tbl|public.Reminder",
+        "n|rel|public.Reminder",
+        "n|type|public.Reminder",
+        "n|rel|public.Reminder_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "ReputationLog"],
+      "writes": [
+        "s|tbl|public.ReputationLog",
+        "n|tbl|public.ReputationLog",
+        "e|tbl|public.ReputationLog",
+        "n|rel|public.ReputationLog",
+        "n|type|public.ReputationLog",
+        "n|rel|public.ReputationLog_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "ServerChannelsSettings"],
+      "writes": [
+        "s|tbl|public.ServerChannelsSettings",
+        "n|tbl|public.ServerChannelsSettings",
+        "e|tbl|public.ServerChannelsSettings",
+        "n|rel|public.ServerChannelsSettings",
+        "n|type|public.ServerChannelsSettings"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "User"],
+      "writes": ["s|tbl|public.User", "n|tbl|public.User", "e|tbl|public.User", "n|rel|public.User", "n|type|public.User", "n|rel|public.User_pkey"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "AocLeaderboard", "AocLeaderboard_guildId_idx"],
+      "writes": [
+        "s|idx|public.AocLeaderboard_guildId_idx",
+        "n|idx|public.AocLeaderboard_guildId_idx",
+        "e|idx|public.AocLeaderboard_guildId_idx",
+        "n|rel|public.AocLeaderboard_guildId_idx"
+      ],
+      "reads": ["n|tbl|public.AocLeaderboard", "n|sch|public", "n|col|public.AocLeaderboard.guildId"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "AocLeaderboard", "AocLeaderboard_guildId_key"],
+      "writes": [
+        "s|idx|public.AocLeaderboard_guildId_key",
+        "n|idx|public.AocLeaderboard_guildId_key",
+        "e|idx|public.AocLeaderboard_guildId_key",
+        "n|rel|public.AocLeaderboard_guildId_key"
+      ],
+      "reads": ["n|tbl|public.AocLeaderboard", "n|sch|public", "n|col|public.AocLeaderboard.guildId"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "Reminder", "Reminder_id_idx"],
+      "writes": ["s|idx|public.Reminder_id_idx", "n|idx|public.Reminder_id_idx", "e|idx|public.Reminder_id_idx", "n|rel|public.Reminder_id_idx"],
+      "reads": ["n|tbl|public.Reminder", "n|sch|public", "n|col|public.Reminder.id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "Reminder", "Reminder_userId_idx"],
+      "writes": [
+        "s|idx|public.Reminder_userId_idx",
+        "n|idx|public.Reminder_userId_idx",
+        "e|idx|public.Reminder_userId_idx",
+        "n|rel|public.Reminder_userId_idx"
+      ],
+      "reads": ["n|tbl|public.Reminder", "n|sch|public", "n|col|public.Reminder.userId"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "ServerChannelsSettings", "ServerChannelsSettings_guildId_idx"],
+      "writes": [
+        "s|idx|public.ServerChannelsSettings_guildId_idx",
+        "n|idx|public.ServerChannelsSettings_guildId_idx",
+        "e|idx|public.ServerChannelsSettings_guildId_idx",
+        "n|rel|public.ServerChannelsSettings_guildId_idx"
+      ],
+      "reads": ["n|tbl|public.ServerChannelsSettings", "n|sch|public", "n|col|public.ServerChannelsSettings.guildId"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "ServerChannelsSettings", "ServerChannelsSettings_guildId_key"],
+      "writes": [
+        "s|idx|public.ServerChannelsSettings_guildId_key",
+        "n|idx|public.ServerChannelsSettings_guildId_key",
+        "e|idx|public.ServerChannelsSettings_guildId_key",
+        "n|rel|public.ServerChannelsSettings_guildId_key"
+      ],
+      "reads": ["n|tbl|public.ServerChannelsSettings", "n|sch|public", "n|col|public.ServerChannelsSettings.guildId"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "ServerChannelsSettings", "ServerChannelsSettings_reminderChannel_key"],
+      "writes": [
+        "s|idx|public.ServerChannelsSettings_reminderChannel_key",
+        "n|idx|public.ServerChannelsSettings_reminderChannel_key",
+        "e|idx|public.ServerChannelsSettings_reminderChannel_key",
+        "n|rel|public.ServerChannelsSettings_reminderChannel_key"
+      ],
+      "reads": ["n|tbl|public.ServerChannelsSettings", "n|sch|public", "n|col|public.ServerChannelsSettings.reminderChannel"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "ReferralCode"],
+      "writes": [
+        "s|fk|public.ReferralCode.ReferralCode_userId_fkey",
+        "n|fk|public.ReferralCode.ReferralCode_userId_fkey",
+        "e|fk|public.ReferralCode.ReferralCode_userId_fkey",
+        "n|con|public.ReferralCode.ReferralCode_userId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ReferralCode",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.ReferralCode.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "Reminder"],
+      "writes": [
+        "s|fk|public.Reminder.Reminder_userId_fkey",
+        "n|fk|public.Reminder.Reminder_userId_fkey",
+        "e|fk|public.Reminder.Reminder_userId_fkey",
+        "n|con|public.Reminder.Reminder_userId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.Reminder",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.Reminder.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "ReputationLog"],
+      "writes": [
+        "s|fk|public.ReputationLog.ReputationLog_fromUserId_fkey",
+        "n|fk|public.ReputationLog.ReputationLog_fromUserId_fkey",
+        "e|fk|public.ReputationLog.ReputationLog_fromUserId_fkey",
+        "n|con|public.ReputationLog.ReputationLog_fromUserId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ReputationLog",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.ReputationLog.fromUserId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "ReputationLog"],
+      "writes": [
+        "s|fk|public.ReputationLog.ReputationLog_toUserId_fkey",
+        "n|fk|public.ReputationLog.ReputationLog_toUserId_fkey",
+        "e|fk|public.ReputationLog.ReputationLog_toUserId_fkey",
+        "n|con|public.ReputationLog.ReputationLog_toUserId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ReputationLog",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.ReputationLog.toUserId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "AocLeaderboard",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "ReferralCode",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "Reminder",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "ReputationLog",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "ServerChannelsSettings",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
       "isRlsEnabled": false,
-      "name": "User",
-      "entityType": "tables",
-      "schema": "public"
+      "entityType": "tables"
     },
     {
+      "schema": "public",
+      "name": "User",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "AocLeaderboard",
+      "name": "guildId",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -48,12 +271,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "guildId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "AocLeaderboard"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "AocLeaderboard",
+      "name": "result",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -61,12 +284,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "result",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "AocLeaderboard"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "AocLeaderboard",
+      "name": "updatedAt",
       "type": "timestamp(3)",
       "typeSchema": null,
       "notNull": true,
@@ -74,25 +297,12 @@
       "default": "CURRENT_TIMESTAMP",
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "AocLeaderboard"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "ReferralCode",
       "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -100,12 +310,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReferralCode",
       "name": "service",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -113,12 +323,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ReferralCode",
+      "name": "code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReferralCode",
+      "name": "expiry_date",
       "type": "timestamp(3)",
       "typeSchema": null,
       "notNull": true,
@@ -126,25 +349,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "expiry_date",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "ReferralCode",
       "name": "guildId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -152,12 +362,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReferralCode",
       "name": "userId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReferralCode"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -165,12 +375,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "Reminder",
       "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "Reminder"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -178,12 +388,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "userId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "Reminder"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "Reminder",
+      "name": "userId",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "Reminder",
+      "name": "onTimestamp",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -191,25 +414,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "onTimestamp",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "Reminder"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "Reminder",
       "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "Reminder"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -217,12 +427,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "Reminder",
       "name": "guildId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "Reminder"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -230,12 +440,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReputationLog",
       "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReputationLog"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -243,12 +453,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReputationLog",
       "name": "fromUserId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReputationLog"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -256,12 +466,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "toUserId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReputationLog"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ReputationLog",
+      "name": "toUserId",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ReputationLog",
+      "name": "createdAt",
       "type": "timestamp(3)",
       "typeSchema": null,
       "notNull": true,
@@ -269,12 +492,12 @@
       "default": "CURRENT_TIMESTAMP",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReputationLog"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ReputationLog",
+      "name": "operation",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -282,12 +505,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "operation",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ReputationLog"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "guildId",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -295,12 +518,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "guildId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "reminderChannel",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -308,12 +531,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "reminderChannel",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "autobumpThreads",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -321,25 +544,12 @@
       "default": "ARRAY[]",
       "generated": null,
       "identity": null,
-      "name": "autobumpThreads",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "ServerChannelsSettings",
       "name": "aocKey",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -347,12 +557,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
       "name": "aocLeaderboardId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -360,12 +570,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "honeypotChannel",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "honeypotChannel",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "User",
+      "name": "id",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -373,12 +596,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "User"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "User",
+      "name": "reputation",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -386,12 +609,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "reputation",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "User"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "AocLeaderboard",
+      "name": "AocLeaderboard_guildId_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -406,13 +629,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "AocLeaderboard_guildId_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "AocLeaderboard"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "AocLeaderboard",
+      "name": "AocLeaderboard_guildId_key",
       "nameExplicit": true,
       "columns": [
         {
@@ -427,13 +649,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "AocLeaderboard_guildId_key",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "AocLeaderboard"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "Reminder",
+      "name": "Reminder_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -448,13 +669,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "Reminder_id_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "Reminder"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "Reminder",
+      "name": "Reminder_userId_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -469,13 +689,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "Reminder_userId_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "Reminder"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "ServerChannelsSettings_guildId_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -490,13 +709,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "ServerChannelsSettings_guildId_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "ServerChannelsSettings_guildId_key",
       "nameExplicit": true,
       "columns": [
         {
@@ -511,13 +729,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "ServerChannelsSettings_guildId_key",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "ServerChannelsSettings",
+      "name": "ServerChannelsSettings_reminderChannel_key",
       "nameExplicit": true,
       "columns": [
         {
@@ -532,26 +749,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "ServerChannelsSettings_reminderChannel_key",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ServerChannelsSettings"
+      "entityType": "indexes"
     },
     {
-      "nameExplicit": true,
-      "columns": ["userId"],
-      "schemaTo": "public",
-      "tableTo": "User",
-      "columnsTo": ["id"],
-      "onUpdate": "CASCADE",
-      "onDelete": "RESTRICT",
+      "schema": "public",
+      "table": "ReferralCode",
       "name": "ReferralCode_userId_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ReferralCode"
-    },
-    {
       "nameExplicit": true,
       "columns": ["userId"],
       "schemaTo": "public",
@@ -559,12 +762,25 @@
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "RESTRICT",
-      "name": "Reminder_userId_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "Reminder"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "Reminder",
+      "name": "Reminder_userId_fkey",
+      "nameExplicit": true,
+      "columns": ["userId"],
+      "schemaTo": "public",
+      "tableTo": "User",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "ReputationLog",
+      "name": "ReputationLog_fromUserId_fkey",
       "nameExplicit": true,
       "columns": ["fromUserId"],
       "schemaTo": "public",
@@ -572,12 +788,12 @@
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "RESTRICT",
-      "name": "ReputationLog_fromUserId_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ReputationLog"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "ReputationLog",
+      "name": "ReputationLog_toUserId_fkey",
       "nameExplicit": true,
       "columns": ["toUserId"],
       "schemaTo": "public",
@@ -585,43 +801,39 @@
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "RESTRICT",
-      "name": "ReputationLog_toUserId_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ReputationLog"
+      "entityType": "fks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "ReferralCode_pkey",
       "schema": "public",
       "table": "ReferralCode",
+      "name": "ReferralCode_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "Reminder_pkey",
       "schema": "public",
       "table": "Reminder",
+      "name": "Reminder_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "ReputationLog_pkey",
       "schema": "public",
       "table": "ReputationLog",
+      "name": "ReputationLog_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "User_pkey",
       "schema": "public",
       "table": "User",
+      "name": "User_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     }
-  ],
-  "renames": []
+  ]
 }
