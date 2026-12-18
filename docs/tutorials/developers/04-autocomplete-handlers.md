@@ -9,7 +9,7 @@ Add dynamic autocomplete suggestions to a slash command option so users see filt
 
 ## Step 1: Create a Data Source
 
-Create `src/slash-commands/lookup/services.ts` with a list of options and a search function:
+Create `src/lookup/services.ts` with a list of options and a search function:
 
 ```typescript
 const SERVICES = ['GitHub', 'GitLab', 'Bitbucket', 'Azure DevOps', 'AWS CodeCommit'].sort();
@@ -29,10 +29,10 @@ Discord allows a maximum of 25 autocomplete choices per response.
 
 ## Step 2: Create the Autocomplete Handler
 
-Create `src/slash-commands/lookup/lookup-autocomplete.ts`:
+Create `src/lookup/lookup-autocomplete.ts`:
 
 ```typescript
-import type { AutocompleteHandler } from '../builder';
+import type { AutocompleteHandler } from '../shared/discord/slash-command';
 import { searchServices } from './services';
 
 export const autocomplete: AutocompleteHandler = async (interaction) => {
@@ -46,12 +46,12 @@ See [Command Interfaces](../../reference/06-command-interfaces.md) for the `Auto
 
 ## Step 3: Create the Command
 
-Create `src/slash-commands/lookup/index.ts`:
+Create `src/lookup/command.ts`:
 
 ```typescript
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import { autocomplete } from './lookup-autocomplete';
 
 const data = new SlashCommandBuilder()
@@ -81,12 +81,12 @@ The key parts:
 
 ## Step 4: Register and Deploy
 
-Add to `src/slash-commands/index.ts`:
+Add to `src/commands.ts`:
 
 ```typescript
-import lookup from './lookup';
+import lookup from './lookup/command';
 
-export const commands: SlashCommand[] = [
+export const slashCommands: SlashCommand[] = [
   // ... existing commands
   lookup,
 ];
@@ -104,13 +104,13 @@ Select a service and press Enter. The bot replies with "You selected: GitHub".
 
 ## Step 6: Write a Test
 
-Autocomplete handlers take an `AutocompleteInteraction`, so use the `autocompleteInteractionTest` fixture from `test/fixtures/autocomplete-interaction.ts`. Create `src/slash-commands/lookup/index.test.ts`:
+Autocomplete handlers take an `AutocompleteInteraction`, so use the `autocompleteInteractionTest` fixture from `test/fixtures/autocomplete-interaction.ts`. Create `src/lookup/command.test.ts`:
 
 ```typescript
 import { describe, expect } from 'vitest';
 
-import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
-import command from './index';
+import { autocompleteInteractionTest } from '../../test/fixtures/autocomplete-interaction';
+import command from './command';
 
 describe('lookup autocomplete', () => {
   autocompleteInteractionTest('should filter services by the search term', async ({ interaction }) => {
@@ -129,4 +129,4 @@ describe('lookup autocomplete', () => {
 ## What's Next
 
 - [External API Integration](./05-external-api-integration.md)
-- The `referral` command (`src/slash-commands/referral/`) is the production example, with autocomplete wired to specific subcommands only
+- The `referral` command (`src/referral/`) is the production example, with autocomplete wired to specific subcommands only

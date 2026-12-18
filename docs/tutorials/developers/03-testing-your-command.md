@@ -10,13 +10,13 @@ Write tests for a slash command using the bot's testing infrastructure: mock Dis
 
 ## Part 1: Test a Simple Command
 
-Create a test file next to your command, e.g. `src/slash-commands/ping/index.test.ts`:
+Create a test file next to your command, e.g. `src/ping/command.test.ts`:
 
 ```typescript
 import { describe, expect } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { ping } from './index';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { ping } from './command';
 
 describe('ping', () => {
   chatInputCommandInteractionTest('should reply with Pong!', async ({ interaction }) => {
@@ -56,8 +56,8 @@ Database tests run against a real PostgreSQL container automatically. Seed test 
 ```typescript
 import { describe, expect } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './check';
 
 describe('kudos check', () => {
@@ -83,9 +83,9 @@ For commands that call external APIs, use [MSW](https://mswjs.io/) to intercept 
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { server } from '../../../test/mocks/msw/server';
-import { weather } from './index';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { server } from '../../test/mocks/msw/server';
+import { weather } from './command';
 
 describe('weather', () => {
   chatInputCommandInteractionTest('should display weather', async ({ interaction }) => {
@@ -130,7 +130,7 @@ describe('ping', () => {
 ## Part 5: Run the Tests
 
 ```bash
-pnpm test src/slash-commands/ping/index.test.ts
+pnpm test src/ping/command.test.ts
 ```
 
 You should see all tests pass. Try running the full suite:
@@ -141,6 +141,6 @@ pnpm test
 
 ## What's Next
 
-- [Testing Utilities](../../reference/07-testing-utilities.md) , full API reference for fixtures and seed helpers
-- [Testing Strategy](../../explanation/03-testing-strategy.md) ; design decisions behind the testing approach
-- [pnpm Scripts](../../reference/02-pnpm-scripts.md) ; all test-related scripts
+- [Testing Utilities](../../reference/07-testing-utilities.md): full API reference for fixtures and seed helpers
+- [Testing Strategy](../../explanation/03-testing-strategy.md): design decisions behind the testing approach
+- [pnpm Scripts](../../reference/02-pnpm-scripts.md): all test-related scripts

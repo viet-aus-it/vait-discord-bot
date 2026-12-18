@@ -2,7 +2,7 @@
 
 API reference for the command type system used to define slash commands, subcommands, and context menu commands.
 
-All interfaces are defined in `src/slash-commands/builder.ts` and `src/context-menu-commands/builder.ts`.
+All interfaces are defined in `src/shared/discord/slash-command.ts` and `src/shared/discord/context-menu-command.ts`.
 
 ## SlashCommand
 
@@ -22,7 +22,7 @@ interface SlashCommand {
 | `execute`      | `(interaction: ChatInputCommandInteraction) => Promise<void>`          | Yes      | Async handler called when the command is invoked                                              |
 | `autocomplete` | `(autocomplete: AutocompleteInteraction) => Promise<void>`             | No       | Handler for autocomplete suggestions                                                          |
 
-**File:** `src/slash-commands/builder.ts`
+**File:** `src/shared/discord/slash-command.ts`
 
 ## Subcommand
 
@@ -42,7 +42,7 @@ interface Subcommand {
 | `execute`      | `(interaction: ChatInputCommandInteraction) => Promise<void>` | Yes      | Async handler for the subcommand       |
 | `autocomplete` | `(autocomplete: AutocompleteInteraction) => Promise<void>`    | No       | Handler for autocomplete suggestions   |
 
-**File:** `src/slash-commands/builder.ts`
+**File:** `src/shared/discord/slash-command.ts`
 
 ## ContextMenuCommand
 
@@ -60,7 +60,7 @@ interface ContextMenuCommand {
 | `data`    | `ContextMenuCommandBuilder`                                     | Yes      | [discord.js](https://discord.js.org/) builder defining the context menu entry |
 | `execute` | `(interaction: ContextMenuCommandInteraction) => Promise<void>` | Yes      | Async handler for the context menu action                                     |
 
-**File:** `src/context-menu-commands/builder.ts`
+**File:** `src/shared/discord/context-menu-command.ts`
 
 ## Type Aliases
 
@@ -72,18 +72,18 @@ type ContextMenuCommandInteractionHandler = (interaction: ContextMenuCommandInte
 
 ## Registration
 
-Commands are registered in their respective index files:
+Commands are registered in `src/commands.ts`, which default-imports each `<slice>/command` and exports both lists:
 
-- **Slash commands:** `src/slash-commands/index.ts` (exports `commands: SlashCommand[]`)
-- **Context menu commands:** `src/context-menu-commands/index.ts` (exports `commands: ContextMenuCommand[]`)
+- **Slash commands:** `slashCommands: SlashCommand[]`
+- **Context menu commands:** `contextMenuCommands: ContextMenuCommand[]`
 
-Both arrays are consumed by `bin/main.ts` (global deployment in production) and the interaction processor (dispatch), and `pnpm run deploy:command` uses them to register guild commands with the [Discord API](https://discord.com/developers/docs/interactions/application-commands).
+`bin/main.ts` injects both arrays into the interaction processor for dispatch and uses them for global deployment in production, and `pnpm run deploy:command` uses them to register guild commands with the [Discord API](https://discord.com/developers/docs/interactions/application-commands).
 
 ## Handler Convention
 
 Top-level commands and subcommand modules use different shapes.
 
-### Top-level command (`index.ts`)
+### Top-level command (`command.ts`)
 
 Export the handler by name (`export const execute: SlashCommandHandler`, or a named handler such as `ask8Ball` for leaf commands), then default-export the `SlashCommand`. Tests import the named handler and call it directly, not `command.execute(interaction)`.
 
@@ -98,7 +98,7 @@ export default command;
 
 ### Subcommand module (one file per subcommand)
 
-Export the handler by name and default-export the `Subcommand`. The router `index.ts` imports the default object and dispatches by name. Subcommand tests import `{ execute }`.
+Export the handler by name and default-export the `Subcommand`. The router `command.ts` imports the default object and dispatches by name. Subcommand tests import `{ execute }`.
 
 ```typescript
 export const execute: SlashCommandHandler = async (interaction) => {

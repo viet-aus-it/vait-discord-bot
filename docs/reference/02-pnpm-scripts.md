@@ -46,6 +46,6 @@ All available scripts for the VAIT Discord Bot.
 
 ## Special
 
-| Script                     | Description                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm run build:referrals` | Scrape the OzBargain wiki and regenerate the referral list in `src/slash-commands/referral/generated` |
+| Script                     | Description                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm run build:referrals` | Scrape the OzBargain wiki and regenerate the referral list in `src/referral/generated` |

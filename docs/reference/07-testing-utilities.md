@@ -28,7 +28,7 @@ describe('reminder in', () => {
 **File:** `test/fixtures/chat-input-command-interaction.ts`
 
 ```typescript
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 
 chatInputCommandInteractionTest('description', async ({ interaction, message, thread, channel }) => {
   // interaction: DeepMockProxy<ChatInputCommandInteraction>
@@ -54,7 +54,7 @@ Test extension for context menu command interactions. Currently no test uses it.
 **File:** `test/fixtures/context-menu-command-interaction.ts`
 
 ```typescript
-import { contextMenuCommandTest } from '../../../test/fixtures/context-menu-command-interaction';
+import { contextMenuCommandTest } from '../../test/fixtures/context-menu-command-interaction';
 
 contextMenuCommandTest('description', async ({ interaction }) => {
   // interaction: DeepMockProxy<MessageContextMenuCommandInteraction>
@@ -72,7 +72,7 @@ Test extension for autocomplete interactions.
 **File:** `test/fixtures/autocomplete-interaction.ts`
 
 ```typescript
-import { autocompleteInteractionTest } from '../../../test/fixtures/autocomplete-interaction';
+import { autocompleteInteractionTest } from '../../test/fixtures/autocomplete-interaction';
 
 autocompleteInteractionTest('description', async ({ interaction }) => {
   // interaction: DeepMockProxy<AutocompleteInteraction>
@@ -119,9 +119,9 @@ The mock server starts before all tests, resets handlers after each test, and sh
 Use `server.use()` within a test to add one-off handlers:
 
 ```typescript
-import { http, HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 
-import { server } from '../../../test/mocks/msw/server';
+import { server } from '../../test/mocks/msw/server';
 
 server.use(
   http.get('https://api.example.com/data', () => {

@@ -10,12 +10,12 @@ Build a slash command that only members with a given Discord permission can see 
 
 ## Step 1: Create the Command with Default Permissions
 
-Create `src/slash-commands/announce/index.ts`:
+Create `src/announce/command.ts`:
 
 ```typescript
 import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 
 const data = new SlashCommandBuilder()
   .setName('announce')
@@ -43,10 +43,10 @@ Just flagging one caveat: server admins can override per-command permissions in 
 
 ## Step 2: Add a Runtime Check When Defaults Are Not Enough
 
-Add a runtime check only for rules that default permissions cannot express, or for destructive flows where you want a second line of defence. The project provides two helpers in `src/utils/permission.ts`, and both accept `GuildMember | null`:
+Add a runtime check only for rules that default permissions cannot express, or for destructive flows where you want a second line of defence. The project provides two helpers in `src/shared/discord/permission.ts`, and both accept `GuildMember | null`:
 
 ```typescript
-import { isAdmin, isModerator } from '../../utils/permission';
+import { isAdmin, isModerator } from '../shared/discord/permission';
 
 // Administrator permission
 isAdmin(interaction.inCachedGuild() ? interaction.member : null);
@@ -57,8 +57,8 @@ isModerator(interaction.inCachedGuild() ? interaction.member : null);
 
 Examples in the codebase:
 
-- `/rep set` (`src/slash-commands/reputation/set-reputation.ts`) allows `isAdmin || isModerator`, because a role named "moderator" is not a Discord permission
-- `/birthday-admin` (`src/slash-commands/birthday-admin/index.ts`) pairs `setDefaultMemberPermissions(Administrator)` with a runtime `isAdmin` check because its flows are destructive
+- `/rep set` (`src/reputation/set-reputation.ts`) allows `isAdmin || isModerator`, because a role named "moderator" is not a Discord permission
+- `/birthday-admin` (`src/birthday/admin/command.ts`) pairs `setDefaultMemberPermissions(Administrator)` with a runtime `isAdmin` check because its flows are destructive
 
 A runtime-checked handler looks like this:
 
@@ -74,16 +74,16 @@ export const announce: SlashCommandHandler = async (interaction) => {
 };
 ```
 
-This needs `MessageFlags` imported from `discord.js` and the helpers imported from `'../../utils/permission'`. If you keep the `ManageChannels` default permission alongside it, remember that a moderator without Manage Channels will never see the command, so align the two or drop the default permission for this variant.
+This needs `MessageFlags` imported from `discord.js` and the helpers imported from `'../shared/discord/permission'`. If you keep the `ManageChannels` default permission alongside it, remember that a moderator without Manage Channels will never see the command, so align the two or drop the default permission for this variant.
 
 ## Step 3: Register and Deploy
 
-Add to `src/slash-commands/index.ts`:
+Add to `src/commands.ts`:
 
 ```typescript
-import announce from './announce';
+import announce from './announce/command';
 
-export const commands: SlashCommand[] = [
+export const slashCommands: SlashCommand[] = [
   // ... existing commands
   announce,
 ];
@@ -101,14 +101,14 @@ Switch to an account without that permission (or remove the role temporarily). T
 
 ## Step 5: Write a Test
 
-Default permissions are enforced by Discord, so a unit test can only assert that the command declares them. Create `src/slash-commands/announce/index.test.ts`:
+Default permissions are enforced by Discord, so a unit test can only assert that the command declares them. Create `src/announce/command.test.ts`:
 
 ```typescript
 import { PermissionFlagsBits } from 'discord.js';
 import { describe, expect } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import command, { announce } from './index';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import command, { announce } from './command';
 
 describe('announce', () => {
   chatInputCommandInteractionTest('should declare ManageChannels as the default permission', () => {
@@ -125,7 +125,7 @@ describe('announce', () => {
 });
 ```
 
-If you added the runtime check from Step 2, test the denial path by mutating fields on the shared fixture's member, the way `src/slash-commands/birthday-admin/index.test.ts` does. Do not use `Object.defineProperty` on the fixture, it is a module-level singleton and the override can leak between tests:
+If you added the runtime check from Step 2, test the denial path by mutating fields on the shared fixture's member, the way `src/birthday/admin/command.test.ts` does. Do not use `Object.defineProperty` on the fixture, it is a module-level singleton and the override can leak between tests:
 
 ```typescript
 import type { GuildMember } from 'discord.js';
@@ -147,7 +147,7 @@ chatInputCommandInteractionTest('should reject members without permission', asyn
 Run:
 
 ```bash
-pnpm test src/slash-commands/announce/
+pnpm test src/announce/
 ```
 
 You should see the test pass.

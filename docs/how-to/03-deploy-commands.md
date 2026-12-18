@@ -8,21 +8,19 @@ Ensure your `.env` file has `GUILD_ID`, `TOKEN`, and `CLIENT_ID` filled in.
 
 ## Register Your Commands
 
-Add your commands to the appropriate index file:
+Create your command as `src/your-command/command.ts`, then add it to `src/commands.ts`:
 
 ```ts
-// src/slash-commands/index.ts
-import yourCommand from './your-command';
+// src/commands.ts
+import yourCommand from './your-command/command';
 
-export const commands: SlashCommand[] = [yourCommand];
+export const slashCommands: SlashCommand[] = [
+  // ... existing commands
+  yourCommand,
+];
 ```
 
-```ts
-// src/context-menu-commands/index.ts
-import yourCommand from './your-command';
-
-export const commands: ContextMenuCommand[] = [yourCommand];
-```
+Context menu commands go in `contextMenuCommands` in the same file.
 
 Then run:
 

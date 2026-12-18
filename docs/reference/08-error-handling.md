@@ -4,10 +4,13 @@ Error handling APIs and conventions used in the VAIT Discord Bot.
 
 ## Result Types
 
-Functions throw on failure. Callers wrap the promise with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts) and branch on the result. The `Ok()` and `Err()` constructors are not used in this codebase.
+Errors are handled with [oxide.ts](https://www.npmjs.com/package/oxide.ts). Both styles are encouraged:
+
+- Wrap a promise that may throw with `Result.safe(...)` and branch on the result
+- Return `Ok(value)` or `Err(error)` explicitly from a function typed `Result<T, Error>`
 
 ```typescript
-import { Result } from 'oxide.ts';
+import { Err, Ok, Result } from 'oxide.ts';
 ```
 
 ### Result API
@@ -15,13 +18,17 @@ import { Result } from 'oxide.ts';
 | Method                   | Description                                         |
 | ------------------------ | --------------------------------------------------- |
 | `Result.safe(promise)`   | Awaits the promise and captures a throw as an `Err` |
+| `Ok(value)`              | Builds a successful result                          |
+| `Err(error)`             | Builds a failed result                              |
 | `result.isOk()`          | Returns `true` if the result is Ok                  |
 | `result.isErr()`         | Returns `true` if the result is Err                 |
 | `result.unwrap()`        | Extract the Ok value (throws if Err)                |
 | `result.unwrapErr()`     | Extract the Err value (throws if Ok)                |
 | `result.unwrapOr(value)` | Extract the Ok value, or the fallback if Err        |
 
-### Example
+### Examples
+
+Wrapping a throwing promise with `Result.safe`:
 
 ```typescript
 const fetchData = async (id: string): Promise<Data> => {
@@ -36,12 +43,30 @@ if (op.isErr()) {
 const data = op.unwrap();
 ```
 
-## Logger
-
-Errors are logged via [Winston](https://www.npmjs.com/package/winston) using `src/utils/logger.ts`.
+Returning `Ok`/`Err` explicitly:
 
 ```typescript
-import { logger } from '../../utils/logger';
+const parseDelay = (input: string): Result<number, Error> => {
+  const ms = Number(input);
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return Err(new Error(`Invalid delay: ${input}`));
+  }
+  return Ok(ms);
+};
+
+const delay = parseDelay('5000');
+if (delay.isErr()) {
+  // handle delay.unwrapErr()
+  return;
+}
+```
+
+## Logger
+
+Errors are logged via [Winston](https://www.npmjs.com/package/winston) using `src/shared/telemetry/logger.ts`.
+
+```typescript
+import { logger } from '../shared/telemetry/logger';
 ```
 
 ### Log Methods
@@ -62,13 +87,13 @@ import { logger } from '../../utils/logger';
 
 The logger has no Axiom transport. Logs and traces reach [Axiom](https://axiom.co/) through the OTLP exporters configured in `bin/telemetry.ts`. See [Telemetry](./09-telemetry.md).
 
-## No try/catch/finally
+## No try/catch/finally or promise chains
 
-Functions throw and callers wrap the promise with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts), then branch on `isErr()`. The codebase does not use `try`/`catch`/`finally`, with one exception.
+Use [oxide.ts](https://www.npmjs.com/package/oxide.ts) instead: wrap throwing promises with `Result.safe`, or return `Ok()`/`Err()` explicitly, then branch on `isErr()`. Avoid `try`/`catch`/`finally` and raw promise chains (`.then()`/`.catch()`). There is one exception.
 
 ### The auto-dismiss exception
 
-`src/utils/auto-dismiss.ts` schedules a detached, unref'd timer that deletes an interaction reply after a delay. It keeps a `try`/`catch`/`finally` because:
+`src/shared/discord/auto-dismiss.ts` schedules a detached, unref'd timer that deletes an interaction reply after a delay. It keeps a `try`/`catch`/`finally` because:
 
 - The span opened in the timer callback must be ended whatever the outcome, and the `finally` guarantees `span.end()` runs on every path, including the early return.
 - The `catch` inspects the original error to treat Discord's `UnknownMessage` (the reply was already dismissed) as a silent no-op, and otherwise records a span error and logs a warning.
@@ -98,12 +123,12 @@ Handlers that can fail follow one shape:
 
 ## Span Error Recording
 
-When a command handler catches an error internally (via `Result.safe`), it must record the error on the active OTel span so it appears in traces. Use `recordSpanError` from `src/utils/tracer.ts` before logging.
+When a command handler catches an error internally (via `Result.safe`), it must record the error on the active OTel span so it appears in traces. Use `recordSpanError` from `src/shared/telemetry/tracer.ts` before logging.
 
 ```typescript
 import { MessageFlags } from 'discord.js';
 
-import { recordSpanError } from '../../utils/tracer';
+import { recordSpanError } from '../shared/telemetry/tracer';
 
 if (op.isErr()) {
   recordSpanError(op.unwrapErr(), 'err-command-action-failed');
@@ -113,7 +138,7 @@ if (op.isErr()) {
 }
 ```
 
-Error slugs inside handlers follow `err-<command>-<action>-failed` (e.g., `err-reminder-in-failed`, `err-referral-delete-failed`). `src/utils/interaction-processor.ts` emits dynamic slugs when a handler throws out of `execute` or `autocomplete`: `err-command-<name>-failed`, `err-contextmenu-<name>-failed` and `err-autocomplete-<name>-failed`. A few older slugs (`err-keyword-processing-failed`, `err-fetch-message-failed`) do not follow the pattern. See [Telemetry](./09-telemetry.md) for the full attribute reference.
+Error slugs inside handlers follow `err-<command>-<action>-failed` (e.g., `err-reminder-in-failed`, `err-referral-delete-failed`). `src/shared/discord/interaction-processor.ts` emits dynamic slugs when a handler throws out of `execute` or `autocomplete`: `err-command-<name>-failed`, `err-contextmenu-<name>-failed` and `err-autocomplete-<name>-failed`. A few older slugs (`err-keyword-processing-failed`, `err-fetch-message-failed`) do not follow the pattern. See [Telemetry](./09-telemetry.md) for the full attribute reference.
 
 ### Business conditions are not errors
 
@@ -127,7 +152,7 @@ Uncaught exceptions and unhandled rejections are recorded as fatal spans (`fatal
 
 ## Pre-boot Env Failure
 
-`loadEnv()` runs at module scope of `bin/telemetry.ts` and `src/utils/logger.ts` before the fatal handlers exist. If env validation fails there, the process dies during import and only the `console.error` in `src/utils/load-env.ts` reaches stderr. This is intentional and the only pre-boot mechanism: do not try to route it through `uncaughtException` handlers or OTel, they are not registered yet.
+`loadEnv()` runs at module scope of `bin/telemetry.ts` and `src/shared/telemetry/logger.ts` before the fatal handlers exist. If env validation fails there, the process dies during import and only the `console.error` in `src/shared/lib/load-env.ts` reaches stderr. This is intentional and the only pre-boot mechanism: do not try to route it through `uncaughtException` handlers or OTel, they are not registered yet.
 
 ## Discord Error Replies
 

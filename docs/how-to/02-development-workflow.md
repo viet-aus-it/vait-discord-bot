@@ -15,7 +15,7 @@ Use a short, descriptive name with a prefix such as `feature/`, `fix/`, `docs/` 
 ## Make Commits
 
 ```bash
-git add src/slash-commands/your-command/
+git add src/your-command/
 git commit -m "feat: add referral link command"
 ```
 

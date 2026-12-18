@@ -11,7 +11,7 @@
 
 > See also: [`docs/reference/08-error-handling.md`](../../docs/reference/08-error-handling.md)
 
-- **Use Result.safe**: Functions throw; callers wrap the promise with `Result.safe` from oxide.ts and branch on `isErr()`. No try/catch/finally anywhere in `src/` or `bin/`, with one documented exception: `src/utils/auto-dismiss.ts`, where `span.end()` must run after a fire-and-forget timer callback whatever the outcome and errors are never surfaced to a user. Process-level handlers in `bin/main.ts` (`uncaughtException`, `unhandledRejection`, `SIGTERM`) are event listeners, not try/catch. No `Ok()`/`Err()` constructors.
+- **Use oxide.ts Results**: Either wrap a throwing promise with `Result.safe` from oxide.ts or return `Ok()`/`Err()` explicitly (both encouraged), and branch on `isErr()`. Avoid raw promise chains (`.then()`/`.catch()`). No try/catch/finally anywhere in `src/` or `bin/`, with one documented exception: `src/shared/discord/auto-dismiss.ts`, where `span.end()` must run after a fire-and-forget timer callback whatever the outcome and errors are never surfaced to a user. Process-level handlers in `bin/main.ts` (`uncaughtException`, `unhandledRejection`, `SIGTERM`) are event listeners, not try/catch.
 - **Record span errors**: Use `recordSpanError` to attach errors to OTel spans
 - **Log errors**: Log real failures with the winston logger at `error`, paired with `recordSpanError`. Business conditions (not found, expired, not configured) use `warn`/`info` with no error span
 - **User feedback**: Every user-facing failure reply is ephemeral (`flags: MessageFlags.Ephemeral`) and generic, so internals are not leaked. Informational empty states stay public. One exception: after a public `deferReply()` the ephemeral state is fixed at defer time, so the error is a public `editReply(text)` with a generic message (never raw error text). Used by aoc-leaderboard, quote-of-the-day and xkcd. Handlers needing private errors must `deferReply({ flags: MessageFlags.Ephemeral })` up front, which makes the success reply ephemeral too
@@ -43,7 +43,7 @@ When evaluating technical choices, consider:
 
 ## Code Review & Analysis Approach
 
-- **Command structure**: Follow existing patterns in `/src/slash-commands/`
+- **Command structure**: Follow existing patterns in `/src/`
 - **Type safety**: Ensure strict TypeScript compliance
 - **Error handling**: Check for proper Result type usage and error logging
 - **Testing**: Verify tests exist and cover edge cases
