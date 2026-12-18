@@ -90,6 +90,12 @@ Handlers that can fail follow one shape:
 - On `isErr()`, record the span error and log it as a pair, then reply with a generic ephemeral message and return
 - Business conditions (not found, expired, not configured) are not failures: log at `warn`/`info`, create no error span, and reply as appropriate for the condition
 
+### Expected outcomes vs failures
+
+- Return a plain value (for example `undefined` for "no such comic") for expected outcomes. Throw a plain `Error` only for real failures.
+- Do not define custom `Error` subclasses or branch on `instanceof` for our own types.
+- Wrap each fallible step in its own `Result.safe` when the handler needs to know which step failed. The call site identifies the stage, and `error.name` (`TimeoutError`, `ZodError`, `HTTPError`) distinguishes the kind.
+
 ## Span Error Recording
 
 When a command handler catches an error internally (via `Result.safe`), it must record the error on the active OTel span so it appears in traces. Use `recordSpanError` from `src/utils/tracer.ts` before logging.
