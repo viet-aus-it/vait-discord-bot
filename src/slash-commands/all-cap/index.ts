@@ -14,13 +14,7 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild);
 
 function generateAllCapText(message: string) {
-  return message
-    .trim()
-    .toUpperCase()
-    .split('')
-    .reduce((outputText, character) => {
-      return `${outputText + character} `;
-    }, '');
+  return message.trim().toUpperCase().split('').join(' ');
 }
 
 export const allCapExpandText: SlashCommandHandler = async (interaction) => {
