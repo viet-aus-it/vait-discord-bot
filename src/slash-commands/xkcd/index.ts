@@ -16,15 +16,15 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild)
   .addIntegerOption((option) => option.setName('number').setDescription('Comic number').setMinValue(1));
 
-function limitText(text: string, limit: number) {
+const limitText = (text: string, limit: number) => {
   return text.length > limit ? `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, '')}…` : text;
-}
+};
 
-function missingComicMessage(requested: number | null): string {
+const missingComicMessage = (requested: number | null): string => {
   if (requested === MISSING_COMIC) return `XKCD #${MISSING_COMIC} does not exist.`;
   if (requested === null) return 'I couldn’t load an XKCD comic. Try again shortly.';
   return `I couldn't find XKCD #${requested}.`;
-}
+};
 
 export const xkcd: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();

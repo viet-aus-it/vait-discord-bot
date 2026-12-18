@@ -36,14 +36,14 @@ const xkcdApi = wretch(XKCD_URL).customError((error) => {
   return error;
 });
 
-function fetchComicResponse(number?: number) {
+const fetchComicResponse = (number?: number) => {
   const path = number === undefined ? 'info.0.json' : `${number}/info.0.json`;
   const request = xkcdApi.options({ signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).get(path);
 
   return number === undefined ? request.res() : request.notFound(({ response }) => response).res();
-}
+};
 
-async function getLatestNumber() {
+const getLatestNumber = async () => {
   if (latestComic && Date.now() < latestComic.expiresAt) return latestComic.number;
 
   const response = await fetchComicResponse();
@@ -51,16 +51,16 @@ async function getLatestNumber() {
   latestComic = { number: num, expiresAt: Date.now() + LATEST_CACHE_TTL_MS };
 
   return num;
-}
+};
 
-function randomComicNumber(latest: number) {
+const randomComicNumber = (latest: number) => {
   const pick = getRandomIntInclusive(1, latest >= MISSING_COMIC ? latest - 1 : latest);
 
   return pick >= MISSING_COMIC ? pick + 1 : pick;
-}
+};
 
 // undefined means "no such comic", a normal outcome; anything thrown is a real failure.
-export async function fetchComic(requested: number | null): Promise<Comic | undefined> {
+export const fetchComic = async (requested: number | null): Promise<Comic | undefined> => {
   if (requested !== null && (!comicNumber.safeParse(requested).success || requested === MISSING_COMIC)) return undefined;
 
   const number = requested ?? randomComicNumber(await getLatestNumber());
@@ -72,4 +72,4 @@ export async function fetchComic(requested: number | null): Promise<Comic | unde
   if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
 
   return comic;
-}
+};

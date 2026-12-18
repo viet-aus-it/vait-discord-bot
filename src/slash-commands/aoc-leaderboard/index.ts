@@ -16,7 +16,7 @@ const data = new SlashCommandBuilder()
   .setDescription("Fetch advent of code leaderboard. Will get current year, or the previous one if it isn't Dec yet.")
   .setContexts(InteractionContextType.Guild);
 
-export function getAocYear(): number {
+export const getAocYear = (): number => {
   const DECEMBER = 11;
   const date = new Date();
   const month = date.getMonth();
@@ -26,9 +26,9 @@ export function getAocYear(): number {
   }
 
   return year;
-}
+};
 
-export function formatLeaderboard({ result: leaderboard, updatedAt }: { result: unknown; updatedAt: string | Date }): string {
+export const formatLeaderboard = ({ result: leaderboard, updatedAt }: { result: unknown; updatedAt: string | Date }): string => {
   const memberScores = Object.values((leaderboard as AocLeaderboardSchema).members)
     .sort((prev, next) => next.local_score - prev.local_score)
     .slice(0, DEFAULT_LEADERBOARD);
@@ -51,7 +51,7 @@ ${board}
 
 Last updated at: ${timestamp}
 \`\`\``;
-}
+};
 
 export const execute: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();

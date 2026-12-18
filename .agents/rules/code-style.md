@@ -15,6 +15,7 @@
 - **Types**: Prefer explicit types, avoid `any` (use sparingly when absolutely necessary)
 - **Strict mode**: Enabled (`strict: true` in tsconfig)
 - **Type inference**: Let TypeScript infer when obvious, be explicit when clarity is needed
+- **Functions**: Declare as arrow consts (`export const getUser = async (id: string) => {...}`), enforced by oxlint `eslint/func-style: expression`. No exceptions today. If the language genuinely needs a declaration (overloads, generators), add `// oxlint-disable-next-line eslint/func-style -- <why>`
 
 ## Naming Conventions
 

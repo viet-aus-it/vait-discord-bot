@@ -5,6 +5,7 @@
   },
   "rules": {
     "typescript/no-explicit-any": "error",
+    "eslint/func-style": ["error", "expression"],
     "eslint/no-empty-pattern": "off",
     "typescript/no-non-null-assertion": "off"
   },

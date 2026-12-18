@@ -8,7 +8,7 @@ const consoleTransport = new winston.transports.Console();
 const prodFormat = winston.format.combine(winston.format.timestamp(), winston.format.errors({ stack: true }), winston.format.json());
 const devFormat = winston.format.combine(winston.format.timestamp(), winston.format.errors({ stack: true }), winston.format.prettyPrint({ colorize: true }));
 
-function getLoggerOptions(): winston.LoggerOptions {
+const getLoggerOptions = (): winston.LoggerOptions => {
   if (env.NODE_ENV !== 'production') {
     return {
       level: 'debug',
@@ -27,6 +27,6 @@ function getLoggerOptions(): winston.LoggerOptions {
     rejectionHandlers: [consoleTransport],
     format: prodFormat,
   };
-}
+};
 
 export const logger = winston.createLogger(getLoggerOptions());
