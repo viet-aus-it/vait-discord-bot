@@ -12,7 +12,7 @@ export const data = new SlashCommandSubcommandBuilder().setName('list').setDescr
 
 export const MAX_REFERRAL_CODE_LENGTH = 36;
 
-export const buildReferralList = (referrals: ReferralCodeSelect[]) => {
+export function buildReferralList(referrals: ReferralCodeSelect[]) {
   const serviceLength = Math.max(...referrals.map((referral) => referral.service.length), 'service'.length);
   let codeLength = Math.max(...referrals.map((referral) => referral.code.length), 'code'.length);
   codeLength = Math.min(codeLength, MAX_REFERRAL_CODE_LENGTH);
@@ -28,7 +28,7 @@ export const buildReferralList = (referrals: ReferralCodeSelect[]) => {
     const paddedExpiry = formattedExpiry.padEnd(expiryLength, ' ');
     return `${accum}| ${paddedService} | ${paddedCode} | ${paddedExpiry} |\n`;
   }, header);
-};
+}
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const userId = interaction.user.id;

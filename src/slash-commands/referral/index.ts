@@ -13,7 +13,7 @@ import referralUpdate from './referral-update';
 const subcommandsWithoutAutocomplete: Subcommand[] = [referralNew, referralRandom, referralUpdate, referralDelete];
 const subcommands = subcommandsWithoutAutocomplete.concat([referralList]);
 
-const getData = () => {
+function getData() {
   const data = new SlashCommandBuilder()
     .setName('referral')
     .setDescription('Get referral code or link for services')
@@ -25,7 +25,7 @@ const getData = () => {
     .setContexts(InteractionContextType.Guild);
 
   return data;
-};
+}
 
 const autocomplete: AutocompleteHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);

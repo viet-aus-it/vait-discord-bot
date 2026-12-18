@@ -9,8 +9,8 @@ const options = services.map((service) => ({
   value: service,
 }));
 
-export const searchServices = (term: string) => {
+export function searchServices(term: string) {
   const cleanedTerm = term?.trim().toLowerCase();
 
   return options.filter((service) => (cleanedTerm ? service.name.includes(cleanedTerm) : true)).slice(0, 25);
-};
+}

@@ -8,7 +8,7 @@ type ParseDateSuccess = ['SUCCESS', Date];
 
 type ParseDatePayload = ParseDateSuccess | ParseInvalidDateError | ParseExpiredDateError;
 
-export const parseDate = (date: string): ParseDatePayload => {
+export function parseDate(date: string): ParseDatePayload {
   const parsedDate = parse(date, DAY_MONTH_YEAR_FORMAT, new Date());
 
   if (!isValid(parsedDate)) return ['INVALID_DATE'];
@@ -18,4 +18,4 @@ export const parseDate = (date: string): ParseDatePayload => {
   }
 
   return ['SUCCESS', parsedDate];
-};
+}
