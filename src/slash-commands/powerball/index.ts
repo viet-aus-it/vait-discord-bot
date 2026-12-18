@@ -14,23 +14,25 @@ const MIN_POWER_BALL_NUMBER = 1;
 const MAX_POWER_BALL_NUMBER = 35;
 const MAX_POWER_HIT_NUMBER = 20;
 
-const padNumber = (num: number) => num.toString(10).padStart(2, '0');
+function padNumber(num: number) {
+  return num.toString(10).padStart(2, '0');
+}
 
-const getMainNumbers = () => {
+function getMainNumbers() {
   return Array(7)
     .fill(0)
     .reduce((accumulator, _value, index) => {
       const number = getUniqueRandomIntInclusive(accumulator, MIN_POWER_BALL_NUMBER, MAX_POWER_BALL_NUMBER);
       return `${accumulator}${index > 0 ? ' ' : ''}${padNumber(number)}`;
     }, '');
-};
+}
 
-const getPowerballNumber = () => {
+function getPowerballNumber() {
   const number = getRandomIntInclusive(MIN_POWER_BALL_NUMBER, MAX_POWER_HIT_NUMBER);
   return padNumber(number);
-};
+}
 
-const getPowerBallGame = (count: number) => {
+function getPowerBallGame(count: number) {
   const games = Array(count)
     .fill(undefined)
     .reduce<string>((accumulator, _value, index) => {
@@ -39,7 +41,7 @@ const getPowerBallGame = (count: number) => {
     }, '');
 
   return `\`\`\`${games}\`\`\``;
-};
+}
 
 export const powerball: SlashCommandHandler = async (interaction) => {
   logger.info(`[powerball]: ${interaction.user.tag} is getting some Powerball numbers.`);
