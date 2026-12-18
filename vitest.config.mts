@@ -8,7 +8,15 @@ export default defineConfig({
       provider: 'v8',
       clean: true,
       include: ['src/**/*.ts'],
-      exclude: ['**/generated/**', 'src/utils/random.*', 'src/config.ts', 'src/deploy-command.ts', 'src/clients/**.ts', 'src/*-commands/index.ts'],
+      exclude: [
+        '**/generated/**',
+        'src/shared/lib/random.*',
+        'src/config.ts',
+        'src/shared/discord/deploy-command.ts',
+        'src/shared/db/**.ts',
+        'src/shared/discord/client.ts',
+        'src/*-commands/index.ts',
+      ],
     },
     env: {
       TOKEN: 'test-token',

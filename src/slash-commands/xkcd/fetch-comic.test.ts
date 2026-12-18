@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 import { server } from '../../../test/mocks/msw/server';
 import { xkcdComic as comic } from '../../../test/mocks/msw/xkcd-handlers';
-import { disconnectDb } from '../../clients/db';
+import { disconnectDb } from '../../shared/db';
 import { XKCD_URL } from './fetch-comic';
 
 const LATEST_URL = `${XKCD_URL}info.0.json`;
@@ -13,13 +13,13 @@ const HOUR_MS = 60 * 60 * 1000;
 
 describe('fetch-comic', () => {
   let fetchComic: typeof import('./fetch-comic').fetchComic;
-  let random: typeof import('../../utils/random');
+  let random: typeof import('../../shared/lib/random');
 
   beforeEach(async () => {
     vi.setSystemTime(FIXED_DATE);
     vi.resetModules();
     ({ fetchComic } = await import('./fetch-comic'));
-    random = await import('../../utils/random');
+    random = await import('../../shared/lib/random');
   });
 
   // Close the original test pool before shared teardown imports the reset module.

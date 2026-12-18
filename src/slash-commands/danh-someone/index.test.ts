@@ -4,9 +4,9 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { danhSomeone } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { getRandomBoolean, getRandomIntInclusive } from '../../utils/random';
+import { getRandomBoolean, getRandomIntInclusive } from '../../shared/lib/random';
 
-vi.mock('../../utils/random');
+vi.mock('../../shared/lib/random');
 const mockRandomInt = vi.mocked(getRandomIntInclusive);
 const mockRandomBoolean = vi.mocked(getRandomBoolean);
 

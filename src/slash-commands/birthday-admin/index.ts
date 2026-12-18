@@ -1,11 +1,11 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { autoDismiss } from '../../utils/auto-dismiss';
-import { logger } from '../../utils/logger';
-import { isAdmin } from '../../utils/permission';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import { autoDismiss } from '../../shared/discord/auto-dismiss';
+import { isAdmin } from '../../shared/discord/permission';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import clearChannelCommand from './clear-channel';
 import previewCommand from './preview';
 import removeCommand from './remove';

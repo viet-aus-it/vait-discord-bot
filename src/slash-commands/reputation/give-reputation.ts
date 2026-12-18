@@ -1,10 +1,11 @@
 import { type Message, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler, Subcommand } from '../builder';
-import { getOrCreateUser, updateRep } from './utils';
+import { getOrCreateUser } from '../../member';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import { updateRep } from './utils';
 
 const plusRep = async (fromUserId: string, toUserId: string) => {
   const author = await getOrCreateUser(fromUserId);

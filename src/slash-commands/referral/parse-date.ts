@@ -1,6 +1,6 @@
 import { isAfter, isEqual, isValid, parse } from 'date-fns';
 
-import { DAY_MONTH_YEAR_FORMAT } from '../../utils/date';
+import { DAY_MONTH_YEAR_FORMAT } from '../../shared/lib/date';
 
 type ParseInvalidDateError = ['INVALID_DATE'];
 type ParseExpiredDateError = ['EXPIRED_DATE'];

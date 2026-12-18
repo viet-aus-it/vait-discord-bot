@@ -2,17 +2,17 @@ import { context, ROOT_CONTEXT } from '@opentelemetry/api';
 import { Events } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getDiscordClient } from '../src/clients';
 import { getConfigs } from '../src/config';
 import { commands as contextMenuCommandList } from '../src/context-menu-commands';
-import { type DiscordRequestConfig, deployGlobalCommands } from '../src/deploy-command';
+import { getDiscordClient } from '../src/shared/discord/client';
+import { type DiscordRequestConfig, deployGlobalCommands } from '../src/shared/discord/deploy-command';
+import { processInteraction } from '../src/shared/discord/interaction-processor';
+import { processMessage } from '../src/shared/discord/message-processor';
+import { type ConfigSchema, loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes, tracer } from '../src/shared/telemetry/tracer';
 import { commands as slashCommandList } from '../src/slash-commands';
 import { loadHoneypotChannels } from '../src/utils/honeypot-handler';
-import { processInteraction } from '../src/utils/interaction-processor';
-import { type ConfigSchema, loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
-import { processMessage } from '../src/utils/message-processor';
-import { recordSpanError, setSpanAttributes, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
 const handleDeployCommands = async ({ token, clientId }: Omit<DiscordRequestConfig, 'guildId'>) => {

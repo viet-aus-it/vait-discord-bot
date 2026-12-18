@@ -3,10 +3,10 @@ import type { Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 import { Result } from 'oxide.ts';
 
-import { getDbClient } from '../../clients/db';
-import { birthday } from '../../clients/db/schema/schema';
-import { addCalendarDays } from '../../utils/date';
-import { getOrCreateUser } from '../reputation/utils';
+import { getOrCreateUser } from '../../member';
+import { getDbClient } from '../../shared/db';
+import { birthday } from '../../shared/db/schema/schema';
+import { addCalendarDays } from '../../shared/lib/date';
 
 export const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-AU', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, index, 1))

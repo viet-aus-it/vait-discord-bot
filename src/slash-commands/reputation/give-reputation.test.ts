@@ -3,8 +3,8 @@ import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import * as member from '../../member';
 import { execute, thankUserInMessage } from './give-reputation';
-import * as utils from './utils';
 
 describe('rep give', () => {
   describe('Thank user in a message', () => {
@@ -121,7 +121,7 @@ describe('rep give', () => {
       const mockUser = Object.assign(mockDeep<User>(), { id: '1', bot: false });
       interaction.member!.user.id = '0';
       interaction.options.getUser.mockReturnValueOnce(mockUser);
-      vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+      vi.spyOn(member, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
 
       await execute(interaction);
 

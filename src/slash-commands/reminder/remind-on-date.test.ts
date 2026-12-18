@@ -4,7 +4,7 @@ import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
-import { convertDateToEpoch } from '../../utils/date';
+import { convertDateToEpoch } from '../../shared/lib/date';
 import { execute } from './remind-on-date';
 import * as utils from './utils';
 

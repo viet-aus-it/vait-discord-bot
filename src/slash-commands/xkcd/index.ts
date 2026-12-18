@@ -1,9 +1,9 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import { fetchComic, MISSING_COMIC, XKCD_URL } from './fetch-comic';
 
 const EMBED_TITLE_LIMIT = 256;

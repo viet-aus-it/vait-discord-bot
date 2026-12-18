@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { getDbClient } from '../../clients/db';
-import { birthday, user } from '../../clients/db/schema/schema';
-import { sydney } from '../../utils/date';
+import { getDbClient } from '../../shared/db';
+import { birthday, user } from '../../shared/db/schema/schema';
+import { sydney } from '../../shared/lib/date';
 import { execute } from './upcoming';
 
 describe('birthday upcoming', () => {

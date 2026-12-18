@@ -5,12 +5,12 @@ import command, { xkcd } from '.';
 import { commands } from '..';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { xkcdComic } from '../../../test/mocks/msw/xkcd-handlers';
-import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError } from '../../shared/telemetry/tracer';
 import { fetchComic } from './fetch-comic';
 
 vi.mock('./fetch-comic', { spy: true });
-vi.mock('../../utils/tracer', { spy: true });
+vi.mock('../../shared/telemetry/tracer', { spy: true });
 
 describe('xkcd', () => {
   beforeEach(() => {

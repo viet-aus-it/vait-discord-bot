@@ -1,9 +1,9 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError } from '../../shared/telemetry/tracer';
 import { fetchQuote } from './fetch-quote';
 
 const data = new SlashCommandBuilder().setName('qotd').setDescription('Get Quote of the Day').setContexts(InteractionContextType.Guild);

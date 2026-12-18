@@ -1,9 +1,9 @@
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler, Subcommand } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import { removeAutobumpThread } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()

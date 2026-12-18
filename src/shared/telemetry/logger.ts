@@ -1,6 +1,6 @@
 import winston from 'winston';
 
-import { loadEnv } from './load-env';
+import { loadEnv } from '../lib/load-env';
 
 const env = loadEnv();
 

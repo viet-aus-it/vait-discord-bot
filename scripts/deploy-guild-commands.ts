@@ -1,10 +1,10 @@
 import { Result } from 'oxide.ts';
 
 import { commands as contextMenuCommandList } from '../src/context-menu-commands';
-import { deployGuildCommands } from '../src/deploy-command';
+import { deployGuildCommands } from '../src/shared/discord/deploy-command';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
 import { commands as slashCommandList } from '../src/slash-commands';
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
 
 const deploy = async () => {
   const env = loadEnv();
