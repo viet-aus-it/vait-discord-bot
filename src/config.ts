@@ -1,8 +1,13 @@
+import { getHoneypotChannelId, handleHoneypotTrigger } from './moderation/honeypot';
 import { thankUserInMessage } from './reputation/give-reputation';
 import type { CommandConfig } from './shared/discord/message-processor';
 
 export const getConfigs = (): CommandConfig => {
   return {
+    honeypot: {
+      getChannelId: getHoneypotChannelId,
+      handleTrigger: handleHoneypotTrigger,
+    },
     keywordMatchCommands: [
       {
         matchers: [

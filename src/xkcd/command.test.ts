@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { xkcdComic } from '../../test/mocks/msw/xkcd-handlers';
+import { slashCommands as commands } from '../commands';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError } from '../shared/telemetry/tracer';
-import { commands } from '../slash-commands';
 import command, { xkcd } from './command';
 import { fetchComic } from './fetch-comic';
 

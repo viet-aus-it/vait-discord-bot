@@ -12,7 +12,7 @@ import { describe, expect } from 'vitest';
 import { type DeepMockProxy, mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import { execute } from './moderate-users';
+import { execute } from './command';
 
 describe('removeuserbyrole', () => {
   chatInputCommandInteractionTest('should reply with an error message if the command is not executed in a thread', async ({ interaction }) => {
