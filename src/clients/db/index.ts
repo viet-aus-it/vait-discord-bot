@@ -5,19 +5,19 @@ import { relations } from './schema/relations';
 
 let db: ReturnType<typeof createDb> | undefined;
 
-function createDb() {
+const createDb = () => {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   return drizzle({ client: pool, relations });
-}
+};
 
-export function getDbClient() {
+export const getDbClient = () => {
   if (!db) db = createDb();
   return db;
-}
+};
 
-export async function disconnectDb() {
+export const disconnectDb = async () => {
   if (db) {
     await db.$client.end();
     db = undefined;
   }
-}
+};

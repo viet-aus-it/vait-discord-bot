@@ -11,7 +11,7 @@ import { processBirthdayGuild } from './announcements';
 import { execute } from './index';
 import { saveBirthday } from './utils';
 
-function announcementGuild(guildId: string, guild = mockDeep<Guild>()) {
+const announcementGuild = (guildId: string, guild = mockDeep<Guild>()) => {
   guild.id = guildId;
   const channel = mockDeep<TextChannel>();
   channel.id = 'birthday-channel';
@@ -25,7 +25,7 @@ function announcementGuild(guildId: string, guild = mockDeep<Guild>()) {
   );
   vi.mocked<(id: string) => Promise<GuildBasedChannel | null>>(guild.channels.fetch).mockResolvedValue(channel);
   return { guild, channel };
-}
+};
 
 describe('birthday processor', () => {
   it('retries failed delivery and skips processed dates unless forced', async () => {

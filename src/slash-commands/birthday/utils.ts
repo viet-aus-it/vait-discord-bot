@@ -15,7 +15,7 @@ export const months = Array.from({ length: 12 }, (_, index) =>
 const leap = (year: number) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 const monthLength = (month: number, year: number) => (month === 2 ? (leap(year) ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31);
 
-export function parseBirthday(dayText: string, monthText: string, yearText: string, showAge: boolean, today: string) {
+export const parseBirthday = (dayText: string, monthText: string, yearText: string, showAge: boolean, today: string) => {
   const day = Number(dayText);
   const month = Number(monthText);
   const birthYear = yearText === '' ? null : Number(yearText);
@@ -31,7 +31,7 @@ export function parseBirthday(dayText: string, monthText: string, yearText: stri
   if (birthYear !== null && date > today) return 'Your birthday cannot be in the future.';
 
   return { day, month, birthYear, showAge };
-}
+};
 
 type Birthday = typeof birthday.$inferSelect;
 export const describeBirthday = ({ day, month, birthYear, showAge }: Birthday) =>
@@ -40,7 +40,7 @@ export const describeBirthday = ({ day, month, birthYear, showAge }: Birthday) =
 export const getBirthday = (guildId: string, userId: string) => getDbClient().query.birthday.findFirst({ where: { guildId, userId } });
 export const listBirthdays = (guildId: string) => getDbClient().query.birthday.findMany({ where: { guildId }, orderBy: { userId: 'asc' } });
 
-export async function saveBirthday(guildId: string, userId: string, data: Pick<Birthday, 'day' | 'month' | 'birthYear' | 'showAge'>) {
+export const saveBirthday = async (guildId: string, userId: string, data: Pick<Birthday, 'day' | 'month' | 'birthYear' | 'showAge'>) => {
   await getOrCreateUser(userId);
 
   const [row] = await getDbClient()
@@ -50,32 +50,32 @@ export async function saveBirthday(guildId: string, userId: string, data: Pick<B
     .returning();
 
   return row;
-}
+};
 
-export async function removeBirthdays(guildId: string, userId?: string) {
+export const removeBirthdays = async (guildId: string, userId?: string) => {
   const rows = await getDbClient()
     .delete(birthday)
     .where(and(eq(birthday.guildId, guildId), userId ? eq(birthday.userId, userId) : undefined))
     .returning({ userId: birthday.userId });
 
   return rows.length;
-}
+};
 
-export function celebrationDate(row: Pick<Birthday, 'day' | 'month'>, year: number) {
+export const celebrationDate = (row: Pick<Birthday, 'day' | 'month'>, year: number) => {
   const day = row.month === 2 && row.day === 29 && !leap(year) ? 28 : row.day;
 
   return [String(year).padStart(4, '0'), String(row.month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
-}
+};
 
-export function upcomingDate(row: Pick<Birthday, 'day' | 'month'>, today: string) {
+export const upcomingDate = (row: Pick<Birthday, 'day' | 'month'>, today: string) => {
   const year = Number(today.slice(0, 4));
   const thisYear = celebrationDate(row, year);
   const next = thisYear < today ? celebrationDate(row, year + 1) : thisYear;
 
   return next <= addCalendarDays(today, 30) ? next : null;
-}
+};
 
-async function isCurrentMember(guild: Guild, userId: string) {
+const isCurrentMember = async (guild: Guild, userId: string) => {
   const result = await Result.safe(guild.members.fetch({ user: userId, force: true }));
   if (result.isOk()) return true;
 
@@ -83,9 +83,9 @@ async function isCurrentMember(guild: Guild, userId: string) {
   if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMember) return false;
 
   throw error;
-}
+};
 
-export async function getCurrentMemberIds(guild: Guild, userIds: string[]) {
+export const getCurrentMemberIds = async (guild: Guild, userIds: string[]) => {
   const candidates = [...new Set(userIds)];
 
   const current = new Set<string>();
@@ -101,4 +101,4 @@ export async function getCurrentMemberIds(guild: Guild, userIds: string[]) {
   }
 
   return current;
-}
+};

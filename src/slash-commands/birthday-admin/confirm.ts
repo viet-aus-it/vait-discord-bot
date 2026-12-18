@@ -7,7 +7,7 @@ import { logger } from '../../utils/logger';
 import { isAdmin } from '../../utils/permission';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 
-export async function confirm(interaction: ChatInputCommandInteraction, prompt: string) {
+export const confirm = async (interaction: ChatInputCommandInteraction, prompt: string) => {
   const yes = `birthday-yes:${interaction.id}`;
   const no = `birthday-no:${interaction.id}`;
 
@@ -76,4 +76,4 @@ export async function confirm(interaction: ChatInputCommandInteraction, prompt: 
   }
 
   return button;
-}
+};

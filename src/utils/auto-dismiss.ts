@@ -6,7 +6,7 @@ import { recordSpanError, tracer } from './tracer';
 
 type DismissibleReply = Pick<ChatInputCommandInteraction | ModalSubmitInteraction | ButtonInteraction, 'deleteReply'>;
 
-export function autoDismiss(interaction: DismissibleReply, delayMs: number, messageId = '@original'): void {
+export const autoDismiss = (interaction: DismissibleReply, delayMs: number, messageId = '@original'): void => {
   const parent = context.active();
   setTimeout(
     () =>
@@ -23,4 +23,4 @@ export function autoDismiss(interaction: DismissibleReply, delayMs: number, mess
       }),
     delayMs
   ).unref();
-}
+};

@@ -9,7 +9,7 @@ import { logger } from '../src/utils/logger';
 import { recordSpanError, setSpanAttributes, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-async function handleBirthdayAnnouncements() {
+const handleBirthdayAnnouncements = async () => {
   const { TOKEN: token } = loadEnv();
   const settings = await Result.safe(listBirthdayAnnouncementGuilds());
   if (settings.isErr()) {
@@ -47,7 +47,7 @@ async function handleBirthdayAnnouncements() {
   await client.destroy();
   if (processed.isErr()) throw processed.unwrapErr();
   return exitCode;
-}
+};
 
 const birthdayAnnouncements = async () => {
   logger.info('[birthday]: Scheduled job started');

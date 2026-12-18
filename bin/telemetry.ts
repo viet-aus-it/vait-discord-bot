@@ -18,14 +18,7 @@ let sdk: NodeSDK | undefined;
 let traceExporter: OTLPTraceExporter | undefined;
 let logExporter: OTLPLogExporter | undefined;
 
-if (env.ENABLE_OTEL) {
-  console.log('Starting OpenTelemetry');
-  startTelemetry();
-} else {
-  console.log('Skip enabling OpenTelemetry');
-}
-
-function getExporterHeaders(): Record<string, string> {
+const getExporterHeaders = (): Record<string, string> => {
   if (env.NODE_ENV === 'production') {
     return {
       Authorization: `Bearer ${env.AXIOM_TOKEN || ''}`,
@@ -33,16 +26,16 @@ function getExporterHeaders(): Record<string, string> {
     };
   }
   return {};
-}
+};
 
-function getLogRecordProcessor(exporter: OTLPLogExporter) {
+const getLogRecordProcessor = (exporter: OTLPLogExporter) => {
   if (env.NODE_ENV === 'production') {
     return new BatchLogRecordProcessor({ exporter });
   }
   return new SimpleLogRecordProcessor({ exporter });
-}
+};
 
-function getSpanProcessor(exporter: OTLPTraceExporter): SpanProcessor {
+const getSpanProcessor = (exporter: OTLPTraceExporter): SpanProcessor => {
   if (env.NODE_ENV === 'production') {
     return new FilteringSpanProcessor({
       delegate: new BatchSpanProcessor(exporter),
@@ -51,9 +44,9 @@ function getSpanProcessor(exporter: OTLPTraceExporter): SpanProcessor {
   }
 
   return new SimpleSpanProcessor(exporter);
-}
+};
 
-export async function shutdownTelemetry(): Promise<void> {
+export const shutdownTelemetry = async (): Promise<void> => {
   const currentSdk = sdk;
   const currentTraceExporter = traceExporter;
   const currentLogExporter = logExporter;
@@ -76,9 +69,9 @@ export async function shutdownTelemetry(): Promise<void> {
   }
 
   console.log('Telemetry SDK shut down gracefully');
-}
+};
 
-function startTelemetry() {
+const startTelemetry = () => {
   const resource = resourceFromAttributes({
     [ATTR_SERVICE_NAME]: env.OTEL_SERVICE_NAME,
     [ATTR_SERVICE_VERSION]: '1.0.0',
@@ -104,4 +97,13 @@ function startTelemetry() {
   });
 
   sdk.start();
+};
+
+// Startup runs after the definitions above: arrow consts are not hoisted, so calling
+// startTelemetry before its declaration would throw at module evaluation.
+if (env.ENABLE_OTEL) {
+  console.log('Starting OpenTelemetry');
+  startTelemetry();
+} else {
+  console.log('Skip enabling OpenTelemetry');
 }

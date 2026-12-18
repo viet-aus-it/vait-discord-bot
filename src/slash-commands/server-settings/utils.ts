@@ -14,12 +14,12 @@ export const getBirthdayChannel = async (guildId: string) => (await getBirthdayA
 export const setBirthdayProcessedDate = (guildId: string, birthdayProcessedDate: string) =>
   getDbClient().update(serverChannelsSettings).set({ birthdayProcessedDate }).where(eq(serverChannelsSettings.guildId, guildId));
 
-export async function setBirthdayChannel(guildId: string, birthdayChannel: string | null) {
+export const setBirthdayChannel = async (guildId: string, birthdayChannel: string | null) => {
   await getDbClient()
     .insert(serverChannelsSettings)
     .values({ guildId, birthdayChannel })
     .onConflictDoUpdate({ target: serverChannelsSettings.guildId, set: { birthdayChannel } });
-}
+};
 
 export const listBirthdayAnnouncementGuilds = () =>
   getDbClient().query.serverChannelsSettings.findMany({

@@ -7,7 +7,7 @@ import { setSpanAttributes } from '../../utils/tracer';
 import { getBirthdayAnnouncementSettings, setBirthdayProcessedDate } from '../server-settings/utils';
 import { celebrationDate, getCurrentMemberIds, listBirthdays } from './utils';
 
-export async function announcementChannel(guild: Guild, id: string | null | undefined) {
+export const announcementChannel = async (guild: Guild, id: string | null | undefined) => {
   if (!id) return null;
 
   const channel = await guild.channels.fetch(id);
@@ -17,9 +17,9 @@ export async function announcementChannel(guild: Guild, id: string | null | unde
   return channel.permissionsFor(guild.members.me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])
     ? channel
     : null;
-}
+};
 
-export function announcementPayloads(members: { userId: string; age?: number }[], date: string, preview = false) {
+export const announcementPayloads = (members: { userId: string; age?: number }[], date: string, preview = false) => {
   const footer = new Intl.DateTimeFormat('en-AU', {
     day: 'numeric',
     month: 'long',
@@ -76,9 +76,9 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
   if (ids.length) flush();
 
   return payloads;
-}
+};
 
-export async function processBirthdayGuild(guild: Guild, force = false) {
+export const processBirthdayGuild = async (guild: Guild, force = false) => {
   const { date } = sydney(new Date());
 
   const settings = await getBirthdayAnnouncementSettings(guild.id);
@@ -163,4 +163,4 @@ export async function processBirthdayGuild(guild: Guild, force = false) {
   });
 
   return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';
-}
+};
