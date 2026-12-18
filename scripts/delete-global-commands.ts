@@ -4,7 +4,7 @@ import { deployGlobalCommands } from '../src/deploy-command';
 import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
 
-const deploy = async () => {
+async function deploy() {
   const env = loadEnv();
 
   logger.info('[delete-global-commands]: Deleting global commands');
@@ -21,6 +21,6 @@ const deploy = async () => {
 
   logger.error('[delete-global-commands]: Cannot delete global commands', op.unwrapErr());
   process.exit(1);
-};
+}
 
 deploy();

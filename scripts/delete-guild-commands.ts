@@ -4,7 +4,7 @@ import { deployGuildCommands } from '../src/deploy-command';
 import { loadEnv } from '../src/utils/load-env';
 import { logger } from '../src/utils/logger';
 
-const deploy = async () => {
+async function deploy() {
   const env = loadEnv();
 
   if (!env.GUILD_ID) {
@@ -26,6 +26,6 @@ const deploy = async () => {
 
   logger.error(`[delete-guild-commands]: Cannot delete guild commands.`, op.unwrapErr());
   process.exit(1);
-};
+}
 
 deploy();
