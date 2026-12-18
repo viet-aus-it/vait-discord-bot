@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { getDbClient } from '../../clients/db';
 import { serverChannelsSettings } from '../../clients/db/schema/schema';
 
-export const addAutobumpThread = async (guildId: string, threadId: string) => {
+export async function addAutobumpThread(guildId: string, threadId: string) {
   const db = getDbClient();
   const [settings] = await db
     .insert(serverChannelsSettings)
@@ -17,9 +17,9 @@ export const addAutobumpThread = async (guildId: string, threadId: string) => {
     .returning();
 
   return settings.autobumpThreads;
-};
+}
 
-export const removeAutobumpThread = async (guildId: string, threadId: string) => {
+export async function removeAutobumpThread(guildId: string, threadId: string) {
   const db = getDbClient();
   const settings = await db.query.serverChannelsSettings.findFirst({ where: { guildId } });
   if (!settings) {
@@ -33,9 +33,9 @@ export const removeAutobumpThread = async (guildId: string, threadId: string) =>
     .returning();
 
   return updated.autobumpThreads ?? [];
-};
+}
 
-export const listThreadsByGuild = async (guildId: string) => {
+export async function listThreadsByGuild(guildId: string) {
   const db = getDbClient();
   const settings = await db.query.serverChannelsSettings.findFirst({ where: { guildId } });
   if (!settings) {
@@ -43,9 +43,9 @@ export const listThreadsByGuild = async (guildId: string) => {
   }
 
   return settings.autobumpThreads ?? [];
-};
+}
 
-export const listAllThreads = async () => {
+export async function listAllThreads() {
   const db = getDbClient();
 
   const result = await db.query.serverChannelsSettings.findMany({
@@ -56,4 +56,4 @@ export const listAllThreads = async () => {
     guildId: record.guildId,
     autobumpThreads: record.autobumpThreads ?? [],
   }));
-};
+}

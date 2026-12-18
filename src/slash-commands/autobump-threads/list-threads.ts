@@ -8,12 +8,12 @@ import { listThreadsByGuild } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('list').setDescription('Show list of autobump threads');
 
-const buildThreadList = (threadIds: string[]) => {
+function buildThreadList(threadIds: string[]) {
   const startText = 'Here is the threads to be autobumped in this server:\n';
   return threadIds.reduce((body, id) => {
     return `${body}- <#${id}>\n`;
   }, startText);
-};
+}
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
