@@ -8,7 +8,7 @@ Commands are grouped by purpose to serve the VAIT community:
 
 ### Fun Commands
 
-Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `hit`, `insult`, `mock`, `powerball`, `qotd`, `xkcd`.
+Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `devjoke`, `disclaimer`, `hit`, `insult`, `mock`, `powerball`, `qotd`, `xkcd`.
 
 These commands have no database dependency, making them simple to implement and test. They exist to keep the community chat lively.
 

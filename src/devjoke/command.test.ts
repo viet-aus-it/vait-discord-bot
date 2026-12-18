@@ -3,13 +3,13 @@ import { HttpResponse, http } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import command, { execute } from '.';
-import { commands } from '..';
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { DEVJOKE_MOCK_URL, singleJoke, twoPartJoke } from '../../../test/mocks/msw/devjoke-handlers';
-import { server } from '../../../test/mocks/msw/server';
-import { logger } from '../../utils/logger';
-import * as tracer from '../../utils/tracer';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { DEVJOKE_MOCK_URL, singleJoke, twoPartJoke } from '../../test/mocks/msw/devjoke-handlers';
+import { server } from '../../test/mocks/msw/server';
+import { slashCommands } from '../commands';
+import { logger } from '../shared/telemetry/logger';
+import * as tracer from '../shared/telemetry/tracer';
+import command, { execute } from './command';
 
 describe('devjoke', () => {
   afterEach(() => {
@@ -18,7 +18,7 @@ describe('devjoke', () => {
   });
 
   it('registers a guild-only command without options or elevated permissions', () => {
-    expect(commands.find(({ data }) => data.name === 'devjoke')).toBe(command);
+    expect(slashCommands.find(({ data }) => data.name === 'devjoke')).toBe(command);
     expect(command.data.toJSON()).toMatchObject({
       name: 'devjoke',
       description: 'Get a random programming joke.',
