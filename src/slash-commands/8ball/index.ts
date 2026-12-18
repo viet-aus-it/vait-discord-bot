@@ -25,7 +25,9 @@ const REPLIES = [
   'Keep it up',
 ] as const;
 
-const get8BallReply = () => REPLIES[getRandomIntInclusive(0, REPLIES.length - 1)];
+function get8BallReply() {
+  return REPLIES[getRandomIntInclusive(0, REPLIES.length - 1)];
+}
 
 export const ask8Ball: SlashCommandHandler = async (interaction) => {
   const question = interaction.options.getString('question', true);
