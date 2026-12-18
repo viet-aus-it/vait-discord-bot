@@ -14,8 +14,8 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('sentence').setDescription('The sentence to mock'))
   .setContexts(InteractionContextType.Guild);
 
-const generateMockText = (message: string) =>
-  message
+function generateMockText(message: string) {
+  return message
     .trim()
     .toLowerCase()
     .split('')
@@ -25,6 +25,7 @@ const generateMockText = (message: string) =>
 
       return `${outputText}${spongeCharacter}`;
     }, '');
+}
 
 export const mockSomeone: SlashCommandHandler = async (interaction) => {
   const sentence = interaction.options.getString('sentence');
