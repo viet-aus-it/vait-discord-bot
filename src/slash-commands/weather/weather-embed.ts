@@ -48,7 +48,7 @@ const WEATHER_CONDITIONS: Partial<Record<number, [emoji: string, description: st
 
 const COMPASS_POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
-const weatherCondition = (code: number | null | undefined, daylight: 0 | 1 | null | undefined = 1) => {
+function weatherCondition(code: number | null | undefined, daylight: 0 | 1 | null | undefined = 1) {
   const [emoji, description, colour] = WEATHER_CONDITIONS[code ?? -1] ?? ['🌡️', 'Condition unavailable', COLOURS.rain];
 
   if (code === 0 || code === 1) {
@@ -58,15 +58,15 @@ const weatherCondition = (code: number | null | undefined, daylight: 0 | 1 | nul
   }
 
   return { emoji, description, colour };
-};
+}
 
-const uvSeverity = (index: number) => {
+function uvSeverity(index: number) {
   if (index < 3) return 'Low';
   if (index < 6) return 'Moderate';
   if (index < 8) return 'High';
   if (index < 11) return 'Very high';
   return 'Extreme';
-};
+}
 
 const formatDay = new Intl.DateTimeFormat('en-AU', {
   day: 'numeric',
@@ -75,8 +75,8 @@ const formatDay = new Intl.DateTimeFormat('en-AU', {
   timeZone: 'UTC',
 });
 
-const forecastFields = (daily: WeatherData['daily']) =>
-  daily.time.map((date, index) => {
+function forecastFields(daily: WeatherData['daily']) {
+  return daily.time.map((date, index) => {
     const { emoji, description } = weatherCondition(daily.weather_code?.[index]);
 
     const min = daily.temperature_2m_min?.[index];
@@ -94,8 +94,9 @@ const forecastFields = (daily: WeatherData['daily']) =>
       inline: true,
     };
   });
+}
 
-export const buildWeatherEmbed = ({ location, current, hourly, daily }: WeatherData) => {
+export function buildWeatherEmbed({ location, current, hourly, daily }: WeatherData) {
   const locationParts = [location.name, location.admin1, location.country].filter((part) => Boolean(part));
 
   const title = locationParts.filter((part, index) => locationParts.findIndex((other) => other?.toLowerCase() === part?.toLowerCase()) === index).join(', ');
@@ -138,4 +139,4 @@ export const buildWeatherEmbed = ({ location, current, hourly, daily }: WeatherD
       ...forecastFields(daily)
     )
     .setFooter({ text: 'Weather data by Open-Meteo' });
-};
+}

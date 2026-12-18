@@ -62,22 +62,23 @@ const forecastSchema = z.object({
 
 export type Location = z.infer<typeof locationSchema>;
 
-const requestWeather = <Schema extends z.ZodType>(url: string, params: URLSearchParams, schema: Schema) =>
-  wretch(url)
+function requestWeather<Schema extends z.ZodType>(url: string, params: URLSearchParams, schema: Schema) {
+  return wretch(url)
     .options({ signal: AbortSignal.timeout(5_000) })
     .get(`?${params}`)
     .json<unknown>()
     .then((response) => schema.parse(response));
+}
 
-const searchLocation = async (name: string) => {
+async function searchLocation(name: string) {
   const params = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' });
   const { results } = await requestWeather(GEOCODING_URL, params, geocodingSchema);
 
   return results?.[0];
-};
+}
 
 // Undefined means no geocoding match; request and validation failures throw.
-export const findLocation = async (input?: string | null): Promise<Location | undefined> => {
+export async function findLocation(input?: string | null): Promise<Location | undefined> {
   const query = input?.trim().replace(/\s+/g, ' ') ?? '';
   if (!query) return DEFAULT_LOCATION;
 
@@ -89,9 +90,9 @@ export const findLocation = async (input?: string | null): Promise<Location | un
   }
 
   return location;
-};
+}
 
-export const fetchForecast = async (location: Location) => {
+export async function fetchForecast(location: Location) {
   const params = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
@@ -106,6 +107,6 @@ export const fetchForecast = async (location: Location) => {
   const forecast = await requestWeather(FORECAST_URL, params, forecastSchema);
 
   return { location, ...forecast };
-};
+}
 
 export type WeatherData = Awaited<ReturnType<typeof fetchForecast>>;

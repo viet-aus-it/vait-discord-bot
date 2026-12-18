@@ -14,12 +14,12 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('location').setDescription('The location you want a weather report on. Default: Melbourne'))
   .setContexts(InteractionContextType.Guild);
 
-const replyUnavailable = async (interaction: ChatInputCommandInteraction, content: string) => {
+async function replyUnavailable(interaction: ChatInputCommandInteraction, content: string) {
   const reply = await interaction.followUp({ content, flags: MessageFlags.Ephemeral });
 
   autoDismiss(interaction, 10_000, reply.id); // Dismiss ephemeral message after 10 seconds
   autoDismiss(interaction, 0); // Dismiss the original "Fetching weather…" message immediately
-};
+}
 
 export const weather: SlashCommandHandler = async (interaction) => {
   await interaction.reply('Fetching weather…');
