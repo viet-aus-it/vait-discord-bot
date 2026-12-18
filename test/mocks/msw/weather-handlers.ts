@@ -58,7 +58,7 @@ export const weatherHandlers: HttpHandler[] = [
   http.get(FORECAST_URL, ({ request }) => {
     const { searchParams } = new URL(request.url);
     const coordinates = [searchParams.get('latitude'), searchParams.get('longitude')].join(',');
-    if (!['-27.47,153.03', '21.0245,105.84117', '-33.86785,151.20732', '10.82302,106.62965'].includes(coordinates)) {
+    if (!['-37.81,144.96', '21.0245,105.84117', '-33.86785,151.20732', '10.82302,106.62965'].includes(coordinates)) {
       return HttpResponse.json({ reason: 'Unexpected forecast coordinates' }, { status: 400 });
     }
     return HttpResponse.json(weatherFixture());

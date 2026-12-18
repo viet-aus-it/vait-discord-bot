@@ -59,17 +59,22 @@ describe('/weather', () => {
   });
 
   for (const input of [null, '  ']) {
-    chatInputCommandInteractionTest(`defaults ${input === null ? 'omitted' : 'blank'} input to Brisbane without geocoding`, async ({ interaction }) => {
+    chatInputCommandInteractionTest(`defaults ${input === null ? 'omitted' : 'blank'} input to Melbourne without geocoding`, async ({ interaction }) => {
       const geocode = vi.fn(() => HttpResponse.error());
-      server.use(http.get(GEOCODING_URL, geocode));
+      const forecast = vi.fn(({ request }: { request: Request }) => {
+        const { searchParams } = new URL(request.url);
+        expect([searchParams.get('latitude'), searchParams.get('longitude')]).toEqual(['-37.81', '144.96']);
+      });
+      server.use(http.get(GEOCODING_URL, geocode), http.get(FORECAST_URL, forecast));
       interaction.options.getString.mockReturnValueOnce(input);
 
       await weather(interaction);
 
       expect(geocode).not.toHaveBeenCalled();
+      expect(forecast).toHaveBeenCalledOnce();
       expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith({
         content: null,
-        embeds: [expect.objectContaining({ data: expect.objectContaining({ title: 'Brisbane, Queensland, Australia' }) })],
+        embeds: [expect.objectContaining({ data: expect.objectContaining({ title: 'Melbourne, Victoria, Australia' }) })],
       });
     });
   }
