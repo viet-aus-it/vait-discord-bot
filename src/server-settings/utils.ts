@@ -21,7 +21,7 @@ export const setBirthdayChannel = async (guildId: string, birthdayChannel: strin
     .onConflictDoUpdate({ target: serverChannelsSettings.guildId, set: { birthdayChannel } });
 };
 
-export const listBirthdayAnnouncementGuilds = () =>
+export const listBirthdayAnnouncementGuilds = async () =>
   getDbClient().query.serverChannelsSettings.findMany({
     where: { birthdayChannel: { isNotNull: true } },
     columns: { guildId: true },
