@@ -7,6 +7,7 @@ import { BatchLogRecordProcessor, SimpleLogRecordProcessor } from '@opentelemetr
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { BatchSpanProcessor, SimpleSpanProcessor, type SpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
+import { Result } from 'oxide.ts';
 
 import { FilteringSpanProcessor } from '../src/utils/filtering-span-processor';
 import { loadEnv } from '../src/utils/load-env';
@@ -14,6 +15,8 @@ import { loadEnv } from '../src/utils/load-env';
 const env = loadEnv();
 
 let sdk: NodeSDK | undefined;
+let traceExporter: OTLPTraceExporter | undefined;
+let logExporter: OTLPLogExporter | undefined;
 
 if (env.ENABLE_OTEL) {
   console.log('Starting OpenTelemetry');
@@ -51,11 +54,28 @@ function getSpanProcessor(exporter: OTLPTraceExporter): SpanProcessor {
 }
 
 export async function shutdownTelemetry(): Promise<void> {
-  if (!sdk) {
+  const currentSdk = sdk;
+  const currentTraceExporter = traceExporter;
+  const currentLogExporter = logExporter;
+  if (!currentSdk || !currentTraceExporter || !currentLogExporter) {
     return;
   }
 
-  await sdk.shutdown();
+  // Shutting exporters down concurrently with the SDK can reject the processors' final export.
+  // Shutdown never throws because one-shot callers call process.exit right after awaiting it.
+  const flushAndShutdown = async () => {
+    await currentSdk.shutdown();
+    await Promise.all([currentTraceExporter.forceFlush(), currentLogExporter.forceFlush()]);
+    await Promise.all([currentTraceExporter.shutdown(), currentLogExporter.shutdown()]);
+  };
+  const result = await Result.safe(flushAndShutdown());
+
+  if (result.isErr()) {
+    console.error('Error shutting down telemetry SDK', result.unwrapErr());
+    return;
+  }
+
+  console.log('Telemetry SDK shut down gracefully');
 }
 
 function startTelemetry() {
@@ -71,9 +91,9 @@ function startTelemetry() {
   }
 
   const headers = getExporterHeaders();
-  const traceExporter = new OTLPTraceExporter({ headers });
+  traceExporter = new OTLPTraceExporter({ headers });
   const spanProcessor = getSpanProcessor(traceExporter);
-  const logExporter = new OTLPLogExporter({ headers });
+  logExporter = new OTLPLogExporter({ headers });
   const logRecordProcessor = getLogRecordProcessor(logExporter);
 
   sdk = new NodeSDK({
@@ -84,16 +104,4 @@ function startTelemetry() {
   });
 
   sdk.start();
-
-  process.on('SIGTERM', () => {
-    traceExporter.forceFlush();
-    traceExporter.shutdown();
-    logExporter.forceFlush();
-    logExporter.shutdown();
-
-    sdk!
-      .shutdown()
-      .then(() => console.log('Telemetry SDK shut down gracefully'))
-      .catch((error) => console.error('Error shutting down telemetry SDK', error));
-  });
 }

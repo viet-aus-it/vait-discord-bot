@@ -107,4 +107,8 @@ const registerFatalHandlers = () => {
 
 registerFatalHandlers();
 main();
-process.on('SIGTERM', () => process.exit());
+// Flush telemetry before exiting; a failed flush must not escape as an unhandledRejection (exit 1). Docker's stop grace period backstops a hung flush.
+process.on('SIGTERM', async () => {
+  await Result.safe(shutdownTelemetry());
+  process.exit(0);
+});
