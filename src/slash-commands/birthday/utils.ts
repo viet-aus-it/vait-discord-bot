@@ -12,8 +12,13 @@ export const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-AU', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, index, 1))
 );
 
-const leap = (year: number) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-const monthLength = (month: number, year: number) => (month === 2 ? (leap(year) ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31);
+function leap(year: number) {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+function monthLength(month: number, year: number) {
+  return month === 2 ? (leap(year) ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
 
 export function parseBirthday(dayText: string, monthText: string, yearText: string, showAge: boolean, today: string) {
   const day = Number(dayText);
@@ -34,11 +39,17 @@ export function parseBirthday(dayText: string, monthText: string, yearText: stri
 }
 
 type Birthday = typeof birthday.$inferSelect;
-export const describeBirthday = ({ day, month, birthYear, showAge }: Birthday) =>
-  `${day} ${months[month - 1]}${birthYear === null ? '' : ` ${String(birthYear).padStart(4, '0')}`}. Display age: ${showAge ? 'Yes' : 'No'}.`;
+export function describeBirthday({ day, month, birthYear, showAge }: Birthday) {
+  return `${day} ${months[month - 1]}${birthYear === null ? '' : ` ${String(birthYear).padStart(4, '0')}`}. Display age: ${showAge ? 'Yes' : 'No'}.`;
+}
 
-export const getBirthday = (guildId: string, userId: string) => getDbClient().query.birthday.findFirst({ where: { guildId, userId } });
-export const listBirthdays = (guildId: string) => getDbClient().query.birthday.findMany({ where: { guildId }, orderBy: { userId: 'asc' } });
+export function getBirthday(guildId: string, userId: string) {
+  return getDbClient().query.birthday.findFirst({ where: { guildId, userId } });
+}
+
+export function listBirthdays(guildId: string) {
+  return getDbClient().query.birthday.findMany({ where: { guildId }, orderBy: { userId: 'asc' } });
+}
 
 export async function saveBirthday(guildId: string, userId: string, data: Pick<Birthday, 'day' | 'month' | 'birthYear' | 'showAge'>) {
   await getOrCreateUser(userId);
