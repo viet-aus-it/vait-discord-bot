@@ -11,7 +11,7 @@ A community-driven Discord bot for the [Vietnamese Australians in IT](https://di
 
 ## Quick Start
 
-> Prerequisites: [Node.js](https://nodejs.org/) 24+, [PNPM](https://pnpm.io/) 10+, [Docker](https://www.docker.com/) 20+
+> Prerequisites: [Node.js](https://nodejs.org/) 24+, [PNPM](https://pnpm.io/) 12+, [Docker](https://www.docker.com/) 20+
 
 See the [Quick Start Guide](docs/how-to/01-quick-start.md) for setup instructions.
 
@@ -19,10 +19,10 @@ See the [Quick Start Guide](docs/how-to/01-quick-start.md) for setup instruction
 
 All documentation follows the [Diataxis](https://diataxis.fr/) framework. See the [docs index](docs/index.md) for the full list.
 
-- **[Tutorials](docs/tutorials/)** — learn by building (first command, DB features, testing)
-- **[How-to Guides](docs/how-to/)** — step-by-step recipes (setup, deploy, contribute)
-- **[Reference](docs/reference/)** — commands, scripts, project structure, schema, env vars
-- **[Explanation](docs/explanation/)** — architecture, design decisions, testing strategy
+- **[Tutorials](docs/tutorials/)**: learn by building (first command, DB features, testing)
+- **[How-to Guides](docs/how-to/)**: step-by-step recipes (setup, deploy, contribute)
+- **[Reference](docs/reference/)**: commands, scripts, project structure, schema, env vars
+- **[Explanation](docs/explanation/)**: architecture, design decisions, testing strategy
 
 ## Bot Commands
 

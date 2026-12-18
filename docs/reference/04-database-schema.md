@@ -13,32 +13,36 @@ Core user model, keyed by Discord user ID.
 | `id`         | String (PK) | Discord user ID               |
 | `reputation` | Int         | Reputation score (default: 0) |
 
-**Relations:** `thankTo` (ReputationLog[]), `thankBy` (ReputationLog[]), `reminders` (Reminder[]), `referralCodes` (ReferralCode[])
+**Drizzle relations** (`relations.ts`): `reminders` (Reminder[]), `referralCodes` (ReferralCode[]). `ReputationLog` and `Birthday` link to `User` through foreign keys only, with no relational query builder relation defined.
 
 ### ReputationLog
 
 Audit trail for reputation changes.
 
-| Field        | Type        | Description                                 |
-| ------------ | ----------- | ------------------------------------------- |
-| `id`         | String (PK) | Auto-generated CUID                         |
-| `fromUserId` | String (FK) | User who initiated the change               |
-| `toUserId`   | String (FK) | User whose reputation changed               |
-| `operation`  | Json        | Operation details (increment/decrement/set) |
-| `createdAt`  | DateTime    | Timestamp (default: now)                    |
+| Field        | Type        | Description                                                         |
+| ------------ | ----------- | ------------------------------------------------------------------- |
+| `id`         | String (PK) | Auto-generated CUID                                                 |
+| `fromUserId` | String (FK) | User who initiated the change                                       |
+| `toUserId`   | String (FK) | User whose reputation changed                                       |
+| `operation`  | Json        | Operation details (increment/decrement/set), not null, default `{}` |
+| `createdAt`  | DateTime    | `timestamp(3)` (default: now)                                       |
+
+Both user foreign keys cascade on update and restrict on delete.
 
 ### ReferralCode
 
 User-submitted referral codes.
 
-| Field        | Type        | Description                         |
-| ------------ | ----------- | ----------------------------------- |
-| `id`         | String (PK) | Auto-generated CUID                 |
-| `service`    | String      | Service name (e.g. "Uber", "GoGet") |
-| `code`       | String      | The referral code or link           |
-| `expiryDate` | DateTime    | When the code expires               |
-| `guildId`    | String      | Discord server ID                   |
-| `userId`     | String (FK) | Owner's Discord user ID             |
+| Field        | Type        | Description                                                  |
+| ------------ | ----------- | ------------------------------------------------------------ |
+| `id`         | String (PK) | Auto-generated CUID                                          |
+| `service`    | String      | Service name (e.g. "Uber", "GoGet")                          |
+| `code`       | String      | The referral code or link                                    |
+| `expiryDate` | DateTime    | When the code expires (column `expiry_date`, `timestamp(3)`) |
+| `guildId`    | String      | Discord server ID                                            |
+| `userId`     | String (FK) | Owner's Discord user ID                                      |
+
+The user foreign key cascades on update and restricts on delete.
 
 ### Reminder
 
@@ -52,7 +56,7 @@ Scheduled reminders for users.
 | `message`     | String      | Reminder message content        |
 | `guildId`     | String      | Discord server ID               |
 
-**Indexes:** `id`, `userId`
+**Indexes:** `id`, `userId`. The user foreign key cascades on update and restricts on delete.
 
 ### Birthday
 
@@ -74,16 +78,18 @@ Member birthday registration scoped to a server.
 
 Per-server configuration.
 
-| Field                   | Type            | Description                                           |
-| ----------------------- | --------------- | ----------------------------------------------------- |
-| `guildId`               | String (unique) | Discord server ID                                     |
-| `reminderChannel`       | String?         | Channel ID for reminder notifications                 |
-| `honeypotChannel`       | String?         | Channel ID for the honeypot trap                      |
-| `autobumpThreads`       | String[]        | Thread IDs to automatically bump                      |
-| `aocKey`                | String?         | Advent of Code session key                            |
-| `aocLeaderboardId`      | String?         | Advent of Code leaderboard ID                         |
-| `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements) |
-| `birthdayProcessedDate` | Date?           | Last successfully processed Sydney calendar date      |
+| Field                   | Type            | Description                                             |
+| ----------------------- | --------------- | ------------------------------------------------------- |
+| `guildId`               | String (unique) | Discord server ID                                       |
+| `reminderChannel`       | String?         | Channel ID for reminder notifications                   |
+| `honeypotChannel`       | String?         | Channel ID for the honeypot trap                        |
+| `autobumpThreads`       | String[]        | Thread IDs to automatically bump (default: empty array) |
+| `aocKey`                | String?         | Advent of Code session key                              |
+| `aocLeaderboardId`      | String?         | Advent of Code leaderboard ID                           |
+| `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements)   |
+| `birthdayProcessedDate` | Date?           | Last successfully processed Sydney calendar date        |
+
+**Indexes:** unique on `guildId`, unique on `reminderChannel` (one server per reminder channel), plus a non-unique btree on `guildId` that is redundant with the unique index.
 
 The additive [birthday migration](../../drizzle/20261216003237_birthday/migration.sql) creates `Birthday` and adds the two nullable birthday settings. See the [scheduled task guide](../tutorials/developers/06-scheduled-background-tasks.md#step-4-schedule-it) for deployment.
 
@@ -96,6 +102,8 @@ Cached Advent of Code leaderboard data.
 | `guildId`   | String (unique) | Discord server ID           |
 | `result`    | Json            | Cached leaderboard response |
 | `updatedAt` | DateTime        | Last cache update time      |
+
+**Indexes:** unique on `guildId`, plus a redundant non-unique btree on `guildId`.
 
 ## Entity Relationship Diagram
 

@@ -21,7 +21,7 @@ export const commands: SlashCommand[] = [yourCommand];
 // src/context-menu-commands/index.ts
 import yourCommand from './your-command';
 
-export const commandList: ContextMenuCommand[] = [yourCommand];
+export const commands: ContextMenuCommand[] = [yourCommand];
 ```
 
 Then run:
@@ -44,7 +44,7 @@ Replace `$CLIENT_ID` with your actual client ID.
 
 ## Fix Authentication Failure
 
-Open your `.env` file and verify `TOKEN`, `PUBLIC_KEY`, and `CLIENT_ID`.
+Open your `.env` file and verify `TOKEN` and `CLIENT_ID`. In development, `GUILD_ID` must also be set for command deployment.
 
 ## Fix "Bot Cannot Read Message Content"
 

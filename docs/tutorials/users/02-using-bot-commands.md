@@ -11,15 +11,15 @@ These commands keep the community chat lively.
 Generate ASCII art of a cow speaking your text:
 
 ```
-/cowsay text: Hello VAIT!
+/cowsay sentence: Hello VAIT!
 ```
 
 ### Mock Someone
 
-Reformat the previous message in aLtErNaTiNg CaSe:
+Reformat a sentence in aLtErNaTiNg CaSe:
 
 ```
-/mock
+/mock sentence: Hello VAIT!
 ```
 
 ### Hit and Insult
@@ -27,8 +27,8 @@ Reformat the previous message in aLtErNaTiNg CaSe:
 Tag members for some playful banter:
 
 ```
-/hit @username
-/insult @username
+/hit target1: @username
+/insult target: username
 ```
 
 ### Share an XKCD Comic
@@ -49,11 +49,10 @@ Thank someone who helped you:
 
 ### Check Reputation
 
-See your own or someone else's reputation:
+See your own reputation:
 
 ```
 /rep check
-/rep check user: @someone
 ```
 
 ### Leaderboard
@@ -72,13 +71,23 @@ Share and find referral codes within the community.
 ### Add a Referral Code
 
 ```
-/referral new service: Uber code: ABC123 expiry: 2025-12-31
+/referral new service: Uber link_or_code: ABC123 expiry_date: 31/12/2026
 ```
+
+`expiry_date` is optional, uses `DD/MM/YYYY` and defaults to 30 days from now.
 
 ### Find a Referral Code
 
 ```
 /referral random service: Uber
+```
+
+### Manage Your Referral Codes
+
+```
+/referral list
+/referral update service: Uber link_or_code: XYZ789 expiry_date: 31/12/2026
+/referral delete service: Uber
 ```
 
 ## Reminders
@@ -88,8 +97,10 @@ Set personal reminders that the bot will send you at the scheduled time.
 ### Set a Reminder by Date
 
 ```
-/reminder on date: 2025-06-15 message: Submit tax return
+/reminder on date: 15/06/2026 09:00 message: Submit tax return
 ```
+
+Dates use `DD/MM/YYYY hh:mm`.
 
 ### Set a Reminder by Duration
 
@@ -101,7 +112,7 @@ Set personal reminders that the bot will send you at the scheduled time.
 
 ```
 /reminder list
-/reminder update id: abc123
+/reminder update id: abc123 date: 16/06/2026 09:00 message: Submit tax return
 /reminder delete id: abc123
 ```
 

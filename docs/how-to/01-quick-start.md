@@ -5,7 +5,7 @@ Set up a local development environment for the VAIT Discord Bot.
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/en/) 24+
-- [PNPM](https://pnpm.io/) 10+
+- [PNPM](https://pnpm.io/) 12+
 - [Docker](https://www.docker.com/) 20+ and Docker Compose 1.28+
 - A Discord application and bot (see Step 1)
 
@@ -15,10 +15,10 @@ Set up a local development environment for the VAIT Discord Bot.
 2. In the [Discord Developer Portal](https://discord.com/developers/applications), go to **Bot** and enable **Privileged Gateway Intents > Message Content Intent**.
 3. When generating the OAuth2 URL, under **Bot Permissions > General Permissions**, enable **Administrator**.
 4. Note down these values:
-   - **TOKEN** — from the Bot section
-   - **PUBLIC KEY** — from General Information
-   - **CLIENT ID** — from OAuth2
-   - **GUILD ID** — right-click your server title in Discord (with Developer Mode enabled in Settings > Advanced) and select "Copy ID"
+   - **TOKEN**: from the Bot section
+   - **PUBLIC KEY**: from General Information
+   - **CLIENT ID**: from OAuth2
+   - **GUILD ID**: right-click your server title in Discord (with Developer Mode enabled in Settings > Advanced) and select "Copy ID"
 
 ## Step 2: Run the Onboarding Script
 
@@ -44,6 +44,8 @@ pnpm install
 pnpm run deploy:command
 pnpm run start
 ```
+
+Before running `pnpm run deploy:command`, make sure `GUILD_ID` is uncommented and set in `.env` (it is commented out in `.env.sample`) so commands register to your development server.
 
 ### Optional: Local Observability
 
