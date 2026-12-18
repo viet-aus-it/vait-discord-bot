@@ -8,13 +8,18 @@ import { weather } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
 import { hanoi, hoChiMinhCity, sydney, weatherFixture } from '../../../test/mocks/msw/weather-handlers';
-import { FORECAST_URL, GEOCODING_URL, fetchWeather } from './fetch-weather';
+import { logger } from '../../utils/logger';
+import * as tracer from '../../utils/tracer';
+import { DEFAULT_LOCATION, FORECAST_URL, GEOCODING_URL, fetchForecast, findLocation } from './fetch-weather';
 import { buildWeatherEmbed } from './weather-embed';
 
 const separator = '\\_'.repeat(38);
 
 describe('weather', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   chatInputCommandInteractionTest('publishes the first ranked location and a three-day local forecast', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('Hanoi');
@@ -97,7 +102,7 @@ describe('weather', () => {
       server.events.removeListener('request:start', trackGeocoding);
     });
 
-    expect((await fetchWeather(query)).location).toEqual(location);
+    expect(await findLocation(query)).toEqual(location);
     expect(names).toEqual(searches);
   });
 
@@ -105,7 +110,7 @@ describe('weather', () => {
     const location = { name: sydney.name, latitude: sydney.latitude, longitude: sydney.longitude, country: null };
     server.use(http.get(GEOCODING_URL, () => HttpResponse.json({ results: [location, sydney] })));
 
-    expect((await fetchWeather('Sydney')).location).toEqual(location);
+    expect(await findLocation('Sydney')).toEqual(location);
   });
 
   test('encodes the search and requests the forecast for the ranked coordinates', async () => {
@@ -134,7 +139,10 @@ describe('weather', () => {
     });
     server.use(http.get(GEOCODING_URL, geocode), http.get(FORECAST_URL, forecast));
 
-    const data = await fetchWeather('  São Paulo, Brasil & região #1?  ');
+    const place = await findLocation('  São Paulo, Brasil & região #1?  ');
+    expect(place).toEqual(hanoi);
+    expect.assert(place);
+    const data = await fetchForecast(place);
 
     expect(data.location).toEqual(hanoi);
     expect(geocode).toHaveBeenCalledOnce();
@@ -154,7 +162,7 @@ describe('weather', () => {
       )
     );
 
-    const embed = buildWeatherEmbed(await fetchWeather()).toJSON();
+    const embed = buildWeatherEmbed(await fetchForecast(DEFAULT_LOCATION)).toJSON();
 
     expect(embed.description).toBe('# ☀️ 25°C\n**Clear sky**\n' + separator);
     expect(embed.fields?.map(({ name }) => name)).toEqual([separator, 'Today', 'Fri, 18 Dec', 'Sat, 19 Dec']);
@@ -231,6 +239,9 @@ describe('weather', () => {
   ] as const) {
     chatInputCommandInteractionTest(`reports ${name} privately and dismisses the error after 10 seconds`, async ({ interaction }) => {
       const request = vi.fn(response);
+      const loggerError = vi.spyOn(logger, 'error').mockReturnValue(logger);
+      const loggerWarn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
+      const spanError = vi.spyOn(tracer, 'recordSpanError');
       const forecast = vi.fn(() => HttpResponse.error());
       server.use(http.get(endpoint, request));
       if (endpoint === GEOCODING_URL) server.use(http.get(FORECAST_URL, forecast));
@@ -245,6 +256,18 @@ describe('weather', () => {
 
       await weather(interaction);
 
+      const notFound = name.endsWith('results') || triesFallback;
+      if (notFound) {
+        expect(loggerWarn).toHaveBeenCalledWith('[weather]: No matching location', expect.anything());
+        expect(loggerError).not.toHaveBeenCalled();
+        expect(spanError).not.toHaveBeenCalled();
+      } else {
+        expect(loggerError).toHaveBeenCalledExactlyOnceWith(
+          '[weather]: Error getting weather data',
+          expect.objectContaining({ stage: endpoint === GEOCODING_URL ? 'geocoding' : 'forecast', failure: expect.any(String) })
+        );
+        expect(spanError).toHaveBeenCalledExactlyOnceWith(expect.any(Error), 'err-weather-fetch-failed');
+      }
       expect(request).toHaveBeenCalledTimes(triesFallback ? 2 : 1);
       expect(forecast).not.toHaveBeenCalled();
       expect(interaction.followUp).toHaveBeenCalledExactlyOnceWith({
@@ -266,11 +289,11 @@ describe('weather', () => {
   }
 
   test.each([
-    [GEOCODING_URL, 'Hanoi'],
-    [FORECAST_URL, undefined],
+    ['findLocation', GEOCODING_URL, () => findLocation('Hanoi')],
+    ['fetchForecast', FORECAST_URL, () => fetchForecast(DEFAULT_LOCATION)],
   ])(
-    'aborts %s after five seconds',
-    async (endpoint, query) => {
+    '%s aborts %s after five seconds',
+    async (_step, endpoint, run) => {
       server.use(
         http.get(endpoint, async () => {
           await delay('infinite');
@@ -278,8 +301,55 @@ describe('weather', () => {
         })
       );
 
-      await expect(fetchWeather(query)).rejects.toMatchObject({ failure: 'request', cause: { name: 'TimeoutError' } });
+      await expect(run()).rejects.toMatchObject({ name: 'TimeoutError' });
     },
     7_000
   );
+
+  describe('findLocation', () => {
+    for (const [name, response] of [
+      ['absent results', () => HttpResponse.json({})],
+      ['empty results', () => HttpResponse.json({ results: [] })],
+    ] as const) {
+      test(`returns undefined for ${name}`, async () => {
+        server.use(http.get(GEOCODING_URL, response));
+
+        await expect(findLocation('Nowhere')).resolves.toBeUndefined();
+      });
+    }
+
+    test('returns the default location without geocoding for an empty query', async () => {
+      const geocode = vi.fn(() => HttpResponse.error());
+      server.use(http.get(GEOCODING_URL, geocode));
+
+      await expect(findLocation('  ')).resolves.toEqual(DEFAULT_LOCATION);
+      expect(geocode).not.toHaveBeenCalled();
+    });
+
+    for (const [name, response] of [
+      ['an HTTP error', () => HttpResponse.json({ reason: 'Unavailable' }, { status: 500 })],
+      ['an invalid payload', () => HttpResponse.json({ results: [{ name: 'Hanoi' }] })],
+    ] as const) {
+      test(`throws on ${name}`, async () => {
+        server.use(http.get(GEOCODING_URL, response));
+
+        await expect(findLocation('Hanoi')).rejects.toBeInstanceOf(Error);
+      });
+    }
+  });
+
+  describe('fetchForecast', () => {
+    test('returns the location with the validated forecast', async () => {
+      const data = await fetchForecast(hanoi);
+
+      expect(data.location).toEqual(hanoi);
+      expect(data.daily.time).toHaveLength(3);
+    });
+
+    test('throws on an invalid payload', async () => {
+      server.use(http.get(FORECAST_URL, () => HttpResponse.json({ current: {} })));
+
+      await expect(fetchForecast(hanoi)).rejects.toMatchObject({ name: 'ZodError' });
+    });
+  });
 });

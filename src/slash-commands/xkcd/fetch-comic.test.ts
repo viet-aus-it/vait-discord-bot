@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { server } from '../../../test/mocks/msw/server';
 import { xkcdComic as comic } from '../../../test/mocks/msw/xkcd-handlers';
 import { disconnectDb } from '../../clients/db';
-import { XKCD_URL, XkcdError } from './fetch-comic';
+import { XKCD_URL } from './fetch-comic';
 
 const LATEST_URL = `${XKCD_URL}info.0.json`;
 const COMIC_URL = `${XKCD_URL}:number/info.0.json`;
@@ -63,36 +63,31 @@ describe('fetch-comic', () => {
 
     expect(choose).toHaveBeenCalledExactlyOnceWith(1, upper);
     expect(requested).toHaveBeenCalledExactlyOnceWith(selected);
-    expect(result.num).toBe(selected);
+    expect(result).toMatchObject({ num: selected });
   });
 
-  it('rejects with a not-found error after a single random comic request returns 404', async () => {
+  it('resolves undefined after a single random comic request returns 404', async () => {
     const choose = vi.spyOn(random, 'getRandomIntInclusive').mockReturnValue(8);
     const requested = vi.fn(() => new HttpResponse(null, { status: 404 }));
     server.use(http.get(COMIC_URL, requested));
 
-    await expect(fetchComic(null)).rejects.toMatchObject({ name: 'XkcdError', kind: 'NotFound', message: "I couldn't find XKCD #8." });
+    await expect(fetchComic(null)).resolves.toBeUndefined();
     expect(choose).toHaveBeenCalledExactlyOnceWith(1, 499);
     expect(requested).toHaveBeenCalledOnce();
   });
 
-  it.for([
-    { number: -1, kind: 'InvalidNumber', message: 'Enter a whole comic number of 1 or higher.' },
-    { number: 0, kind: 'InvalidNumber', message: 'Enter a whole comic number of 1 or higher.' },
-    { number: 1.5, kind: 'InvalidNumber', message: 'Enter a whole comic number of 1 or higher.' },
-    { number: 404, kind: 'NotFound', message: 'XKCD #404 does not exist.' },
-  ])('rejects comic $number without making an HTTP request', async ({ number, kind, message }) => {
+  it.for([-1, 0, 1.5, 404])('resolves undefined for comic %s without making an HTTP request', async (number) => {
     const requested = vi.fn(() => HttpResponse.error());
     server.use(http.get(LATEST_URL, requested), http.get(COMIC_URL, requested));
 
-    await expect(fetchComic(number)).rejects.toThrow(expect.objectContaining({ name: 'XkcdError', kind, message }));
+    await expect(fetchComic(number)).resolves.toBeUndefined();
     expect(requested).not.toHaveBeenCalled();
   });
 
-  it('rejects with a not-found error for a nonexistent specific comic', async () => {
+  it('resolves undefined for a nonexistent specific comic', async () => {
     server.use(http.get(COMIC_URL, () => new HttpResponse(null, { status: 404 })));
 
-    await expect(fetchComic(42)).rejects.toThrow(new XkcdError('NotFound', "I couldn't find XKCD #42."));
+    await expect(fetchComic(42)).resolves.toBeUndefined();
   });
 
   it('fetches a specific comic newer than the cached random range', async () => {

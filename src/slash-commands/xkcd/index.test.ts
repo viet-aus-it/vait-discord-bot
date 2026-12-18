@@ -7,7 +7,7 @@ import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-inp
 import { xkcdComic } from '../../../test/mocks/msw/xkcd-handlers';
 import { logger } from '../../utils/logger';
 import { recordSpanError } from '../../utils/tracer';
-import { fetchComic, XkcdError } from './fetch-comic';
+import { fetchComic } from './fetch-comic';
 
 vi.mock('./fetch-comic', { spy: true });
 vi.mock('../../utils/tracer', { spy: true });
@@ -83,10 +83,13 @@ describe('xkcd', () => {
     });
   });
 
-  chatInputCommandInteractionTest('edits the public reply with the business error without recording a span error', async ({ interaction }) => {
-    const message = 'XKCD #404 does not exist.';
-    vi.mocked(fetchComic).mockRejectedValue(new XkcdError('NotFound', message));
-    interaction.options.getInteger.mockReturnValue(404);
+  chatInputCommandInteractionTest.for([
+    { requested: 404, message: 'XKCD #404 does not exist.' },
+    { requested: 42, message: "I couldn't find XKCD #42." },
+    { requested: null, message: 'I couldn’t load an XKCD comic. Try again shortly.' },
+  ])('edits the public reply for a missing comic ($requested) without recording a span error', async ({ requested, message }, { interaction }) => {
+    vi.mocked(fetchComic).mockResolvedValue(undefined);
+    interaction.options.getInteger.mockReturnValue(requested);
 
     await xkcd(interaction);
 
