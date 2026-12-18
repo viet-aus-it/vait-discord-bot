@@ -16,12 +16,12 @@ const data = new SlashCommandSubcommandBuilder()
     option.setName('size').setDescription(`Number of users to show. Default: ${DEFAULT_LEADERBOARD}. Max: ${MAX_LEADERBOARD}`).setRequired(false)
   );
 
-export const buildRepLeaderboard = (
+export function buildRepLeaderboard(
   records: {
     username: string;
     reputation: number;
   }[]
-) => {
+) {
   const repLength = Math.max(...records.map((record) => String(record.reputation).length), 'rep'.length);
   const usernameLength = Math.max(...records.map((record) => record.username.length), 'nickname'.length);
   const titleString = `${'#'.padStart(2, ' ')} ${'username'.padStart(usernameLength, ' ')} ${'rep'.padStart(repLength, ' ')}\n`;
@@ -31,7 +31,7 @@ export const buildRepLeaderboard = (
     const repString = String(reputation).padStart(repLength, ' ');
     return `${accum}${position} ${paddedUsername} ${repString}\n`;
   }, titleString);
-};
+}
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const size = interaction.options.getNumber('size', false) ?? DEFAULT_LEADERBOARD;

@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { getDbClient } from '../../clients';
 import { reputationLog, user } from '../../clients/db/schema/schema';
 
-export const getOrCreateUser = async (userId: string) => {
+export async function getOrCreateUser(userId: string) {
   const db = getDbClient();
 
   let userRow = await db.query.user.findFirst({ where: { id: userId } });
@@ -13,14 +13,15 @@ export const getOrCreateUser = async (userId: string) => {
   }
 
   return userRow;
-};
+}
 
 type NumberAdjustment = { increment: number } | { decrement: number } | { set: number };
 
-const getAdjustmentOperation = (adjustment: NumberAdjustment) =>
-  Object.entries(adjustment).map(([key, value]) => {
+function getAdjustmentOperation(adjustment: NumberAdjustment) {
+  return Object.entries(adjustment).map(([key, value]) => {
     return { operation: key, value };
   })[0];
+}
 
 interface IUpdateRep {
   fromUserId: string;
@@ -28,7 +29,7 @@ interface IUpdateRep {
   adjustment: { reputation: NumberAdjustment };
 }
 
-export const updateRep = async ({ fromUserId, toUserId, adjustment }: IUpdateRep) => {
+export async function updateRep({ fromUserId, toUserId, adjustment }: IUpdateRep) {
   const db = getDbClient();
 
   const operation = getAdjustmentOperation(adjustment.reputation);
@@ -47,9 +48,9 @@ export const updateRep = async ({ fromUserId, toUserId, adjustment }: IUpdateRep
   });
 
   return updatedUser;
-};
+}
 
-export const getRepLeaderboard = async (size: number) => {
+export async function getRepLeaderboard(size: number) {
   const db = getDbClient();
 
   return db.query.user.findMany({
@@ -61,4 +62,4 @@ export const getRepLeaderboard = async (size: number) => {
     },
     limit: size,
   });
-};
+}

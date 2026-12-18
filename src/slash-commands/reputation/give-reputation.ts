@@ -6,7 +6,7 @@ import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getOrCreateUser, updateRep } from './utils';
 
-const plusRep = async (fromUserId: string, toUserId: string) => {
+async function plusRep(fromUserId: string, toUserId: string) {
   const author = await getOrCreateUser(fromUserId);
   const user = await getOrCreateUser(toUserId);
   return updateRep({
@@ -14,9 +14,9 @@ const plusRep = async (fromUserId: string, toUserId: string) => {
     toUserId: user.id,
     adjustment: { reputation: { increment: 1 } },
   });
-};
+}
 
-export const thankUserInMessage = async (msg: Message<true>) => {
+export async function thankUserInMessage(msg: Message<true>) {
   const { author, channel, mentions } = msg;
   if (author.bot) return; // return if author is a Discord bot
 
@@ -45,7 +45,7 @@ export const thankUserInMessage = async (msg: Message<true>) => {
   setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.mention_count': mentionedUsers.size });
   logger.info(`[thank-user-in-message]: ${message}`);
   await channel.send(message);
-};
+}
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('give')
