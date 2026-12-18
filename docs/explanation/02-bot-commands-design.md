@@ -22,7 +22,7 @@ These commands persist state across sessions. The reputation system encourages p
 
 ### Weather
 
-The weather command is stateless. It sends explicit searches to the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and uses the first ranked result. A multiword search with no comma and no matches is retried once with a comma before the final word. Omitted or blank searches use fixed Brisbane coordinates. The [Open-Meteo Forecast API](https://open-meteo.com/en/docs) supplies current conditions, hourly visibility and a three-day forecast in the location's time zone. The embed converts units and adds weather labels and icons.
+The weather command is stateless. It sends explicit searches to the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and uses the first ranked result. A multiword search with no comma and no matches is retried once with a comma before the final word. Omitted or blank searches use fixed Melbourne coordinates. The [Open-Meteo Forecast API](https://open-meteo.com/en/docs) supplies current conditions, hourly visibility and a three-day forecast in the location's time zone. The embed converts units and adds weather labels and icons.
 
 Weather data come from [Open-Meteo](https://open-meteo.com/), and location data come from [GeoNames](https://www.geonames.org/) via Open-Meteo. The [data licence](https://open-meteo.com/en/licence) is CC BY 4.0. The public endpoints used by the bot are for non-commercial use only, subject to the [Free API terms and call limits](https://open-meteo.com/en/terms). Commercial deployments require separate API access.
 

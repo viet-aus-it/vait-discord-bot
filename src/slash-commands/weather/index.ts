@@ -11,7 +11,7 @@ import { buildWeatherEmbed } from './weather-embed';
 const data = new SlashCommandBuilder()
   .setName('weather')
   .setDescription('Get current weather report at location')
-  .addStringOption((option) => option.setName('location').setDescription('The location you want a weather report on. Default: Brisbane'))
+  .addStringOption((option) => option.setName('location').setDescription('The location you want a weather report on. Default: Melbourne'))
   .setContexts(InteractionContextType.Guild);
 
 export const weather = async (interaction: ChatInputCommandInteraction) => {

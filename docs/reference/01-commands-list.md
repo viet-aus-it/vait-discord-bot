@@ -21,10 +21,10 @@ Complete reference of all VAIT Discord Bot commands.
 
 ### Utilities
 
-| Command               | Description                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/weather [location]` | Show current conditions and a three-day [Open-Meteo](https://open-meteo.com/) forecast. Defaults to Brisbane. |
-| `/aoc-leaderboard`    | Show the server's Advent of Code leaderboard                                                                  |
+| Command               | Description                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `/weather [location]` | Show current conditions and a three-day [Open-Meteo](https://open-meteo.com/) forecast. Defaults to Melbourne. |
+| `/aoc-leaderboard`    | Show the server's Advent of Code leaderboard                                                                   |
 
 ### Reputation
 

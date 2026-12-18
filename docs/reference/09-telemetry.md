@@ -93,7 +93,7 @@ Command handlers enrich the wide event span with domain-specific attributes via 
 
 ### Weather command
 
-`bot.weather.location` records the trimmed location query or Brisbane when omitted. Geocoding, forecast and response validation failures share `err-weather-fetch-failed` on the interaction span.
+`bot.weather.location` records the trimmed location query or Melbourne when omitted. Geocoding, forecast and response validation failures share `err-weather-fetch-failed` on the interaction span.
 
 ### XKCD command
 
