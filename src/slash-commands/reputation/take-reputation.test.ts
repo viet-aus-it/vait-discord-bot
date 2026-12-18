@@ -6,10 +6,10 @@ import { mockDeep } from 'vitest-mock-extended';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
 import * as member from '../../member';
-import { isAdmin } from '../../utils/permission';
+import { isAdmin } from '../../shared/discord/permission';
 import { execute } from './take-reputation';
 
-vi.mock('../../utils/permission');
+vi.mock('../../shared/discord/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
 
 describe('rep take', () => {

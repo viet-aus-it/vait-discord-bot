@@ -1,11 +1,11 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { autoDismiss } from '../../utils/auto-dismiss';
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import { autoDismiss } from '../../shared/discord/auto-dismiss';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import { removeBirthdays } from '../birthday/utils';
-import type { SlashCommandHandler, Subcommand } from '../builder';
 import { confirm } from './confirm';
 
 const data = new SlashCommandSubcommandBuilder().setName('remove-all').setDescription('Remove all birthday registrations');

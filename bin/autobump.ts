@@ -2,11 +2,11 @@ import type { Span } from '@opentelemetry/api';
 import type { ThreadChannel } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getDiscordClient } from '../src/clients';
+import { getDiscordClient } from '../src/shared/discord/client';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
+import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
 import { listAllThreads } from '../src/slash-commands/autobump-threads/utils';
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
-import { recordSpanError, tracer } from '../src/utils/tracer';
 import { shutdownTelemetry } from './telemetry';
 
 const DEFAULT_AUTOBUMP_MESSAGE = '👋 Thread auto-bumped to keep it active!';

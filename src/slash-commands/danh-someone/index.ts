@@ -1,8 +1,8 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import { logger } from '../../utils/logger';
-import { getRandomBoolean, getRandomIntInclusive } from '../../utils/random';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { getRandomBoolean, getRandomIntInclusive } from '../../shared/lib/random';
+import { logger } from '../../shared/telemetry/logger';
 
 const MAX_MENTIONS = 10;
 

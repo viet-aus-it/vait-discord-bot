@@ -1,8 +1,8 @@
 import { context } from '@opentelemetry/api';
 import { DiscordAPIError, RESTJSONErrorCodes, type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction } from 'discord.js';
 
-import { logger } from './logger';
-import { recordSpanError, tracer } from './tracer';
+import { logger } from '../telemetry/logger';
+import { recordSpanError, tracer } from '../telemetry/tracer';
 
 type DismissibleReply = Pick<ChatInputCommandInteraction | ModalSubmitInteraction | ButtonInteraction, 'deleteReply'>;
 

@@ -3,9 +3,9 @@ import { DiscordAPIError, RESTJSONErrorCodes } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
+import { logger } from '../telemetry/logger';
+import { tracer } from '../telemetry/tracer';
 import { autoDismiss } from './auto-dismiss';
-import { logger } from './logger';
-import { tracer } from './tracer';
 
 describe('autoDismiss', () => {
   beforeEach(() => vi.useFakeTimers());

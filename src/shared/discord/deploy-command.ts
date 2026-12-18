@@ -1,7 +1,7 @@
 import { REST, type RequestData, type RouteLike, Routes } from 'discord.js';
 
-import type { ContextMenuCommand } from './context-menu-commands/builder';
-import type { SlashCommand } from './slash-commands/builder';
+import type { ContextMenuCommand } from './context-menu-command';
+import type { SlashCommand } from './slash-command';
 
 export interface DiscordRequestConfig {
   token: string;

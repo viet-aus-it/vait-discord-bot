@@ -1,8 +1,8 @@
 import { Result } from 'oxide.ts';
 
-import { deployGuildCommands } from '../src/deploy-command';
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
+import { deployGuildCommands } from '../src/shared/discord/deploy-command';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
 
 const deploy = async () => {
   const env = loadEnv();

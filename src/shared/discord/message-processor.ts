@@ -2,9 +2,9 @@ import type { Span } from '@opentelemetry/api';
 import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getHoneypotChannelId, handleHoneypotTrigger } from './honeypot-handler';
-import { logger } from './logger';
-import { recordSpanError, tracer } from './tracer';
+import { getHoneypotChannelId, handleHoneypotTrigger } from '../../utils/honeypot-handler';
+import { logger } from '../telemetry/logger';
+import { recordSpanError, tracer } from '../telemetry/tracer';
 
 const keywordMatched = (sentence: string, keyword: string): boolean => {
   const regex = new RegExp(`\\b${keyword}\\b`, 'i');

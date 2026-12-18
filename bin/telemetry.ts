@@ -9,8 +9,8 @@ import { BatchSpanProcessor, SimpleSpanProcessor, type SpanProcessor } from '@op
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { Result } from 'oxide.ts';
 
-import { FilteringSpanProcessor } from '../src/utils/filtering-span-processor';
-import { loadEnv } from '../src/utils/load-env';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { FilteringSpanProcessor } from '../src/shared/telemetry/filtering-span-processor';
 
 const env = loadEnv();
 

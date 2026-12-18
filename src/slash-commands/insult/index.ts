@@ -1,8 +1,8 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import { isBlank } from '../../utils/is-blank';
-import { logger } from '../../utils/logger';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { isBlank } from '../../shared/lib/is-blank';
+import { logger } from '../../shared/telemetry/logger';
 import { randomInsultGenerator } from './insult-generator';
 
 const data = new SlashCommandBuilder()

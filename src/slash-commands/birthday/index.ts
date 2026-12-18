@@ -1,10 +1,10 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { autoDismiss } from '../../utils/auto-dismiss';
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import { autoDismiss } from '../../shared/discord/auto-dismiss';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import meCommand from './me';
 import removeCommand from './remove';
 import setCommand from './set';

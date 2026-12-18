@@ -2,7 +2,7 @@ import childProcess from 'node:child_process';
 
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
-import { loadEnv } from '../../../src/utils/load-env';
+import { loadEnv } from '../../../src/shared/lib/load-env';
 
 const setupDb = (databaseUrl?: string) => {
   console.log('Running Drizzle Push');

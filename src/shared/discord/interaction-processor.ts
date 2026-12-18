@@ -2,10 +2,10 @@ import type { Span } from '@opentelemetry/api';
 import { type Interaction, InteractionType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { commands as contextMenuCommandList } from '../context-menu-commands';
-import { commands as slashCommandList } from '../slash-commands';
-import { logger } from './logger';
-import { recordSpanError, tracer } from './tracer';
+import { commands as contextMenuCommandList } from '../../context-menu-commands';
+import { commands as slashCommandList } from '../../slash-commands';
+import { logger } from '../telemetry/logger';
+import { recordSpanError, tracer } from '../telemetry/tracer';
 
 const handleInteraction = async (interaction: Interaction, span: Span) => {
   if (interaction.guildId) span.setAttribute('discord.guild.id', interaction.guildId);

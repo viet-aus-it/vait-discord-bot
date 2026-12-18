@@ -1,8 +1,8 @@
 import { and, eq, lt } from 'drizzle-orm';
 
-import { getDbClient } from '../../clients';
-import { referralCode } from '../../clients/db/schema/schema';
 import { getOrCreateUser } from '../../member';
+import { getDbClient } from '../../shared/db';
+import { referralCode } from '../../shared/db/schema/schema';
 
 export type CreateReferralInput = {
   userId: string;

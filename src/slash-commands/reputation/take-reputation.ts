@@ -2,10 +2,10 @@ import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'd
 import { Result } from 'oxide.ts';
 
 import { getOrCreateUser } from '../../member';
-import { logger } from '../../utils/logger';
-import { isAdmin, isModerator } from '../../utils/permission';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler, Subcommand } from '../builder';
+import { isAdmin, isModerator } from '../../shared/discord/permission';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import { updateRep } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
