@@ -26,34 +26,26 @@ vait-discord-bot/
 │   ├── delete-global-commands.ts
 │   └── onboarding.sh            # Interactive .env setup
 ├── src/
-│   ├── config.ts                # Keyword-match command config
-│   ├── deploy-command.ts        # Command deployment helpers
-│   ├── clients/                 # Discord and database client initialisation
-│   │   ├── index.ts
-│   │   ├── discord.ts           # Discord.js client setup
-│   │   └── db/
-│   │       ├── schema/          # Drizzle schema definitions
-│   │       │   ├── schema.ts    # Database schema definition
-│   │       │   └── relations.ts # Relational query builder relations
-│   │       └── index.ts         # Drizzle client singleton
-│   ├── context-menu-commands/   # Context menu command definitions
-│   │   ├── builder.ts           # ContextMenuCommand interface
-│   │   └── index.ts             # Command registry (exports `commands`)
-│   ├── slash-commands/          # Slash command definitions
-│   │   ├── builder.ts           # SlashCommand and Subcommand interfaces
-│   │   ├── index.ts             # Command registry
-│   │   └── [command-name]/      # Each command in its own directory
-│   │       ├── index.ts         # Command definition and main handler
-│   │       ├── index.test.ts    # Co-located tests (single-handler commands)
-│   │       ├── [subcommand].ts  # One file per subcommand (multi-subcommand commands)
-│   │       ├── [subcommand].test.ts
-│   │       └── utils.ts         # Command-specific helpers (if needed)
-│   └── utils/                   # Shared helper functions
-│       ├── load-env.ts          # Zod environment config validation
-│       ├── filtering-span-processor.ts  # Tail-based span sampling
-│       ├── logger.ts            # Winston logger
-│       ├── tracer.ts            # OTel tracer, recordSpanError
-│       └── ...
+│   ├── commands.ts              # Composition root: exports slashCommands and contextMenuCommands
+│   ├── config.ts                # Composition root: message trigger config, including honeypot handlers
+│   ├── [feature]/               # One folder per feature slice
+│   │   ├── command.ts           # Slash command definition and handler (or subcommand router)
+│   │   ├── command.test.ts      # Co-located tests (single-handler commands)
+│   │   ├── [subcommand].ts      # One file per subcommand (multi-subcommand commands)
+│   │   ├── [subcommand].test.ts
+│   │   ├── utils.ts          # Database access and helpers for the feature (if needed)
+│   │   └── admin/command.ts     # Admin variant as a separate top-level command (if needed)
+│   └── shared/                  # Feature-agnostic code, never imports a feature, commands.ts or config.ts
+│       ├── discord/             # Client, command types, processors, fetcher, auto-dismiss, permission, deploy-command
+│       │   ├── slash-command.ts          # SlashCommand and Subcommand interfaces
+│       │   ├── context-menu-command.ts   # ContextMenuCommand interface
+│       │   ├── interaction-processor.ts  # Dispatches interactions to injected commands
+│       │   └── message-processor.ts      # Dispatches messages using injected config
+│       ├── db/                  # Drizzle client singleton and schema
+│       │   ├── index.ts
+│       │   └── schema/          # schema.ts and relations.ts
+│       ├── telemetry/           # logger.ts, tracer.ts, filtering-span-processor.ts
+│       └── lib/                 # Generic helpers: date, random, is-blank, load-env
 ├── test/
 │   ├── fixtures/                # Test data and mock builders
 │   │   ├── chat-input-command-interaction.ts  # Vitest test extension
@@ -77,16 +69,21 @@ vait-discord-bot/
 | Types, interfaces, classes | PascalCase        | `UserData`, `CommandHandler`                   |
 | Constants                  | UPPER_SNAKE_CASE  | `MAX_RETRIES`, `DEFAULT_TIMEOUT`               |
 | Files                      | kebab-case        | `user-reputation.ts`, `fetch-weather.ts`       |
-| Test files                 | `.test.ts` suffix | `index.test.ts`, `referral-new.test.ts`        |
-| Command directories        | kebab-case        | `8ball/`, `mock-someone/`, `quote-of-the-day/` |
+| Test files                 | `.test.ts` suffix | `command.test.ts`, `referral-new.test.ts`      |
+| Feature directories        | kebab-case        | `8ball/`, `mock-someone/`, `quote-of-the-day/` |
 
 ## Key Patterns
 
-- **One command per directory**: each slash command lives in `src/slash-commands/[command-name]/`
-- **Multi-subcommand commands**: `index.ts` assembles the subcommands, each subcommand has its own file and co-located test, and there is no `index.test.ts`
+- **One folder per feature**: each feature lives in `src/[feature]/`, and its slash command is always `command.ts`
+- **No barrel exports**: there is no slice `index.ts`. Import from the file that defines the symbol, including from `bin/` scripts
+- **Dependency direction**: features may import other features' files directly. `shared/` never imports a feature, `commands.ts` or `config.ts`; `bin/main.ts` injects the command lists into `processInteraction` and the honeypot handlers into `processMessage` via config
+- **Registration**: add each new command to `src/commands.ts`
+- **Multi-subcommand commands**: `command.ts` assembles the subcommands, each subcommand has its own file and co-located test, and there is no `command.test.ts`
+- **Admin commands**: an admin variant is a separate top-level command in `admin/command.ts`, because `setDefaultMemberPermissions` applies per top-level command only (see [Architecture](../explanation/01-architecture.md))
+- **Data access**: database access for a feature lives in `utils.ts`. `member/utils.ts` owns `getOrCreateUser`
 - **Co-located tests**: test files sit next to the source files they test
-- **Top-level command exports**: `index.ts` declares `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), builds `const command: SlashCommand = { data, execute }` and default-exports it. Tests import the named handler and call it directly, not `command.execute(interaction)`
-- **Subcommand module exports**: each subcommand file has `export const execute: SlashCommandHandler`, `const command: Subcommand = { data, execute }` and `export default command`. The router `index.ts` imports the default object and dispatches by name; subcommand tests import `{ execute }`
+- **Top-level command exports**: `command.ts` declares `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), builds `const command: SlashCommand = { data, execute }` and default-exports it. Tests import the named handler and call it directly, not `command.execute(interaction)`
+- **Subcommand module exports**: each subcommand file has `export const execute: SlashCommandHandler`, `const command: Subcommand = { data, execute }` and `export default command`. The router `command.ts` imports the default object and dispatches by name; subcommand tests import `{ execute }`
 - **File naming exception**: `test/mocks/database/globalSetup.ts` is a documented camelCase exception to kebab-case
-- **Named exports**: utility functions use named exports
+- **Named exports**: helper functions use named exports
 - **Import grouping**: external imports first, then internal, then types

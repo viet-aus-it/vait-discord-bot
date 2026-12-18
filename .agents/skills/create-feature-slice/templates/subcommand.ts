@@ -1,7 +1,7 @@
-// Router index.ts: imports each subcommand module (see subcommand-module.ts)
+// Router at src/command-group/command.ts: imports each subcommand module (see subcommand-module.ts)
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import subcommand1 from './subcommand1';
 import subcommand2 from './subcommand2';
 

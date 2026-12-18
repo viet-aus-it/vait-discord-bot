@@ -6,18 +6,18 @@
 - **Commands**: Use `SlashCommandBuilder` from `discord.js` (not `@discordjs/builders`)
 - **Interactions**: Handle via `ChatInputCommandInteraction`, `ContextMenuCommandInteraction`
 - **Permissions**: Check permissions before executing commands
-- **Error Handling**: Wrap work that can fail with `Result.safe`, record the span error and log as a pair, then reply ephemerally with a generic message. No try/catch/finally
+- **Error Handling**: Use oxide.ts, either wrap a throwing promise with `Result.safe(...)` or return `Ok()`/`Err()` explicitly (both encouraged). Record the span error and log as a pair, then reply ephemerally with a generic message. No try/catch/finally, no raw `.then()`/`.catch()` chains
 - **Ephemeral**: Every user-facing failure reply is ephemeral, via `flags: MessageFlags.Ephemeral` (not the deprecated `ephemeral: true`). Informational empty states (e.g. an empty list) stay public. One exception: after a public `deferReply()` the ephemeral state is fixed at defer time, so the error is a public `editReply(text)` with a generic message (never raw error text). Used by aoc-leaderboard, quote-of-the-day and xkcd. Handlers needing private errors must `deferReply({ flags: MessageFlags.Ephemeral })` up front, which makes the success reply ephemeral too
-- **Auto-dismiss**: To delete an interaction reply after a delay, use `autoDismiss(interaction, delayMs)` from `src/utils/auto-dismiss.ts`, not `deleteReply()` with `setTimeout`. Never `deleteReply()` then an ephemeral `followUp()` for a deferred reply (see [error handling](../../docs/reference/08-error-handling.md#exception-errors-after-a-public-deferreply))
+- **Auto-dismiss**: To delete an interaction reply after a delay, use `autoDismiss(interaction, delayMs)` from `src/shared/discord/auto-dismiss.ts`, not `deleteReply()` with `setTimeout`. Never `deleteReply()` then an ephemeral `followUp()` for a deferred reply (see [error handling](../../docs/reference/08-error-handling.md#exception-errors-after-a-public-deferreply))
 - **Top-level command handlers**: Named export `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), `const command: SlashCommand = { data, execute }`, then `export default command`. Tests import the named handler and call it directly, not `command.execute(interaction)`
-- **Subcommand modules**: One file per subcommand. `export const execute: SlashCommandHandler`, then `const command: Subcommand = { data, execute }` and `export default command`. The router `index.ts` imports the default object and dispatches by name; subcommand tests import `{ execute }`
+- **Subcommand modules**: One file per subcommand. `export const execute: SlashCommandHandler`, then `const command: Subcommand = { data, execute }` and `export default command`. The router `command.ts` imports each default object and dispatches by name; subcommand tests import `{ execute }`
 
 ## Database (Drizzle)
 
 - **ORM**: [Drizzle](https://orm.drizzle.team/) with PostgreSQL (via `node-postgres`)
 - **Migrations**: Create migrations with `pnpm run drizzle:generate`, apply with `pnpm run drizzle:migrate`
-- **Schema**: Define in `src/clients/db/schema/schema.ts`; relations in `schema/relations.ts` via `defineRelations`
-- **Client**: Import from `src/clients` (`getDbClient()`)
+- **Schema**: Define in `src/shared/db/schema/schema.ts`; relations in `schema/relations.ts` via `defineRelations`
+- **Client**: Import `getDbClient()` from `src/shared/db`
 - **Reads**: Use the relational query builder, `db.query.<table>.findFirst()/findMany()` with the object filter shorthand (`where: { id, field: { gt: 0 } }`, `orderBy: { field: 'asc' }`, `columns`) over `.select()`
 - **Mutations**: Use `.insert().returning()`, `.update().set()`, `.delete()`, `.onConflictDoUpdate()`; the RQB is read-only
 - **Transactions**: Use `db.transaction()` for atomic operations

@@ -9,7 +9,7 @@ Build a slash command that calls an external HTTP API, handles slow responses wi
 
 ## Step 1: Create the Fetch Function
 
-Create `src/slash-commands/joke/fetch-joke.ts`:
+Create `src/joke/fetch-joke.ts`:
 
 ```typescript
 import wretch from 'wretch';
@@ -27,15 +27,15 @@ The project uses [wretch](https://github.com/elbywan/wretch) as the HTTP client.
 
 ## Step 2: Create the Command with Deferred Reply
 
-Create `src/slash-commands/joke/index.ts`:
+Create `src/joke/command.ts`:
 
 ```typescript
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError } from '../shared/telemetry/tracer';
 import { fetchJoke } from './fetch-joke';
 
 const data = new SlashCommandBuilder().setName('joke').setDescription('Get a random joke').setContexts(InteractionContextType.Guild);
@@ -73,12 +73,12 @@ See [Error Handling](../../reference/08-error-handling.md) for the Result type A
 
 ## Step 3: Register and Deploy
 
-Add to `src/slash-commands/index.ts`:
+Add to `src/commands.ts`:
 
 ```typescript
-import joke from './joke';
+import joke from './joke/command';
 
-export const commands: SlashCommand[] = [
+export const slashCommands: SlashCommand[] = [
   // ... existing commands
   joke,
 ];
@@ -94,15 +94,15 @@ Open Discord and run `/joke`. You should see "Bot is thinking..." for a moment, 
 
 ## Step 5: Write a Test with MSW
 
-Create `src/slash-commands/joke/index.test.ts`:
+Create `src/joke/command.test.ts`:
 
 ```typescript
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { server } from '../../../test/mocks/msw/server';
-import { joke } from './index';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { server } from '../../test/mocks/msw/server';
+import { joke } from './command';
 
 describe('joke', () => {
   chatInputCommandInteractionTest('should reply with a joke', async ({ interaction }) => {
@@ -135,7 +135,7 @@ describe('joke', () => {
 Run:
 
 ```bash
-pnpm test src/slash-commands/joke/
+pnpm test src/joke/
 ```
 
 You should see both tests pass.
@@ -143,5 +143,5 @@ You should see both tests pass.
 ## What's Next
 
 - [Scheduled Background Tasks](./06-scheduled-background-tasks.md)
-- The `weather` command (`src/slash-commands/weather/`) is the production example of this pattern
+- The `weather` command (`src/weather/`) is the production example of this pattern
 - [Testing Utilities](../../reference/07-testing-utilities.md) for MSW handler reference

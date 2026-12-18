@@ -1,6 +1,6 @@
 # Database Schema
 
-[Drizzle](https://orm.drizzle.team/) schema and relationships for the VAIT Discord Bot. The schema is defined in `src/clients/db/schema/schema.ts`.
+[Drizzle](https://orm.drizzle.team/) schema and relationships for the VAIT Discord Bot. The schema is defined in `src/shared/db/schema/schema.ts`.
 
 ## Models
 

@@ -8,7 +8,7 @@ Commands are grouped by purpose to serve the VAIT community:
 
 ### Fun Commands
 
-Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `danh-someone`, `insult`, `mock-someone`, `powerball`, `quote-of-the-day`, `xkcd`.
+Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `hit`, `insult`, `mock`, `powerball`, `qotd`, `xkcd`.
 
 These commands have no database dependency, making them simple to implement and test. They exist to keep the community chat lively.
 
@@ -30,7 +30,7 @@ Weather data come from [Open-Meteo](https://open-meteo.com/), and location data 
 
 ### Moderation
 
-Admin-only commands for server management: `moderate-users` (removeuserbyrole), `server-settings` (reminder channel, honeypot channel, AoC settings), `birthday-admin` (birthday channel, stats and manual runs), `autobump-threads` (add, list and remove auto-bumped threads).
+Admin-only commands for server management: `removeuserbyrole`, `server-settings` (reminder channel, honeypot channel, AoC settings), `birthday-admin` (birthday channel, stats and manual runs), `autobump-threads` (add, list and remove auto-bumped threads).
 
 These require permission checks before execution and affect server-wide configuration.
 
@@ -69,12 +69,12 @@ Subcommands implement a separate `Subcommand` interface with a `SlashCommandSubc
 
 ## Context Menu Commands
 
-The bot also supports context menu commands (right-click actions on messages or users) via the `ContextMenuCommand` interface. These are registered separately in `src/context-menu-commands/index.ts`. Currently no context menu commands are defined, but the infrastructure is in place.
+The bot also supports context menu commands (right-click actions on messages or users) via the `ContextMenuCommand` interface. These are registered separately, via `contextMenuCommands` in `src/commands.ts`. Currently no context menu commands are defined, but the infrastructure is in place.
 
 ## Design Decisions
 
-- **One directory per command**: keeps commands self-contained and easy to find
+- **One directory per feature**: `src/<slice>/` keeps a feature, its data access, and its tests together, and the command definition is always `command.ts`
 - **Co-located tests**: tests live next to the code they test, not in a separate tree
 - **Default exports for commands**: the main `SlashCommand` object is the default export, top-level handlers are also named exports (tests import and call the handler directly, not `command.execute`), subcommand modules export `execute` by name, and utility functions use named exports
-- **Result types over exceptions**: explicit error handling functions throw and callers wrap them with oxide.ts `Result.safe`, so error paths are handled explicitly at the call site
+- **Result types over exceptions**: errors are handled with oxide.ts rather than try/catch or raw `.then()`/`.catch()` chains; callers either wrap a throwing promise with `Result.safe(...)` or return `Ok()`/`Err()` explicitly from a function typed `Result<T, Error>` (both are encouraged), so error paths are handled explicitly at the call site
 - **Lazy user creation**: database-backed commands create user records on first interaction rather than requiring pre-registration

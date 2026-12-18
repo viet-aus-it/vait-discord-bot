@@ -18,7 +18,7 @@ You are working on the VAIT Discord Bot, a community-driven bot for the Viet-Aus
 - **Domain**: Discord bot for community engagement, utilities, and moderation
 - **Team**: VAIT (Vietnamese Australians in Information Technology community)
 - **Tech Stack**: TypeScript, Node.js 24+, discord.js v14, Drizzle ORM, PostgreSQL, Vitest, MSW
-- **Architecture**: Modular command-based architecture with slash commands, context menu commands, and event handlers
+- **Architecture**: Feature-sliced ("screaming") architecture. Each feature owns its commands, data access and tests under `src/<feature>/`; `src/commands.ts` and `src/config.ts` compose them and `src/shared/` holds cross-cutting infrastructure
 
 ## Change Management Philosophy
 
@@ -36,19 +36,18 @@ All changes must be:
 > Full layout: [`docs/reference/03-project-structure.md`](docs/reference/03-project-structure.md)
 
 ```
-docs/                            # Project documentation (Diataxis framework)
-.agents/
-  skills/                        # Task-specific toolkits with proven workflows
-  rules/                         # Domain-specific guidelines and constraints
-src/                             # Application source code
-test/                            # Test fixtures, mocks, and helpers
+src/<feature>/   # Vertical slices: command, utils, colocated tests
+src/shared/      # Feature-agnostic discord/, db/, telemetry/, lib/
+src/commands.ts, src/config.ts   # Composition root
+bin/, scripts/   # Process entry points, deploy and onboarding scripts
+docs/, .agents/, test/
 ```
 
 ## Execution Protocol
 
 1. **Always read this file first** before starting a task so you know which skills or rules to load from `.agents/`.
 2. **Skills**:
-   - Load a skill only if its trigger condition matches the task. Example: adding a slash command must load `skills/create-slash-command/SKILL.md`.
+   - Load a skill only if its trigger condition matches the task. Example: adding a slash command, scheduled job or message trigger must load `skills/create-feature-slice/SKILL.md`.
    - Once loaded, obey the process and output format defined inside the skill file so the final response stays consistent.
    - Skills are located in `.agents/skills/[skill-name]/SKILL.md`
 3. **Rules**:
@@ -74,7 +73,7 @@ Load these rules when working on relevant domains:
 
 Load a skill when its trigger condition matches the task:
 
-- **[create-slash-command](.agents/skills/create-slash-command/SKILL.md)** - Create new slash commands, subcommands, context menu commands, or modify existing Discord commands. Trigger: any work involving `SlashCommandBuilder`, command registration, or command tests.
+- **[create-feature-slice](.agents/skills/create-feature-slice/SKILL.md)** - Add a new feature or a new entry point to an existing one: slash command, admin command, context menu command, scheduled job, or message trigger. Trigger: any work involving `SlashCommandBuilder`, command registration, `bin/` jobs, `src/config.ts`, or a new `src/<x>/` slice.
 - **[update-docs](.agents/skills/update-docs/SKILL.md)** - Audit and update documentation after code changes. Trigger: feature additions, schema changes, new commands, dependency updates, or when docs may have drifted.
 - **[drizzle](.agents/skills/drizzle/SKILL.md)** - Drizzle ORM and drizzle-kit work. Trigger: reading or editing any file importing `drizzle-orm/*`, `drizzle.config.ts`, generating or applying migrations (push/pull), resolving drizzle-kit prompts or errors, or migration conflicts across branches.
 - **[tsdown](.agents/skills/tsdown/SKILL.md)** - Bundle TypeScript/JavaScript with tsdown (Rolldown). Trigger: build or bundling config, generating type declarations, multi-format output, or migrating from tsup.

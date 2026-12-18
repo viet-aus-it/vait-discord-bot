@@ -4,7 +4,7 @@ Reference for the bot's [OpenTelemetry](https://opentelemetry.io/) (OTel) instru
 
 Axiom receives traces and logs through the OTLP exporters in `bin/telemetry.ts` (enabled by `ENABLE_OTEL`). In production the exporters send Axiom auth headers, spans go through `FilteringSpanProcessor` and logs are batched.
 
-## Tracer Utilities (`src/utils/tracer.ts`)
+## Tracer Utilities (`src/shared/telemetry/tracer.ts`)
 
 | Export                          | Description                                                                                                                                                             |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ Axiom receives traces and logs through the OTLP exporters in `bin/telemetry.ts` 
 ## Span Lifecycle
 
 - Every span opened with `tracer.startActiveSpan()` **must** be ended gracefully via `span.end()`.
-- Wrap the span callback body in `Result.safe` so `span.end()` always runs without `try/finally`. Extract the logic into a named function at module level. The sole exception is `src/utils/auto-dismiss.ts`, which uses `try/catch/finally` (see [Error Handling](./08-error-handling.md#the-auto-dismiss-exception)).
+- Wrap the span callback body in `Result.safe` so `span.end()` always runs without `try/finally`. Extract the logic into a named function at module level. The sole exception is `src/shared/discord/auto-dismiss.ts`, which uses `try/catch/finally` (see [Error Handling](./08-error-handling.md#the-auto-dismiss-exception)).
 - Calling `process.exit()` in a script before `span.end()` will drop the span. It will never be exported. In bin scripts, return an exit code from the span callback and call `process.exit()` after the span ends.
 - In production, background tasks use `BatchSpanProcessor`, which buffers spans and flushes on shutdown. `bin/telemetry.ts` exports `shutdownTelemetry()`. The single SIGTERM handler lives in `bin/main.ts` (a `process.on` event listener, not try/catch): it awaits `shutdownTelemetry()` so buffered spans flush, then exits.
 
@@ -148,9 +148,9 @@ Uncaught exceptions and unhandled rejections crash the process. Handlers registe
 | `uncaughtException`  | `fatal-uncaught-exception`  | `err-uncaught-exception`  |
 | `unhandledRejection` | `fatal-unhandled-rejection` | `err-unhandled-rejection` |
 
-Both use `recordSpanError` (no `span.recordException`, matching the internal error path) and call `shutdownTelemetry().finally(() => process.exit(1))` so the buffered span is flushed before exit. Pre-boot env failures (`loadEnv` throwing at module scope in `bin/telemetry.ts`/`src/utils/logger.ts`) cannot reach these handlers; they fail to stderr only. See [Error Handling](./08-error-handling.md#pre-boot-env-failure).
+Both use `recordSpanError` (no `span.recordException`, matching the internal error path) and call `shutdownTelemetry().finally(() => process.exit(1))` so the buffered span is flushed before exit. Pre-boot env failures (`loadEnv` throwing at module scope in `bin/telemetry.ts`/`src/shared/telemetry/logger.ts`) cannot reach these handlers; they fail to stderr only. See [Error Handling](./08-error-handling.md#pre-boot-env-failure).
 
-## FilteringSpanProcessor (`src/utils/filtering-span-processor.ts`)
+## FilteringSpanProcessor (`src/shared/telemetry/filtering-span-processor.ts`)
 
 Tail-based sampling that decides after a span ends whether to export it. It is only used when `NODE_ENV === 'production'` (wrapping a `BatchSpanProcessor`, with logs on `BatchLogRecordProcessor`). Otherwise `bin/telemetry.ts` uses an unfiltered `SimpleSpanProcessor`, so every span is exported:
 

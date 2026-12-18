@@ -1,9 +1,10 @@
+// src/command-name/command.ts
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError } from '../shared/telemetry/tracer';
 
 const data = new SlashCommandBuilder()
   .setName('command-name')

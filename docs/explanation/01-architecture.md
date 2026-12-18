@@ -2,15 +2,24 @@
 
 Design decisions and rationale behind the VAIT Discord Bot's structure.
 
-## Why Modular Commands
+## Why Feature Slices (Screaming Architecture)
 
-The bot uses a modular, command-based architecture where each slash command is a self-contained directory. This was chosen over a monolithic handler because:
+`src/` is organised so the top-level folders name what the bot does (`birthday/`, `reminder/`, `reputation/`, `moderation/`, and so on) rather than Discord plumbing like `slash-commands/` or `utils/`. Each feature is a self-contained slice under `src/`. This replaced the earlier layout of one directory per slash command, which was chosen over a monolithic handler for isolation and discoverability but stopped scaling once features outgrew a single command.
 
-- **Isolation**: each command can be developed, tested, and reviewed independently
-- **Discoverability**: new contributors can find and understand a command by looking at one directory
-- **Scalability**: adding a command does not require modifying shared logic, only registering it in the index
+See [Project Structure](../reference/03-project-structure.md) for the layout and [Command Interfaces](../reference/06-command-interfaces.md) for the API reference.
 
-See [Project Structure](../reference/03-project-structure.md) and [Command Interfaces](../reference/06-command-interfaces.md) for the factual layout and API reference.
+### Dependency rules
+
+- There are no barrel exports and no slice `index.ts`. Import from the file that defines the symbol. `src/shared/db/index.ts` is not a barrel, it defines `getDbClient` and `disconnectDb` itself.
+- A feature may import another feature's files directly (for example, birthday, referral, and reminder import `member/utils.ts` for `getOrCreateUser`)
+- `shared/` never imports a feature, `commands.ts` or `config.ts`
+- `bin/main.ts` injects the command lists into `processInteraction(interaction, { slashCommands, contextMenuCommands })`, and `processMessage(message, config)` receives the honeypot handlers through its config argument. This keeps `shared/` free of feature knowledge.
+
+The rules are enforced in review. An oxlint `no-restricted-imports` rule can be added if violations start to creep in.
+
+### Why user and admin are separate top-level commands
+
+Discord's `setDefaultMemberPermissions` applies per top-level command only, so an admin subtree nested under a user command would inherit the user command's visibility. Birthday therefore ships as `/birthday` and `/birthday-admin`.
 
 ## Why the Subcommand Pattern
 
@@ -28,7 +37,7 @@ The database client uses a singleton pattern with lazy initialisation. This mean
 
 ## Why Result Types Over Exceptions
 
-Functions throw on failure, and callers wrap the promise with `Result.safe` from [oxide.ts](https://www.npmjs.com/package/oxide.ts) rather than using try/catch. The failure is captured as an `Err` and handled explicitly at the call site. The `Ok()` and `Err()` constructors are not used.
+Errors are handled with [oxide.ts](https://www.npmjs.com/package/oxide.ts) rather than try/catch/finally or raw `.then()`/`.catch()` promise chains. Either wrap a throwing promise with `Result.safe(...)`, or return `Ok()`/`Err()` explicitly from a function typed `Result<T, Error>`; both are encouraged. Either way the failure is an `Err` handled explicitly at the call site.
 
 The trade-off is an extra check at call sites (`isErr()`, then `unwrapErr()`/`unwrap()`), but this is preferable to unhandled exceptions crashing the bot process. Errors are logged via [Winston](https://www.npmjs.com/package/winston), and user-facing error messages are sent as ephemeral Discord replies (the exception is a deferred public reply, which cannot become ephemeral, so errors there are edited in place with a generic message; see the [error handling reference](../reference/08-error-handling.md)).
 
@@ -42,7 +51,7 @@ The `getOrCreateUser` pattern (find or create) trades a potential extra database
 
 ## Why Winston with Axiom
 
-Logging uses [Winston](https://www.npmjs.com/package/winston) with a Console transport only (`src/utils/logger.ts`). Shipping logs to [Axiom](https://axiom.co/) is handled by the OTLP exporters configured in `bin/telemetry.ts`, so development needs no external dependencies while production gets searchable, persistent logs.
+Logging uses [Winston](https://www.npmjs.com/package/winston) with a Console transport only (`src/shared/telemetry/logger.ts`). Shipping logs to [Axiom](https://axiom.co/) is handled by the OTLP exporters configured in `bin/telemetry.ts`, so development needs no external dependencies while production gets searchable, persistent logs.
 
 When OpenTelemetry is enabled (`ENABLE_OTEL=true`), `@opentelemetry/instrumentation-winston` (bundled in auto-instrumentations) patches Winston to send logs through the OTel pipeline. There is no direct Axiom transport, so with OTel disabled logs go to the console only.
 
@@ -86,4 +95,4 @@ The trade-off is that the in-memory state can drift if the database is modified 
 
 ## Deployment Model
 
-The bot runs as a single [Node.js](https://nodejs.org/) process in a [Docker](https://www.docker.com/) container with a PostgreSQL connection configured through `DATABASE_URL`. Production Compose defines one-shot jobs separately from the long-running bot. Command registration is a separate step (`pnpm run deploy:command`) because the Discord API rate-limits registration calls, so commands should only be deployed when their definition changes, not on every bot restart.
+The bot runs as a single [Node.js](https://nodejs.org/) process in a [Docker](https://www.docker.com/) container with a PostgreSQL connection configured through `DATABASE_URL`. Production Compose defines one-shot jobs separately from the long-running bot. Command registration (`scripts/deploy-guild-commands.ts`, reading the lists from `src/commands.ts`) is a separate step (`pnpm run deploy:command`) because the Discord API rate-limits registration calls, so commands should only be deployed when their definition changes, not on every bot restart.

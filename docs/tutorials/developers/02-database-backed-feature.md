@@ -15,7 +15,7 @@ The finished command has:
 
 ## Step 1: Update the Schema
 
-For this tutorial, reuse the existing `User` model and its `reputation` field. If your feature needs a new table, add it to `src/clients/db/schema/schema.ts` and run:
+For this tutorial, reuse the existing `User` model and its `reputation` field. If your feature needs a new table, add it to `src/shared/db/schema/schema.ts` and run:
 
 ```bash
 pnpm drizzle:generate
@@ -26,34 +26,44 @@ See [Database Schema](../../reference/04-database-schema.md) for the full model 
 
 ## Step 2: Create Utility Functions
 
-Create `src/slash-commands/kudos/utils.ts`:
+Both subcommands need the user row to exist before they touch it. The shared `getOrCreateUser` lives in `src/member/utils.ts`, and features may import another feature's files directly, so import it from there rather than copying it:
 
 ```typescript
-import { getDbClient } from '../../clients';
-import { user } from '../../clients/db/schema/schema';
+import { getOrCreateUser } from '../member/utils';
+```
 
-export const getOrCreateUser = async (userId: string) => {
+Queries the feature owns go in `src/kudos/utils.ts`. Commands and jobs call these functions and never call `getDbClient()` themselves, which keeps database access in one file per feature.
+
+Create `src/kudos/utils.ts`:
+
+```typescript
+import { eq, sql } from 'drizzle-orm';
+
+import { getDbClient } from '../shared/db';
+import { user } from '../shared/db/schema/schema';
+
+export const giveKudos = async (userId: string) => {
   const db = getDbClient();
 
-  let userRow = await db.query.user.findFirst({ where: { id: userId } });
-  if (!userRow) {
-    const [created] = await db.insert(user).values({ id: userId }).returning();
-    userRow = created;
-  }
+  const [updated] = await db
+    .update(user)
+    .set({ reputation: sql`${user.reputation} + 1` })
+    .where(eq(user.id, userId))
+    .returning();
 
-  return userRow;
+  return updated;
 };
 ```
 
 ## Step 3: Create the Check Subcommand
 
-Create `src/slash-commands/kudos/check.ts`:
+Create `src/kudos/check.ts`:
 
 ```typescript
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
-import type { SlashCommandHandler, Subcommand } from '../builder';
-import { getOrCreateUser } from './utils';
+import { getOrCreateUser } from '../member/utils';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('check')
@@ -73,16 +83,15 @@ export default command;
 
 ## Step 4: Create the Give Subcommand
 
-Create `src/slash-commands/kudos/give.ts`:
+Create `src/kudos/give.ts`:
 
 ```typescript
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
-import { eq, sql } from 'drizzle-orm';
+import { Result } from 'oxide.ts';
 
-import { getDbClient } from '../../clients';
-import { user } from '../../clients/db/schema/schema';
-import type { SlashCommandHandler, Subcommand } from '../builder';
-import { getOrCreateUser } from './utils';
+import { getOrCreateUser } from '../member/utils';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { giveKudos } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('give')
@@ -100,14 +109,13 @@ export const execute: SlashCommandHandler = async (interaction) => {
   await getOrCreateUser(interaction.user.id);
   await getOrCreateUser(targetUser.id);
 
-  const db = getDbClient();
-  const [updated] = await db
-    .update(user)
-    .set({ reputation: sql`${user.reputation} + 1` })
-    .where(eq(user.id, targetUser.id))
-    .returning();
+  const result = await Result.safe(giveKudos(targetUser.id));
+  if (result.isErr()) {
+    await interaction.reply({ content: 'Could not give kudos, please try again.', flags: MessageFlags.Ephemeral });
+    return;
+  }
 
-  await interaction.reply(`Gave kudos to ${targetUser.displayName}! They now have ${updated.reputation}.`);
+  await interaction.reply(`Gave kudos to ${targetUser.displayName}! They now have ${result.unwrap().reputation}.`);
 };
 
 const command: Subcommand = { data, execute };
@@ -116,12 +124,12 @@ export default command;
 
 ## Step 5: Create the Parent Command
 
-Create `src/slash-commands/kudos/index.ts`:
+Create `src/kudos/command.ts`:
 
 ```typescript
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import check from './check';
 import give from './give';
 
@@ -148,16 +156,16 @@ const command: SlashCommand = {
 export default command;
 ```
 
-Subcommand files export `execute` by name (so their tests can import it) and default-export the `Subcommand`; the parent `index.ts` also exports its `execute` by name (for its own test) and default-exports the `SlashCommand`. For details on the `Subcommand` interface and routing pattern, see [Command Interfaces](../../reference/06-command-interfaces.md).
+Subcommand files export `execute` by name (so their tests can import it) and default-export the `Subcommand`; the parent `command.ts` also exports its `execute` by name (for its own test) and default-exports the `SlashCommand`. For details on the `Subcommand` interface and routing pattern, see [Command Interfaces](../../reference/06-command-interfaces.md).
 
 ## Step 6: Register and Deploy
 
-Add to `src/slash-commands/index.ts`:
+Add to `src/commands.ts`:
 
 ```typescript
-import kudos from './kudos';
+import kudos from './kudos/command';
 
-export const commands: SlashCommand[] = [
+export const slashCommands: SlashCommand[] = [
   // ... existing commands
   kudos,
 ];
@@ -175,15 +183,15 @@ Run `/kudos give @someone`. You should see "Gave kudos to someone! They now have
 
 ## Step 7: Write a Test
 
-Create `src/slash-commands/kudos/check.test.ts`:
+Create `src/kudos/check.test.ts`:
 
 ```typescript
 import type { User } from 'discord.js';
 import { describe, expect } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './check';
 
 describe('kudos check', () => {
@@ -206,7 +214,7 @@ describe('kudos check', () => {
 Run:
 
 ```bash
-pnpm test src/slash-commands/kudos/
+pnpm test src/kudos/
 ```
 
 You should see the test pass.
@@ -214,4 +222,4 @@ You should see the test pass.
 ## What's Next
 
 - [Test Your Command](./03-testing-your-command.md)
-- The `reputation` command (`src/slash-commands/reputation/`) is the production version of this pattern with 5 subcommands and admin permission checks
+- The `reputation` command (`src/reputation/`) is the production version of this pattern with 5 subcommands and admin permission checks

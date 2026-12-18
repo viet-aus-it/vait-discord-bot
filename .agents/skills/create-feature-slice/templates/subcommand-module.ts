@@ -1,10 +1,10 @@
-// One file per subcommand, e.g. src/slash-commands/command-group/subcommand1.ts
+// One file per subcommand, e.g. src/command-group/subcommand1.ts
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { logger } from '../../utils/logger';
-import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommandHandler, Subcommand } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError } from '../shared/telemetry/tracer';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('subcommand1')

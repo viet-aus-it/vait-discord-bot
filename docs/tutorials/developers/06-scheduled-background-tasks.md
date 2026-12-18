@@ -9,26 +9,37 @@ Create a standalone script that runs on a schedule, outside the main bot process
 
 ## Step 1: Create the Script
 
-Create `bin/cleanup-old-logs.ts`:
+Jobs call functions in the owning slice's `utils.ts` and never call `getDbClient()` directly. Reputation logs belong to the reputation slice, so add the query to `src/reputation/utils.ts` (merge the imports with the existing ones):
 
 ```typescript
 import { lt } from 'drizzle-orm';
+
+import { getDbClient } from '../shared/db';
+import { reputationLog } from '../shared/db/schema/schema';
+
+export const cleanupOldLogs = async () => {
+  const db = getDbClient();
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+  return db.delete(reputationLog).where(lt(reputationLog.createdAt, thirtyDaysAgo)).returning({ id: reputationLog.id });
+};
+```
+
+Create `bin/cleanup-old-logs.ts`:
+
+```typescript
 import { Result } from 'oxide.ts';
 
-import { getDbClient } from '../src/clients';
-import { reputationLog } from '../src/clients/db/schema/schema';
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
+import { cleanupOldLogs } from '../src/reputation/utils';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
 import { shutdownTelemetry } from './telemetry';
 
 const cleanup = async () => {
   loadEnv();
   logger.info('[cleanup-old-logs]: Starting cleanup');
 
-  const db = getDbClient();
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-
-  const result = await Result.safe(db.delete(reputationLog).where(lt(reputationLog.createdAt, thirtyDaysAgo)).returning({ id: reputationLog.id }));
+  const result = await Result.safe(cleanupOldLogs());
 
   if (result.isErr()) {
     logger.error('[cleanup-old-logs]: Failed to clean up', result.unwrapErr());
@@ -73,9 +84,10 @@ You should see the log output: "Starting cleanup" followed by "Removed X old log
 For tasks that need to send messages (reminders, thread bumps), initialise the Discord client:
 
 ```typescript
-import { getDiscordClient } from '../src/clients';
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
+import { getDiscordClient } from '../src/shared/discord/client';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
+import { shutdownTelemetry } from './telemetry';
 
 const notify = async () => {
   const env = loadEnv();
@@ -87,6 +99,7 @@ const notify = async () => {
   }
 
   logger.info('[notify]: Done');
+  await shutdownTelemetry();
   process.exit(0);
 };
 
@@ -126,13 +139,13 @@ Wrap your task's main logic in a span to track execution in the OTel pipeline:
 import type { Span } from '@opentelemetry/api';
 import { Result } from 'oxide.ts';
 
-import { loadEnv } from '../src/utils/load-env';
-import { recordSpanError, tracer } from '../src/utils/tracer';
+import { cleanupOldLogs } from '../src/reputation/utils';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
 import { shutdownTelemetry } from './telemetry';
 
-// doCleanup is a placeholder for the task's main logic and resolves to the deleted rows
 const handleCleanup = async (span: Span) => {
-  const op = await Result.safe(doCleanup());
+  const op = await Result.safe(cleanupOldLogs());
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-cleanup-old-logs-failed');
     return 1;
