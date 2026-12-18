@@ -15,7 +15,7 @@ export default defineConfig({
         'src/shared/discord/deploy-command.ts',
         'src/shared/db/**.ts',
         'src/shared/discord/client.ts',
-        'src/*-commands/index.ts',
+        'src/commands.ts',
       ],
     },
     env: {

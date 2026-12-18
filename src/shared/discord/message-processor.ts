@@ -2,7 +2,6 @@ import type { Span } from '@opentelemetry/api';
 import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getHoneypotChannelId, handleHoneypotTrigger } from '../../moderation/honeypot';
 import { logger } from '../telemetry/logger';
 import { recordSpanError, tracer } from '../telemetry/tracer';
 
@@ -37,6 +36,10 @@ const processKeywordMatch = (message: Message<true>, config: KeywordMatchCommand
 
 export interface CommandConfig {
   keywordMatchCommands: KeywordMatchCommands;
+  honeypot: {
+    getChannelId: (guildId: string) => string | undefined;
+    handleTrigger: (message: Message<true>) => Promise<void>;
+  };
 }
 
 const handleMessage = async (message: Message<true>, config: CommandConfig, span: Span) => {
@@ -55,13 +58,13 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
     return;
   }
 
-  const honeypotChannelId = getHoneypotChannelId(message.guildId);
+  const honeypotChannelId = config.honeypot.getChannelId(message.guildId);
   if (honeypotChannelId && message.channelId === honeypotChannelId) {
     span.setAttributes({
       'bot.message.processed': true,
       'bot.message.honeypot': true,
     });
-    const result = await Result.safe(handleHoneypotTrigger(message));
+    const result = await Result.safe(config.honeypot.handleTrigger(message));
     if (result.isErr()) {
       recordSpanError(result.unwrapErr(), 'err-honeypot-trigger-failed');
       logger.error('[honeypot]: Error processing honeypot trigger', result.unwrapErr());

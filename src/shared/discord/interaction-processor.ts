@@ -2,12 +2,17 @@ import type { Span } from '@opentelemetry/api';
 import { type Interaction, InteractionType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { commands as contextMenuCommandList } from '../../context-menu-commands';
-import { commands as slashCommandList } from '../../slash-commands';
 import { logger } from '../telemetry/logger';
 import { recordSpanError, tracer } from '../telemetry/tracer';
+import type { ContextMenuCommand } from './context-menu-command';
+import type { SlashCommand } from './slash-command';
 
-const handleInteraction = async (interaction: Interaction, span: Span) => {
+interface InteractionCommands {
+  slashCommands: SlashCommand[];
+  contextMenuCommands: ContextMenuCommand[];
+}
+
+const handleInteraction = async (interaction: Interaction, span: Span, commands: InteractionCommands) => {
   if (interaction.guildId) span.setAttribute('discord.guild.id', interaction.guildId);
   if (interaction.channelId) span.setAttribute('discord.channel.id', interaction.channelId);
   span.setAttribute('enduser.id', interaction.user.id);
@@ -17,7 +22,7 @@ const handleInteraction = async (interaction: Interaction, span: Span) => {
     const { commandName } = interaction;
     span.setAttributes({ 'bot.command.name': commandName, 'discord.interaction.type': 'chatInputCommand' });
     logger.info(`[process-interaction]: RECEIVED COMMAND. COMMAND: ${commandName}`);
-    const command = slashCommandList.find((cmd) => cmd.data.name === commandName);
+    const command = commands.slashCommands.find((cmd) => cmd.data.name === commandName);
     if (!command) {
       logger.info(`[process-interaction]: COMMAND NOT FOUND: ${commandName}. Exiting...`);
       return;
@@ -39,7 +44,7 @@ const handleInteraction = async (interaction: Interaction, span: Span) => {
     const { commandName } = interaction;
     span.setAttributes({ 'bot.command.name': commandName, 'discord.interaction.type': 'contextMenuCommand' });
     logger.info(`[process-interaction]: RECEIVED CONTEXT MENU COMMAND. COMMAND: ${commandName}`);
-    const command = contextMenuCommandList.find((cmd) => cmd.data.name === commandName);
+    const command = commands.contextMenuCommands.find((cmd) => cmd.data.name === commandName);
     if (!command) {
       logger.info(`[process-interaction]: CONTEXT MENU COMMAND NOT FOUND: ${commandName}. Exiting...`);
       return;
@@ -61,7 +66,7 @@ const handleInteraction = async (interaction: Interaction, span: Span) => {
     const { commandName } = interaction;
     span.setAttributes({ 'bot.command.name': commandName, 'discord.interaction.type': 'autocomplete' });
     logger.info(`[process-interaction]: RECEIVED AUTOCOMPLETE. COMMAND: ${commandName}`);
-    const command = slashCommandList.find((cmd) => cmd.data.name === commandName);
+    const command = commands.slashCommands.find((cmd) => cmd.data.name === commandName);
     if (!command || !command.autocomplete) {
       logger.info(`[process-interaction]: COMMAND AUTOCOMPLETE NOT FOUND: ${commandName}. Exiting...`);
       return;
@@ -81,9 +86,9 @@ const handleInteraction = async (interaction: Interaction, span: Span) => {
   logger.info(`[process-interaction]: INTERACTION TYPE NOT RECOGNIZED. TYPE: ${interaction.type}`);
 };
 
-export const processInteraction = async (interaction: Interaction): Promise<void> => {
+export const processInteraction = async (interaction: Interaction, commands: InteractionCommands): Promise<void> => {
   return tracer.startActiveSpan('processInteraction', async (span) => {
-    await Result.safe(handleInteraction(interaction, span));
+    await Result.safe(handleInteraction(interaction, span, commands));
     span.end();
   });
 };
