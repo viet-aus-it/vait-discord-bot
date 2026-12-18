@@ -15,7 +15,7 @@ const buildThreadList = (threadIds: string[]) => {
   }, startText);
 };
 
-export const listAutobumpThreadsCommand: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildId = interaction.guildId!;
   const threads = await Result.safe(listThreadsByGuild(guildId));
   logger.info(`[list-autobump-threads]: Listing autobump threads for guild ${guildId}`);
@@ -43,9 +43,9 @@ export const listAutobumpThreadsCommand: SlashCommandHandler = async (interactio
   await interaction.reply(body);
 };
 
-const subcommand: Subcommand = {
+const command: Subcommand = {
   data,
-  execute: listAutobumpThreadsCommand,
+  execute,
 };
 
-export default subcommand;
+export default command;

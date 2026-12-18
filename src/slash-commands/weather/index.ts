@@ -19,20 +19,28 @@ export const weather: SlashCommandHandler = async (interaction) => {
 
   const query = interaction.options.getString('location')?.trim();
   const location = query || DEFAULT_LOCATION.name;
+
   logger.info(`[weather]: ${interaction.user.tag} is getting the weather for location ${location}`);
 
   const weatherData = await Result.safe(fetchWeather(query));
   setSpanAttributes({ 'bot.weather.location': location });
+
   if (weatherData.isErr()) {
     const error = weatherData.unwrapErr();
-    recordSpanError(error, 'err-weather-fetch-failed');
     const notFound = error instanceof WeatherLocationNotFound;
-    logger.error('[weather]: Error getting weather data', {
-      location,
-      stage: error instanceof WeatherRequestError ? error.stage : notFound ? 'geocoding' : undefined,
-      failure: error instanceof WeatherRequestError ? error.failure : notFound ? 'no-match' : 'unexpected',
-      detail: String(error),
-    });
+
+    if (notFound) {
+      // An unknown place is a normal user outcome, so no error span.
+      logger.warn('[weather]: No matching location', { location });
+    } else {
+      recordSpanError(error, 'err-weather-fetch-failed');
+      logger.error('[weather]: Error getting weather data', {
+        location,
+        stage: error instanceof WeatherRequestError ? error.stage : undefined,
+        failure: error instanceof WeatherRequestError ? error.failure : 'unexpected',
+        detail: String(error),
+      });
+    }
 
     const reply = await interaction.followUp({
       content: notFound
@@ -40,6 +48,7 @@ export const weather: SlashCommandHandler = async (interaction) => {
         : 'Could not get weather for that location. Check the location name or try again later.',
       flags: MessageFlags.Ephemeral,
     });
+
     autoDismiss(interaction, 10_000, reply.id); // Dismiss ephemeral message after 10 seconds
     autoDismiss(interaction, 0); //Dismiss the original "Fetching weather…" message immediately
 
@@ -47,6 +56,7 @@ export const weather: SlashCommandHandler = async (interaction) => {
   }
 
   logger.info('[weather]: Weather data received');
+
   await interaction.editReply({
     content: null,
     embeds: [buildWeatherEmbed(weatherData.unwrap())],

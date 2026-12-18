@@ -11,14 +11,14 @@ import {
 import { describe, expect } from 'vitest';
 import { type DeepMockProxy, mockDeep } from 'vitest-mock-extended';
 
-import { removeUserByRole } from '.';
+import { execute } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 
 describe('removeuserbyrole', () => {
   chatInputCommandInteractionTest('should reply with an error message if the command is not executed in a thread', async ({ interaction }) => {
     interaction.channel?.isThread.mockReturnValueOnce(false);
 
-    await removeUserByRole(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith({
       content: "You can't remove all users from entire channel. This command only works in a thread.",
@@ -67,9 +67,19 @@ describe('removeuserbyrole', () => {
       })
     );
 
-    await removeUserByRole(interaction);
+    await execute(interaction);
 
     expect(interaction.deferReply).toHaveBeenCalled();
     expect(interaction.editReply).toHaveBeenCalled();
+  });
+
+  chatInputCommandInteractionTest('should report a failure if removing members rejects', async ({ interaction }) => {
+    interaction.channel?.isThread.mockReturnValueOnce(true);
+    ((interaction.channel as GuildTextBasedChannel).members as DeepMockProxy<ThreadMemberManager>).fetch.mockRejectedValueOnce(new Error('discord down'));
+    interaction.options.getRole.mockReturnValueOnce(Object.assign(mockDeep<APIRole>(), { id: 'role-id', name: 'name' }));
+
+    await execute(interaction);
+
+    expect(interaction.editReply).toHaveBeenCalledWith('Cannot remove users. Please try again later.');
   });
 });

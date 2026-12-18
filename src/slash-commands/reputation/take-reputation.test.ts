@@ -6,7 +6,8 @@ import { mockDeep } from 'vitest-mock-extended';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
 import { isAdmin } from '../../utils/permission';
-import { takeReputation } from './take-reputation';
+import { execute } from './take-reputation';
+import * as utils from './utils';
 
 vi.mock('../../utils/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
@@ -19,7 +20,7 @@ describe('rep take', () => {
   chatInputCommandInteractionTest('should reply with an error message if the user is not an admin', async ({ interaction }) => {
     mockIsSentFromAdmin.mockReturnValueOnce(false);
 
-    await takeReputation(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalled();
     expect(interaction.reply).toHaveBeenCalledWith({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
@@ -30,7 +31,7 @@ describe('rep take', () => {
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
 
-    await takeReputation(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith('<@0> currently has 0 rep');
   });
@@ -46,9 +47,21 @@ describe('rep take', () => {
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
 
-    await takeReputation(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('test1 took 1 rep from test0.\ntest0 → 9 reps');
+  });
+
+  chatInputCommandInteractionTest('should reply ephemerally if takeing rep fails', async ({ interaction }) => {
+    const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
+    interaction.member!.user.id = '1';
+    interaction.options.getUser.mockReturnValueOnce(mockUser);
+    vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+
+    await execute(interaction);
+
+    expect(interaction.reply).toHaveBeenCalledOnce();
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot take reputation. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 });

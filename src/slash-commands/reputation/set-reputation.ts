@@ -1,9 +1,10 @@
-import { type ChatInputCommandInteraction, type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { isAdmin, isModerator } from '../../utils/permission';
-import { setSpanAttributes } from '../../utils/tracer';
-import type { Subcommand } from '../builder';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getOrCreateUser, updateRep } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
@@ -12,7 +13,7 @@ const data = new SlashCommandSubcommandBuilder()
   .addUserOption((option) => option.setName('user').setDescription('A user to set rep').setRequired(true))
   .addIntegerOption((option) => option.setName('rep').setDescription('The rep number to set for the user').setRequired(true).setMinValue(0));
 
-export const setReputation = async (interaction: ChatInputCommandInteraction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
   if (!isAdmin(guildMember) && !isModerator(guildMember)) {
     logger.info(`[set-reputation]: ${guildMember.user.tag} doesn't have enough permission to run this command.`);
@@ -25,13 +26,25 @@ export const setReputation = async (interaction: ChatInputCommandInteraction) =>
   const author = interaction.member!.user;
   logger.info(`[set-reputation]: ${guildMember.user.tag} is setting ${discordUser.tag}'s rep to ${repNumber}`);
 
-  const authorUser = await getOrCreateUser(author.id);
-  const user = await getOrCreateUser(discordUser.id);
-  const updatedUser = await updateRep({
-    fromUserId: authorUser.id,
-    toUserId: user.id,
-    adjustment: { reputation: { set: repNumber } },
-  });
+  const op = await Result.safe(
+    (async () => {
+      const authorUser = await getOrCreateUser(author.id);
+      const user = await getOrCreateUser(discordUser.id);
+      return updateRep({
+        fromUserId: authorUser.id,
+        toUserId: user.id,
+        adjustment: { reputation: { set: repNumber } },
+      });
+    })()
+  );
+  if (op.isErr()) {
+    recordSpanError(op.unwrapErr(), 'err-rep-set-failed');
+    logger.error('[set-reputation]: Error while setting reputation', op.unwrapErr());
+    await interaction.reply({ content: 'Cannot set reputation. Please try again later.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const updatedUser = op.unwrap();
 
   setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
   const receiver = interaction.guild?.members.cache.get(discordUser.id);
@@ -43,7 +56,7 @@ export const setReputation = async (interaction: ChatInputCommandInteraction) =>
 
 const command: Subcommand = {
   data,
-  execute: setReputation,
+  execute,
 };
 
 export default command;

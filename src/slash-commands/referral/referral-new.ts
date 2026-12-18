@@ -4,13 +4,14 @@ import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { parseDate } from './parse-date';
+import { autocomplete } from './referral-autocomplete';
 import { services } from './services';
 import { createReferralCode, findExistingReferralCode } from './utils';
 
 export const DEFAULT_EXPIRY_DAYS_FROM_NOW = 30;
-export { autocomplete } from './referral-autocomplete';
+export { autocomplete };
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('new')
@@ -101,3 +102,11 @@ export const execute: SlashCommandHandler = async (interaction) => {
     `${nickname} just added referral code ${newReferralCode.code} in ${newReferralCode.service} expired on <t:${getUnixTime(newReferralCode.expiryDate)}:D>`
   );
 };
+
+const command: Subcommand = {
+  data,
+  execute,
+  autocomplete,
+};
+
+export default command;

@@ -9,8 +9,11 @@ import { celebrationDate, getCurrentMemberIds, listBirthdays } from './utils';
 
 export async function announcementChannel(guild: Guild, id: string | null | undefined) {
   if (!id) return null;
+
   const channel = await guild.channels.fetch(id);
+
   if (!channel || channel.type !== ChannelType.GuildText || !guild.members.me) return null;
+
   return channel.permissionsFor(guild.members.me)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])
     ? channel
     : null;
@@ -22,12 +25,15 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
     month: 'long',
     timeZone: 'UTC',
   }).format(new Date(date));
+
   const payloads: Pick<MessageCreateOptions, 'content' | 'embeds' | 'allowedMentions'>[] = [];
   let mentions: string[] = [];
   let ids: string[] = [];
   let lines: string[] = [];
+
   const flush = () => {
     const single = lines.length === 1;
+
     payloads.push({
       content: `🎉 ${mentions.join(' ')}`,
       embeds: [
@@ -48,86 +54,113 @@ export function announcementPayloads(members: { userId: string; age?: number }[]
       ],
       allowedMentions: { parse: [], users: preview ? [] : ids },
     });
+
     mentions = [];
     ids = [];
     lines = [];
   };
+
   for (const [index, member] of members.entries()) {
     const mention = preview ? `Sample member ${index + 1}` : `<@${member.userId}>`;
+
     const line = `🎈 ${mention}${member.age === undefined ? '' : ` • Turning ${member.age}!`}`;
+
     if (ids.length && (mentions.join(' ').length + mention.length + 4 > 2000 || lines.join('\n').length + line.length + 300 > 4096 || ids.length === 100))
       flush();
+
     mentions.push(mention);
     ids.push(member.userId);
     lines.push(line);
   }
+
   if (ids.length) flush();
+
   return payloads;
 }
 
 export async function processBirthdayGuild(guild: Guild, force = false) {
   const { date } = sydney(new Date());
+
   const settings = await getBirthdayAnnouncementSettings(guild.id);
+
   if (!settings?.birthdayChannel) {
     setSpanAttributes({
       'bot.birthday.skipped': true,
       'bot.birthday.skip_reason': 'disabled',
     });
+
     return 'Birthday announcements are disabled.';
   }
+
   if (!force && settings.birthdayProcessedDate === date) {
     logger.info('[birthday]: Date already processed', { guildId: guild.id });
+
     setSpanAttributes({
       'bot.birthday.skipped': true,
       'bot.birthday.skip_reason': 'already_processed',
     });
     return "Today's birthdays were already processed.";
   }
+
   const channel = await announcementChannel(guild, settings.birthdayChannel);
+
   if (!channel) {
     logger.warn('[birthday]: Invalid announcement channel', {
       guildId: guild.id,
       channelId: settings.birthdayChannel,
     });
+
     setSpanAttributes({
       'bot.birthday.success': false,
       'bot.birthday.skipped': true,
       'bot.birthday.skip_reason': 'invalid_channel',
     });
+
     return 'The announcement channel is unavailable or the bot lacks permissions.';
   }
+
   const year = Number(date.slice(0, 4));
   const candidates = (await listBirthdays(guild.id)).filter((row) => celebrationDate(row, year) === date);
+
   const current = await getCurrentMemberIds(
     guild,
     candidates.map(({ userId }) => userId)
   );
+
   const members = candidates
     .filter(({ userId }) => current.has(userId))
     .map(({ userId, showAge, birthYear }) => ({
       userId,
       age: showAge && birthYear !== null ? year - birthYear : undefined,
     }));
+
   setSpanAttributes({
     'bot.birthday.eligible_count': members.length,
     'bot.birthday.announcement_channel_id': channel.id,
   });
+
   for (const payload of announcementPayloads(members, date)) {
     if (sydney(new Date()).date !== date) {
       setSpanAttributes({
         'bot.birthday.skipped': true,
         'bot.birthday.skip_reason': 'date_changed',
       });
+
       return 'The Sydney date changed before delivery completed.';
     }
+
     await channel.send(payload);
   }
+
   await setBirthdayProcessedDate(guild.id, date);
+
   setSpanAttributes({ 'bot.birthday.success': true });
+
   logger.info('[birthday]: Date processed', {
     guildId: guild.id,
     channelId: channel.id,
     count: members.length,
   });
+
   return members.length ? `Announced ${members.length} birthday(s).` : 'No eligible birthdays today.';
 }

@@ -5,12 +5,19 @@ import command, { xkcd } from '.';
 import { commands } from '..';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { xkcdComic } from '../../../test/mocks/msw/xkcd-handlers';
-import { fetchComic } from './fetch-comic';
+import { logger } from '../../utils/logger';
+import { recordSpanError } from '../../utils/tracer';
+import { fetchComic, XkcdError } from './fetch-comic';
 
 vi.mock('./fetch-comic', { spy: true });
+vi.mock('../../utils/tracer', { spy: true });
 
 describe('xkcd', () => {
-  beforeEach(() => vi.setSystemTime(new Date('2026-07-10T00:00:00Z')));
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-07-10T00:00:00Z'));
+    vi.spyOn(logger, 'info').mockImplementation(() => logger);
+    vi.spyOn(logger, 'error').mockImplementation(() => logger);
+  });
   afterEach(() => {
     vi.useRealTimers();
     vi.resetAllMocks();
@@ -53,7 +60,11 @@ describe('xkcd', () => {
 
   chatInputCommandInteractionTest('truncates oversized text and keeps mention text inside the embed', async ({ interaction }) => {
     vi.mocked(fetchComic).mockResolvedValue({
-      comic: { num: 42, img: xkcdComic.img, published: '2006-01-03', title: 'a'.repeat(249) + '😀'.repeat(8), alt: '@everyone ' + 'x'.repeat(5000) },
+      num: 42,
+      img: xkcdComic.img,
+      published: '2006-01-03',
+      title: 'a'.repeat(249) + '😀'.repeat(8),
+      alt: '@everyone ' + 'x'.repeat(5000),
     });
     interaction.options.getInteger.mockReturnValue(null);
 
@@ -72,14 +83,17 @@ describe('xkcd', () => {
     });
   });
 
-  chatInputCommandInteractionTest('edits the public reply with the validation error', async ({ interaction }) => {
+  chatInputCommandInteractionTest('edits the public reply with the business error without recording a span error', async ({ interaction }) => {
     const message = 'XKCD #404 does not exist.';
-    vi.mocked(fetchComic).mockResolvedValue({ error: message });
+    vi.mocked(fetchComic).mockRejectedValue(new XkcdError('NotFound', message));
     interaction.options.getInteger.mockReturnValue(404);
 
     await xkcd(interaction);
 
     expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith(message);
+    expect(recordSpanError).not.toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
+    expect(logger.info).toHaveBeenCalledOnce();
     expect(interaction.followUp).not.toHaveBeenCalled();
   });
 
@@ -95,6 +109,8 @@ describe('xkcd', () => {
     await xkcd(interaction);
 
     expect(interaction.editReply).toHaveBeenCalledExactlyOnceWith(message);
+    expect(recordSpanError).toHaveBeenCalledExactlyOnceWith(error, 'err-xkcd-fetch-failed');
+    expect(logger.error).toHaveBeenCalledOnce();
     expect(interaction.followUp).not.toHaveBeenCalled();
   });
 });

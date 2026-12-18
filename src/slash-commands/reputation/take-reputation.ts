@@ -1,9 +1,10 @@
-import { type ChatInputCommandInteraction, type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { isAdmin, isModerator } from '../../utils/permission';
-import { setSpanAttributes } from '../../utils/tracer';
-import type { Subcommand } from '../builder';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getOrCreateUser, updateRep } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
@@ -11,7 +12,7 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('ADMIN COMMAND. Take a rep from a user')
   .addUserOption((option) => option.setName('user').setDescription('A user to take rep from').setRequired(true));
 
-export const takeReputation = async (interaction: ChatInputCommandInteraction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
   if (!isAdmin(guildMember) && !isModerator(guildMember)) {
     logger.info(`[take-reputation]: ${guildMember.user.tag} doesn't have enough permission to run this command.`);
@@ -20,21 +21,35 @@ export const takeReputation = async (interaction: ChatInputCommandInteraction) =
   }
 
   const author = interaction.member!.user;
-  const authorUser = await getOrCreateUser(author.id);
   const discordUser = interaction.options.getUser('user', true);
   logger.info(`[take-reputation]: ${guildMember.user.tag} is taking 1 rep from ${discordUser.tag}`);
 
-  const user = await getOrCreateUser(discordUser.id);
-  if (user.reputation === 0) {
+  const op = await Result.safe(
+    (async () => {
+      const authorUser = await getOrCreateUser(author.id);
+      const user = await getOrCreateUser(discordUser.id);
+      if (user.reputation === 0) return null;
+
+      return updateRep({
+        fromUserId: authorUser.id,
+        toUserId: user.id,
+        adjustment: { reputation: { decrement: 1 } },
+      });
+    })()
+  );
+  if (op.isErr()) {
+    recordSpanError(op.unwrapErr(), 'err-rep-take-failed');
+    logger.error('[take-reputation]: Error while taking reputation', op.unwrapErr());
+    await interaction.reply({ content: 'Cannot take reputation. Please try again later.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const updatedUser = op.unwrap();
+  if (!updatedUser) {
     await interaction.reply(`<@${discordUser.id}> currently has 0 rep`);
     return;
   }
 
-  const updatedUser = await updateRep({
-    fromUserId: authorUser.id,
-    toUserId: user.id,
-    adjustment: { reputation: { decrement: 1 } },
-  });
   setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
   const taken = interaction.guild?.members.cache.get(discordUser.id);
   const taker = interaction.guild?.members.cache.get(author.id);
@@ -44,7 +59,7 @@ export const takeReputation = async (interaction: ChatInputCommandInteraction) =
 
 const command: Subcommand = {
   data,
-  execute: takeReputation,
+  execute,
 };
 
 export default command;

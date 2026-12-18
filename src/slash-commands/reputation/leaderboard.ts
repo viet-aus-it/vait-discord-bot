@@ -1,8 +1,9 @@
-import { type ChatInputCommandInteraction, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
+import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
-import { setSpanAttributes } from '../../utils/tracer';
-import type { Subcommand } from '../builder';
+import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getRepLeaderboard } from './utils';
 
 export const DEFAULT_LEADERBOARD = 10;
@@ -32,7 +33,7 @@ export const buildRepLeaderboard = (
   }, titleString);
 };
 
-export const getLeaderboard = async (interaction: ChatInputCommandInteraction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const size = interaction.options.getNumber('size', false) ?? DEFAULT_LEADERBOARD;
   if (size > MAX_LEADERBOARD) {
     logger.info('[rep-leaderboard]: size is too big', size);
@@ -40,7 +41,15 @@ export const getLeaderboard = async (interaction: ChatInputCommandInteraction) =
     return;
   }
 
-  const records = await getRepLeaderboard(size);
+  const recordsOp = await Result.safe(getRepLeaderboard(size));
+  if (recordsOp.isErr()) {
+    recordSpanError(recordsOp.unwrapErr(), 'err-rep-leaderboard-failed');
+    logger.error('[rep-leaderboard]: Error while getting leaderboard', recordsOp.unwrapErr());
+    await interaction.reply({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const records = recordsOp.unwrap();
   setSpanAttributes({ 'bot.rep.leaderboard_size': size, 'bot.rep.result_count': records.length });
   if (records.length === 0) {
     logger.info('[rep-leaderboard]: no one has rep in this server.');
@@ -50,9 +59,19 @@ export const getLeaderboard = async (interaction: ChatInputCommandInteraction) =
 
   logger.info('[rep-leaderboard]: got top leaderboard');
   const guild = interaction.guild!;
-  const guildMembers = await guild.members.fetch({
-    user: records.map((r) => r.id),
-  });
+  const membersOp = await Result.safe(
+    guild.members.fetch({
+      user: records.map((r) => r.id),
+    })
+  );
+  if (membersOp.isErr()) {
+    recordSpanError(membersOp.unwrapErr(), 'err-rep-leaderboard-failed');
+    logger.error('[rep-leaderboard]: Error while fetching guild members', membersOp.unwrapErr());
+    await interaction.reply({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  const guildMembers = membersOp.unwrap();
   const mergeRecords = records.map((r) => {
     const member = guildMembers.get(r.id);
     if (!member) {
@@ -77,7 +96,7 @@ export const getLeaderboard = async (interaction: ChatInputCommandInteraction) =
 
 const subcommand: Subcommand = {
   data,
-  execute: getLeaderboard,
+  execute,
 };
 
 export default subcommand;

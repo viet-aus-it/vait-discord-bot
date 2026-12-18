@@ -37,33 +37,51 @@ const xkcdApi = wretch(XKCD_URL).customError((error) => {
 function fetchComicResponse(number?: number) {
   const path = number === undefined ? 'info.0.json' : `${number}/info.0.json`;
   const request = xkcdApi.options({ signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).get(path);
+
   return number === undefined ? request.res() : request.notFound(({ response }) => response).res();
 }
 
 async function getLatestNumber() {
   if (latestComic && Date.now() < latestComic.expiresAt) return latestComic.number;
+
   const response = await fetchComicResponse();
   const { num } = latestComicSchema.parse(await response.json());
   latestComic = { number: num, expiresAt: Date.now() + LATEST_CACHE_TTL_MS };
+
   return num;
 }
 
 function randomComicNumber(latest: number) {
   const pick = getRandomIntInclusive(1, latest >= MISSING_COMIC ? latest - 1 : latest);
+
   return pick >= MISSING_COMIC ? pick + 1 : pick;
+}
+
+// Business outcomes carry the user-facing text as their message so callers can tell them apart from real failures.
+export class XkcdError extends Error {
+  constructor(
+    readonly kind: 'InvalidNumber' | 'NotFound',
+    message: string
+  ) {
+    super(message);
+    this.name = 'XkcdError';
+  }
 }
 
 export async function fetchComic(requested: number | null) {
   if (requested !== null && !comicNumber.safeParse(requested).success) {
-    return { error: 'Enter a whole comic number of 1 or higher.' };
+    throw new XkcdError('InvalidNumber', 'Enter a whole comic number of 1 or higher.');
   }
-  if (requested === MISSING_COMIC) return { error: 'XKCD #404 does not exist.' };
+
+  if (requested === MISSING_COMIC) throw new XkcdError('NotFound', 'XKCD #404 does not exist.');
 
   const number = requested ?? randomComicNumber(await getLatestNumber());
   const response = await fetchComicResponse(number);
-  if (response.status === 404) return { error: `I couldn't find XKCD #${number}.` };
+
+  if (response.status === 404) throw new XkcdError('NotFound', `I couldn't find XKCD #${number}.`);
 
   const comic = comicSchema.parse(await response.json());
   if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
-  return { comic };
+
+  return comic;
 }

@@ -1,14 +1,15 @@
 import { Collection, type GuildMember, MessageFlags } from 'discord.js';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
-import { DEFAULT_LEADERBOARD, getLeaderboard as getLeaderboardCommand, MAX_LEADERBOARD } from './leaderboard';
+import { DEFAULT_LEADERBOARD, execute, MAX_LEADERBOARD } from './leaderboard';
+import * as utils from './utils';
 
 describe('rep leaderboard', () => {
   chatInputCommandInteractionTest('Should send reply error if it cannot retrieve the rep leaderboard', async ({ interaction }) => {
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('No one has rep to be on the leaderboard, yet.');
@@ -22,7 +23,7 @@ describe('rep leaderboard', () => {
     mockMembers.set(userid, Object.assign(mockDeep<GuildMember>(), { nickname: 'sam', displayName: 'sammy' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
@@ -43,7 +44,7 @@ describe('rep leaderboard', () => {
       mockMembers.set(userid, Object.assign(mockDeep<GuildMember>(), { nickname: null, displayName: 'sammy' }));
       interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-      await getLeaderboardCommand(interaction);
+      await execute(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
       expect(interaction.reply).toHaveBeenCalledWith(
@@ -62,7 +63,7 @@ describe('rep leaderboard', () => {
     const mockMembers = new Collection<string, GuildMember>();
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
@@ -83,7 +84,7 @@ describe('rep leaderboard', () => {
     mockMembers.set('2', Object.assign(mockDeep<GuildMember>(), { nickname: null, displayName: 'sam2' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
@@ -99,7 +100,7 @@ describe('rep leaderboard', () => {
   chatInputCommandInteractionTest(`should reject if it goes over MAX of ${MAX_LEADERBOARD}`, async ({ interaction }) => {
     interaction.options.getNumber.mockReturnValueOnce(MAX_LEADERBOARD + 1);
 
-    getLeaderboardCommand(interaction);
+    execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({ content: `The size is too big. Max is ${MAX_LEADERBOARD}`, flags: MessageFlags.Ephemeral });
@@ -117,7 +118,7 @@ describe('rep leaderboard', () => {
     mockMembers.set('3', Object.assign(mockDeep<GuildMember>(), { nickname: 'sam3' }));
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
@@ -138,7 +139,7 @@ describe('rep leaderboard', () => {
     }
     interaction.guild!.members.fetch.mockResolvedValueOnce(mockMembers);
 
-    await getLeaderboardCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(
@@ -156,5 +157,24 @@ describe('rep leaderboard', () => {
 10     sam1   1
 \`\`\``
     );
+  });
+
+  chatInputCommandInteractionTest('should reply ephemerally if the leaderboard query fails', async ({ interaction }) => {
+    vi.spyOn(utils, 'getRepLeaderboard').mockRejectedValueOnce(new Error('db down'));
+
+    await execute(interaction);
+
+    expect(interaction.reply).toHaveBeenCalledOnce();
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
+  });
+
+  chatInputCommandInteractionTest('should reply ephemerally if fetching guild members fails', async ({ interaction }) => {
+    await seedUser('1', 1);
+    interaction.guild!.members.fetch.mockRejectedValueOnce(new Error('discord down'));
+
+    await execute(interaction);
+
+    expect(interaction.reply).toHaveBeenCalledOnce();
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 });

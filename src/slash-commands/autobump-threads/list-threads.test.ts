@@ -3,13 +3,13 @@ import { describe, expect } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedServerSettings } from '../../../test/fixtures/db-seed';
-import { listAutobumpThreadsCommand } from './list-threads';
+import { execute } from './list-threads';
 
 const threadId = 'thread_1234';
 
 describe('autobump-threads list', () => {
   chatInputCommandInteractionTest('Should reply with error if the server settings cannot be retrieved', async ({ interaction }) => {
-    await listAutobumpThreadsCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
@@ -21,7 +21,7 @@ describe('autobump-threads list', () => {
   chatInputCommandInteractionTest('Should reply with empty message if no autobump thread has been set', async ({ interaction }) => {
     await seedServerSettings(interaction.guildId!);
 
-    await listAutobumpThreadsCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith({
@@ -33,7 +33,7 @@ describe('autobump-threads list', () => {
   chatInputCommandInteractionTest('Should reply with list of autobump thread if it has been set', async ({ interaction }) => {
     await seedServerSettings(interaction.guildId!, { autobumpThreads: [threadId] });
 
-    await listAutobumpThreadsCommand(interaction);
+    await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith(

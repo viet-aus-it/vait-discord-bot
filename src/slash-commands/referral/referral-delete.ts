@@ -3,10 +3,11 @@ import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../builder';
+import { autocomplete } from './referral-autocomplete';
 import { deleteReferralCode } from './utils';
 
-export { autocomplete } from './referral-autocomplete';
+export { autocomplete };
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('delete')
@@ -49,3 +50,11 @@ export const execute: SlashCommandHandler = async (interaction) => {
   logger.info(`[referral-delete]: Successfully deleted referral for service ${service}`);
   await interaction.reply(`Referral code for service "${service}" has been deleted.`);
 };
+
+const command: Subcommand = {
+  data,
+  execute,
+  autocomplete,
+};
+
+export default command;

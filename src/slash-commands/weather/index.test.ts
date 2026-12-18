@@ -1,7 +1,7 @@
 import { EmbedBuilder, type InteractionEditReplyOptions, type Message, MessageFlags } from 'discord.js';
 import { delay } from 'msw';
 import { HttpResponse, http } from 'msw/http';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { captor, mockDeep } from 'vitest-mock-extended';
 
 import { weather } from '.';
@@ -93,13 +93,12 @@ describe('weather', () => {
       if (url.origin + url.pathname === GEOCODING_URL) names.push(url.searchParams.get('name'));
     };
     server.events.on('request:start', trackGeocoding);
-
-    try {
-      expect((await fetchWeather(query)).location).toEqual(location);
-      expect(names).toEqual(searches);
-    } finally {
+    onTestFinished(() => {
       server.events.removeListener('request:start', trackGeocoding);
-    }
+    });
+
+    expect((await fetchWeather(query)).location).toEqual(location);
+    expect(names).toEqual(searches);
   });
 
   test('accepts an omitted region and a null country on the first ranked result', async () => {

@@ -76,9 +76,16 @@ const handleAutobump = async (span: Span, token: string) => {
     const prev = await accumulator;
     logger.info(`[autobump]: Bumping ${autobumpThreads.length} threads in guild ${guild.name} (${guild.id})`);
     const bumpPromises = autobumpThreads.map(async (id) => {
-      const thread = await guild.channels.fetch(id);
+      // A deleted thread rejects with Unknown Channel; isolate it so one stale id cannot abort every other thread and guild.
+      const fetched = await Result.safe(guild.channels.fetch(id));
+      if (fetched.isErr()) {
+        recordSpanError(fetched.unwrapErr(), 'err-autobump-fetch-failed');
+        logger.error(`[autobump]: Cannot fetch channel ${id}`, fetched.unwrapErr());
+        return { threadId: id, success: false };
+      }
+      const thread = fetched.unwrap();
       if (!thread?.isThread()) {
-        logger.error(`[autobump]: Channel ${id} is not a thread`);
+        logger.warn(`[autobump]: Channel ${id} is not a thread`);
         return { threadId: id, success: false };
       }
       const success = await bumpThread(thread, clientId);

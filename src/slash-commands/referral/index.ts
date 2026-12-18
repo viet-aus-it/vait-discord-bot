@@ -1,11 +1,11 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import type { AutocompleteHandler, SlashCommand, SlashCommandHandler, Subcommand } from '../builder';
-import * as referralDelete from './referral-delete';
-import * as referralList from './referral-list';
-import * as referralNew from './referral-new';
-import * as referralRandom from './referral-random';
-import * as referralUpdate from './referral-update';
+import referralDelete from './referral-delete';
+import referralList from './referral-list';
+import referralNew from './referral-new';
+import referralRandom from './referral-random';
+import referralUpdate from './referral-update';
 
 // referral new $SERVICE_NAME $LINK/CODE $EXPIRY_DATE(DD/MM/YYYY)
 // referral random $SERVICE_NAME
