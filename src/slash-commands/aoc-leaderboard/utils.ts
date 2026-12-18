@@ -6,7 +6,7 @@ import { logger } from '../../utils/logger';
 import { fetchLeaderboard } from './client';
 import type { AocLeaderboard } from './schema';
 
-export const getAocSettings = async (guildId: string) => {
+export async function getAocSettings(guildId: string) {
   const db = getDbClient();
   return db.query.serverChannelsSettings.findFirst({
     where: { guildId },
@@ -16,9 +16,9 @@ export const getAocSettings = async (guildId: string) => {
       aocLeaderboardId: true,
     },
   });
-};
+}
 
-export const saveLeaderboard = async (guildId: string, aocLeaderboardResponse: AocLeaderboard) => {
+export async function saveLeaderboard(guildId: string, aocLeaderboardResponse: AocLeaderboard) {
   const db = getDbClient();
   const [row] = await db
     .insert(aocLeaderboard)
@@ -30,10 +30,10 @@ export const saveLeaderboard = async (guildId: string, aocLeaderboardResponse: A
     .returning({ result: aocLeaderboard.result, updatedAt: aocLeaderboard.updatedAt });
 
   return row;
-};
+}
 
 type AocSettings = Pick<ServerChannelsSettingsSelect, 'aocKey' | 'aocLeaderboardId' | 'guildId'>;
-export const fetchAndSaveLeaderboard = async (year: number, { aocKey, aocLeaderboardId, guildId }: AocSettings) => {
+export async function fetchAndSaveLeaderboard(year: number, { aocKey, aocLeaderboardId, guildId }: AocSettings) {
   if (!aocKey || !aocLeaderboardId) {
     const errorMessage = 'Cannot fetch leaderboard without key and leaderboard id';
     logger.warn(`[fetch-and-save-leaderboard]: ${errorMessage}!`);
@@ -44,17 +44,17 @@ export const fetchAndSaveLeaderboard = async (year: number, { aocKey, aocLeaderb
   const savedResult = await saveLeaderboard(guildId, aocLeaderboardResponse);
 
   return savedResult;
-};
+}
 
-export const getSavedLeaderboard = async (guildId: string) => {
+export async function getSavedLeaderboard(guildId: string) {
   const db = getDbClient();
   return db.query.aocLeaderboard.findFirst({
     where: { guildId },
     columns: { result: true, updatedAt: true },
   });
-};
+}
 
-export const deleteLeaderboard = async (guildId: string) => {
+export async function deleteLeaderboard(guildId: string) {
   const db = getDbClient();
   return db.delete(aocLeaderboard).where(eq(aocLeaderboard.guildId, guildId));
-};
+}
