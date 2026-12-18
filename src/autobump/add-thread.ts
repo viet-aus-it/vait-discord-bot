@@ -1,9 +1,9 @@
 import { ChannelType, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { addAutobumpThread } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()

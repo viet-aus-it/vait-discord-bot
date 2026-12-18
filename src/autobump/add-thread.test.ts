@@ -2,7 +2,7 @@ import { ChannelType, MessageFlags, type PublicThreadChannel, type TextChannel }
 import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { execute } from './add-thread';
 import * as utils from './utils';
 

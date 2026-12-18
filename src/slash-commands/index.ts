@@ -1,3 +1,4 @@
+import autobumpThread from '../autobump/command';
 import referral from '../referral/command';
 import reminder from '../reminder/command';
 import reputation from '../reputation/command';
@@ -6,7 +7,6 @@ import type { SlashCommand } from '../shared/discord/slash-command';
 import ask8ball from './8ball';
 import allCap from './all-cap';
 import getAocLeaderboard from './aoc-leaderboard';
-import autobumpThreads from './autobump-threads';
 import birthday from './birthday';
 import birthdayAdmin from './birthday-admin';
 import cowsayCommand from './cowsay';
@@ -23,7 +23,7 @@ import xkcd from './xkcd';
 export const commands: SlashCommand[] = [
   allCap,
   ask8ball,
-  autobumpThreads,
+  autobumpThread,
   birthday,
   birthdayAdmin,
   cowsayCommand,

@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { getDbClient } from '../../shared/db';
-import { serverChannelsSettings } from '../../shared/db/schema/schema';
+import { getDbClient } from '../shared/db';
+import { serverChannelsSettings } from '../shared/db/schema/schema';
 
 export const addAutobumpThread = async (guildId: string, threadId: string) => {
   const db = getDbClient();
