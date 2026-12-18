@@ -27,6 +27,8 @@ const comicSchema = latestComicSchema
     message: 'Invalid comic publication date',
   });
 
+type Comic = z.output<typeof comicSchema>;
+
 let latestComic: { number: number; expiresAt: number } | undefined;
 
 const xkcdApi = wretch(XKCD_URL).customError((error) => {
@@ -57,28 +59,14 @@ function randomComicNumber(latest: number) {
   return pick >= MISSING_COMIC ? pick + 1 : pick;
 }
 
-// Business outcomes carry the user-facing text as their message so callers can tell them apart from real failures.
-export class XkcdError extends Error {
-  constructor(
-    readonly kind: 'InvalidNumber' | 'NotFound',
-    message: string
-  ) {
-    super(message);
-    this.name = 'XkcdError';
-  }
-}
-
-export async function fetchComic(requested: number | null) {
-  if (requested !== null && !comicNumber.safeParse(requested).success) {
-    throw new XkcdError('InvalidNumber', 'Enter a whole comic number of 1 or higher.');
-  }
-
-  if (requested === MISSING_COMIC) throw new XkcdError('NotFound', 'XKCD #404 does not exist.');
+// undefined means "no such comic", a normal outcome; anything thrown is a real failure.
+export async function fetchComic(requested: number | null): Promise<Comic | undefined> {
+  if (requested !== null && (!comicNumber.safeParse(requested).success || requested === MISSING_COMIC)) return undefined;
 
   const number = requested ?? randomComicNumber(await getLatestNumber());
   const response = await fetchComicResponse(number);
 
-  if (response.status === 404) throw new XkcdError('NotFound', `I couldn't find XKCD #${number}.`);
+  if (response.status === 404) return undefined;
 
   const comic = comicSchema.parse(await response.json());
   if (comic.num !== number) throw new Error(`XKCD returned comic #${comic.num} for #${number}`);
