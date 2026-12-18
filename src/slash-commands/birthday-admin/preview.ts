@@ -1,10 +1,10 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
-import { autoDismiss } from '../../utils/auto-dismiss';
-import { sydney } from '../../utils/date';
-import { setSpanAttributes } from '../../utils/tracer';
+import { autoDismiss } from '../../shared/discord/auto-dismiss';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { sydney } from '../../shared/lib/date';
+import { setSpanAttributes } from '../../shared/telemetry/tracer';
 import { announcementChannel, announcementPayloads } from '../birthday/announcements';
-import type { SlashCommandHandler, Subcommand } from '../builder';
 import { getBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder()

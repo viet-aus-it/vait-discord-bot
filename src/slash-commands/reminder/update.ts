@@ -1,10 +1,10 @@
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { convertDateToEpoch } from '../../utils/date';
-import { logger } from '../../utils/logger';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommandHandler, Subcommand } from '../builder';
+import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
+import { convertDateToEpoch } from '../../shared/lib/date';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 import { updateReminder } from './utils';
 
 export const data = new SlashCommandSubcommandBuilder()

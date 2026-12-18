@@ -1,5 +1,5 @@
-import { getDbClient } from '../../src/clients/db';
-import { aocLeaderboard, birthday, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/clients/db/schema/schema';
+import { getDbClient } from '../../src/shared/db';
+import { aocLeaderboard, birthday, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/shared/db/schema/schema';
 
 export const seedUser = async (id: string, reputation = 0) => {
   const db = getDbClient();

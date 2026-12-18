@@ -5,9 +5,9 @@ import { type HTMLElement, parse as parseHtml } from 'node-html-parser';
 import { Result } from 'oxide.ts';
 import wretch from 'wretch';
 
-import { loadEnv } from '../src/utils/load-env';
-import { logger } from '../src/utils/logger';
-import { recordSpanError, tracer } from '../src/utils/tracer';
+import { loadEnv } from '../src/shared/lib/load-env';
+import { logger } from '../src/shared/telemetry/logger';
+import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
 import { shutdownTelemetry } from './telemetry';
 
 const ozbargainApi = wretch('https://www.ozbargain.com.au/wiki/list_of_referral_links');

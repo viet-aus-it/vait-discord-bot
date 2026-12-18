@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
-import { getDbClient } from '../../clients/db';
-import { serverChannelsSettings } from '../../clients/db/schema/schema';
+import { getDbClient } from '../../shared/db';
+import { serverChannelsSettings } from '../../shared/db/schema/schema';
 
 export const getBirthdayAnnouncementSettings = (guildId: string) =>
   getDbClient().query.serverChannelsSettings.findFirst({

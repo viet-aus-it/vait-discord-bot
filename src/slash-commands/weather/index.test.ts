@@ -8,8 +8,8 @@ import { weather } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { server } from '../../../test/mocks/msw/server';
 import { hanoi, hoChiMinhCity, sydney, weatherFixture } from '../../../test/mocks/msw/weather-handlers';
-import { logger } from '../../utils/logger';
-import * as tracer from '../../utils/tracer';
+import { logger } from '../../shared/telemetry/logger';
+import * as tracer from '../../shared/telemetry/tracer';
 import { DEFAULT_LOCATION, FORECAST_URL, GEOCODING_URL, fetchForecast, findLocation } from './fetch-weather';
 import { buildWeatherEmbed } from './weather-embed';
 

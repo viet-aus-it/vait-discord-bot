@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../../test/fixtures/db-seed';
-import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../../utils/date';
+import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../../shared/lib/date';
 import { execute } from './remind-duration';
 import * as utils from './utils';
 

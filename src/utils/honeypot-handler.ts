@@ -1,9 +1,9 @@
 import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getDbClient } from '../clients';
-import { logger } from './logger';
-import { recordSpanError, setSpanAttributes } from './tracer';
+import { getDbClient } from '../shared/db';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 
 const honeypotChannels = new Map<string, string>();
 

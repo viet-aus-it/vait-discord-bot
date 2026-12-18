@@ -1,12 +1,12 @@
 import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { isBlank } from '../../utils/is-blank';
-import { logger } from '../../utils/logger';
-import { fetchLastMessageBeforeId } from '../../utils/message-fetcher';
-import { getRandomBoolean } from '../../utils/random';
-import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import { fetchLastMessageBeforeId } from '../../shared/discord/message-fetcher';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { isBlank } from '../../shared/lib/is-blank';
+import { getRandomBoolean } from '../../shared/lib/random';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError } from '../../shared/telemetry/tracer';
 
 const data = new SlashCommandBuilder()
   .setName('mock')

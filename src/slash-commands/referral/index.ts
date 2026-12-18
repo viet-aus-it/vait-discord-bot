@@ -1,6 +1,6 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { AutocompleteHandler, SlashCommand, SlashCommandHandler, Subcommand } from '../builder';
+import type { AutocompleteHandler, SlashCommand, SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import referralDelete from './referral-delete';
 import referralList from './referral-list';
 import referralNew from './referral-new';

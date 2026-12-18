@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import * as db from '../../clients/db';
-import { getDbClient } from '../../clients/db';
+import * as db from '../../shared/db';
+import { getDbClient } from '../../shared/db';
 import { execute } from './index';
 import { getBirthday, saveBirthday } from './utils';
 

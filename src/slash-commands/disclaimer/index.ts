@@ -1,7 +1,7 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import { logger } from '../../utils/logger';
-import type { SlashCommand, SlashCommandHandler } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import { logger } from '../../shared/telemetry/logger';
 import { DISCLAIMERS, type DisclaimerMap } from './meta';
 
 const data = new SlashCommandBuilder()

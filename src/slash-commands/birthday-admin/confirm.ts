@@ -2,10 +2,10 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFla
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { autoDismiss } from '../../utils/auto-dismiss';
-import { logger } from '../../utils/logger';
-import { isAdmin } from '../../utils/permission';
-import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
+import { autoDismiss } from '../../shared/discord/auto-dismiss';
+import { isAdmin } from '../../shared/discord/permission';
+import { logger } from '../../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
 
 export const confirm = async (interaction: ChatInputCommandInteraction, prompt: string) => {
   const yes = `birthday-yes:${interaction.id}`;

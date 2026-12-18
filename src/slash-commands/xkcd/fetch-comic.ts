@@ -1,7 +1,7 @@
 import wretch from 'wretch';
 import { z } from 'zod';
 
-import { getRandomIntInclusive } from '../../utils/random';
+import { getRandomIntInclusive } from '../../shared/lib/random';
 
 export const XKCD_URL = 'https://xkcd.com/';
 export const MISSING_COMIC = 404;

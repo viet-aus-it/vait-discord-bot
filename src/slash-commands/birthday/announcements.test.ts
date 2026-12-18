@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sydney } from '../../utils/date';
+import { sydney } from '../../shared/lib/date';
 import { announcementPayloads } from './announcements';
 import { celebrationDate, parseBirthday, upcomingDate } from './utils';
 
