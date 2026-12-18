@@ -8,9 +8,11 @@ Commands are grouped by purpose to serve the VAIT community:
 
 ### Fun Commands
 
-Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `disclaimer`, `hit`, `insult`, `mock`, `powerball`, `qotd`, `xkcd`.
+Lightweight commands for community engagement: `8ball`, `allcap`, `cowsay`, `devjoke`, `disclaimer`, `hit`, `insult`, `mock`, `powerball`, `qotd`, `xkcd`.
 
 These commands have no database dependency, making them simple to implement and test. They exist to keep the community chat lively.
+
+`/devjoke` requests one programming joke from [JokeAPI](https://v2.jokeapi.dev/) in safe mode with a five-second timeout. It acknowledges the interaction with a public loading message and replaces it with the joke embed. Two-part jokes use a spoiler for the punchline. On failure, it clears the loading message and sends a private error that disappears after 10 seconds.
 
 `/xkcd` caches the latest comic number for one hour to choose random comics. Requests by number go directly to the [XKCD API](https://xkcd.com/json.html), so a newly published comic is available even if the random selection cache is older.
 

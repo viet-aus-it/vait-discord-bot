@@ -101,6 +101,10 @@ When a handler throws out of `execute` or `autocomplete`, the processor calls `r
 
 `bot.weather.location` records the trimmed location query or Melbourne when omitted. Geocoding, forecast and response validation failures share `err-weather-fetch-failed` on the interaction span. A location with no match is a business condition: it logs a warning and sets no error identifier.
 
+### Developer joke command
+
+`/devjoke` sets `bot.devjoke.success` to `true` after the public embed reply succeeds. It records `err-devjoke-fetch-failed` on the interaction span for [JokeAPI](https://v2.jokeapi.dev/) request and response validation failures.
+
 ### XKCD command
 
 | Attribute                   | Description                                                                                 |

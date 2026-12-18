@@ -11,6 +11,7 @@ Complete reference of all VAIT Discord Bot commands.
 | `/8ball <question>`                  | Ask the magic 8ball a question and receive a random response                                |
 | `/allcap [sentence]`                 | Transform text into spaced uppercase format                                                 |
 | `/cowsay [sentence]`                 | Generate ASCII art of a cow speaking your text                                              |
+| `/devjoke`                           | Share a random programming joke from [JokeAPI](https://v2.jokeapi.dev/)                     |
 | `/disclaimer [type] [lang]`          | Display a disclaimer. `type`: general (default) or financial. `lang`: en or vi (default vi) |
 | `/hit <target1> [target2..target11]` | Deal random damage to the tagged members, `target1` is required                             |
 | `/insult [target]`                   | Generate a random insult, aimed at `target` (free text) if given                            |
