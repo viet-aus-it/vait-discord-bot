@@ -1,6 +1,8 @@
 import { getRandomBoolean, getRandomIntInclusive } from '../../utils/random';
 
-const getRandomThing = (things: string[]) => things[getRandomIntInclusive(0, things.length)];
+function getRandomThing(things: string[]) {
+  return things[getRandomIntInclusive(0, things.length)];
+}
 
 const verbs = [
   'artless',
@@ -161,12 +163,12 @@ const nouns = [
   'wagtail',
 ];
 
-export const randomCreate = () => {
+export function randomCreate() {
   const verb = getRandomThing(verbs);
   const adj = getRandomThing(adjectives);
   const noun = getRandomThing(nouns);
   return `Thou ${verb} ${adj} ${noun}.`;
-};
+}
 
 const quotes = [
   'A most notable coward, an infinite and endless liar, an hourly promise breaker, the owner of no one good quality.',
@@ -227,4 +229,6 @@ const quotes = [
 ];
 
 // Randomly pick insult from 2 sources
-export const randomInsultGenerator = () => (getRandomBoolean() ? randomCreate() : getRandomThing(quotes));
+export function randomInsultGenerator() {
+  return getRandomBoolean() ? randomCreate() : getRandomThing(quotes);
+}
