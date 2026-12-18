@@ -35,7 +35,6 @@ const forecastSchema = z.object({
     apparent_temperature: z.number().nullish(),
     is_day: z.union([z.literal(0), z.literal(1)]).nullish(),
     weather_code: weatherCode.nullish(),
-    surface_pressure: nonNegative.nullish(),
     wind_speed_10m: nonNegative.nullish(),
     wind_direction_10m: z.number().min(0).max(360).nullish(),
   }),
@@ -96,7 +95,7 @@ export const fetchForecast = async (location: Location) => {
   const params = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
-    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m',
+    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m',
     hourly: 'visibility',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max',
     timezone: 'auto',
