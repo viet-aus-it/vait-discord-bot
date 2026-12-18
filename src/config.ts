@@ -1,7 +1,7 @@
 import { thankUserInMessage } from './slash-commands/reputation/give-reputation';
 import type { CommandConfig } from './utils/message-processor';
 
-export const getConfigs = (): CommandConfig => {
+export function getConfigs(): CommandConfig {
   return {
     keywordMatchCommands: [
       {
@@ -27,4 +27,4 @@ export const getConfigs = (): CommandConfig => {
       },
     ],
   };
-};
+}
