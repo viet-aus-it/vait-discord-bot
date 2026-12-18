@@ -127,7 +127,7 @@ describe('weather', () => {
       expect(Object.fromEntries(new URL(request.url).searchParams)).toEqual({
         latitude: '21.0245',
         longitude: '105.84117',
-        current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m',
+        current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m',
         hourly: 'visibility',
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max',
         timezone: 'auto',

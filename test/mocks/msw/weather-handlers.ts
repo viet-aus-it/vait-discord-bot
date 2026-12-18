@@ -18,7 +18,6 @@ export const weatherFixture = () => {
       weather_code: 0,
       wind_speed_10m: 9,
       wind_direction_10m: 23,
-      surface_pressure: 1016.5,
     },
     hourly: {
       time: dates.flatMap((date) => Array.from({ length: 24 }, (_, hour) => `${date}T${String(hour).padStart(2, '0')}:00`)),
