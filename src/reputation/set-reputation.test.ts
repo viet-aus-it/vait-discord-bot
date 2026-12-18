@@ -3,16 +3,15 @@ import type { GuildMember, User } from 'discord.js';
 import { beforeAll, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedUser } from '../../../test/fixtures/db-seed';
-import * as member from '../../member';
-import { isAdmin } from '../../shared/discord/permission';
-import { execute } from './take-reputation';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import * as member from '../member';
+import { isAdmin } from '../shared/discord/permission';
+import { execute } from './set-reputation';
 
-vi.mock('../../shared/discord/permission');
+vi.mock('../shared/discord/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
 
-describe('rep take', () => {
+describe('rep set', () => {
   beforeAll(() => {
     mockIsSentFromAdmin.mockReturnValue(true);
   });
@@ -26,34 +25,22 @@ describe('rep take', () => {
     expect(interaction.reply).toHaveBeenCalledWith({ content: "You don't have enough permission to run this command.", flags: MessageFlags.Ephemeral });
   });
 
-  chatInputCommandInteractionTest('should send a message if the user has 0 rep', async ({ interaction }) => {
+  chatInputCommandInteractionTest('Should call reply when user mentions another user', async ({ interaction }) => {
     const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
-
-    await execute(interaction);
-
-    expect(interaction.reply).toHaveBeenCalledWith('<@0> currently has 0 rep');
-  });
-
-  chatInputCommandInteractionTest('Should call reply when user mentions another user', async ({ interaction }) => {
-    await seedUser('1', 10);
-    await seedUser('0', 10);
-
-    const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
+    interaction.options.getInteger.mockReturnValueOnce(1234);
     interaction.guild!.members.cache.get.mockImplementation((key) => {
       return Object.assign(mockDeep<GuildMember>(), { displayName: `test${key}` });
     });
-    interaction.member!.user.id = '1';
-    interaction.options.getUser.mockReturnValueOnce(mockUser);
 
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('test1 took 1 rep from test0.\ntest0 → 9 reps');
+    expect(interaction.reply).toHaveBeenCalledWith("test1 just set test0's rep to 1234.\ntest0 → 1234 reps");
   });
 
-  chatInputCommandInteractionTest('should reply ephemerally if takeing rep fails', async ({ interaction }) => {
+  chatInputCommandInteractionTest('should reply ephemerally if seting rep fails', async ({ interaction }) => {
     const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
@@ -62,6 +49,6 @@ describe('rep take', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot take reputation. Please try again later.', flags: MessageFlags.Ephemeral });
+    expect(interaction.reply).toHaveBeenCalledWith({ content: 'Cannot set reputation. Please try again later.', flags: MessageFlags.Ephemeral });
   });
 });

@@ -1,6 +1,6 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import checkRep from './check-reputation';
 import giveRep from './give-reputation';
 import leaderboard from './leaderboard';

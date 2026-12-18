@@ -2,8 +2,8 @@ import { Collection, type GuildMember, MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedUser } from '../../test/fixtures/db-seed';
 import { DEFAULT_LEADERBOARD, execute, MAX_LEADERBOARD } from './leaderboard';
 import * as utils from './utils';
 

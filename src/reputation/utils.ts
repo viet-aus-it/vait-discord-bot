@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { getDbClient } from '../../shared/db';
-import { reputationLog, user } from '../../shared/db/schema/schema';
+import { getDbClient } from '../shared/db';
+import { reputationLog, user } from '../shared/db/schema/schema';
 
 type NumberAdjustment = { increment: number } | { decrement: number } | { set: number };
 

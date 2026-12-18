@@ -1,10 +1,10 @@
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../../member';
-import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import { getOrCreateUser } from '../member';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 
 const data = new SlashCommandSubcommandBuilder().setName('check').setDescription('Check your current rep');
 

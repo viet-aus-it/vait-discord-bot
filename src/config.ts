@@ -1,5 +1,5 @@
+import { thankUserInMessage } from './reputation';
 import type { CommandConfig } from './shared/discord/message-processor';
-import { thankUserInMessage } from './slash-commands/reputation/give-reputation';
 
 export const getConfigs = (): CommandConfig => {
   return {
