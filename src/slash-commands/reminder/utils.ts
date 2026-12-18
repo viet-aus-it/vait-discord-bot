@@ -11,7 +11,7 @@ type SaveReminderInput = {
   message: string;
   timestamp: number;
 };
-export const saveReminder = async ({ userId, guildId, message, timestamp }: SaveReminderInput) => {
+export async function saveReminder({ userId, guildId, message, timestamp }: SaveReminderInput) {
   const currentDate = getUnixTime(new Date());
   if (isAfter(currentDate, timestamp) || isEqual(currentDate, timestamp)) {
     throw new Error('EXPIRED DATE');
@@ -23,7 +23,7 @@ export const saveReminder = async ({ userId, guildId, message, timestamp }: Save
   const [row] = await db.insert(reminder).values({ userId, guildId, onTimestamp: timestamp, message }).returning();
 
   return row;
-};
+}
 
 type UpdateReminderInput = {
   userId: string;
@@ -32,7 +32,7 @@ type UpdateReminderInput = {
   message?: string;
   timestamp?: number;
 };
-export const updateReminder = async ({ userId, guildId, reminderId, message, timestamp }: UpdateReminderInput) => {
+export async function updateReminder({ userId, guildId, reminderId, message, timestamp }: UpdateReminderInput) {
   const currentDate = getUnixTime(new Date());
   if (timestamp && (isAfter(currentDate, timestamp) || isEqual(currentDate, timestamp))) {
     throw new Error('EXPIRED DATE');
@@ -54,37 +54,37 @@ export const updateReminder = async ({ userId, guildId, reminderId, message, tim
     .returning();
 
   return row;
-};
+}
 
-export const getUserReminders = async (userId: string, guildId: string) => {
+export async function getUserReminders(userId: string, guildId: string) {
   const db = getDbClient();
   return db.query.reminder.findMany({
     where: { userId, guildId, onTimestamp: { gte: getUnixTime(new Date()) } },
   });
-};
+}
 
 type RemoveReminderInput = {
   userId: string;
   guildId: string;
   reminderId: string;
 };
-export const removeReminder = async ({ userId, guildId, reminderId }: RemoveReminderInput) => {
+export async function removeReminder({ userId, guildId, reminderId }: RemoveReminderInput) {
   const db = getDbClient();
   await db.delete(reminder).where(and(eq(reminder.userId, userId), eq(reminder.guildId, guildId), eq(reminder.id, reminderId)));
 
   return;
-};
+}
 
-export const formatReminderMessage = ({ userId, message, onTimestamp }: ReminderSelect) => {
+export function formatReminderMessage({ userId, message, onTimestamp }: ReminderSelect) {
   return `Reminder for <@${userId}> on <t:${onTimestamp}> \nmessage: ${message}`;
-};
+}
 
-export const getReminderByTime = async (timestamp: number) => {
+export async function getReminderByTime(timestamp: number) {
   const db = getDbClient();
   return db.query.reminder.findMany({ where: { onTimestamp: { lte: timestamp } } });
-};
+}
 
-export const removeReminders = async (reminders: ReminderSelect[]) => {
+export async function removeReminders(reminders: ReminderSelect[]) {
   const db = getDbClient();
   return db.delete(reminder).where(
     inArray(
@@ -92,4 +92,4 @@ export const removeReminders = async (reminders: ReminderSelect[]) => {
       reminders.map((r) => r.id)
     )
   );
-};
+}

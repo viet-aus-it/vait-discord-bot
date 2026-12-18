@@ -13,7 +13,7 @@ const message = 'blah';
 const userId = 'user_12345';
 const guildId = 'guild_12345';
 
-const mockGetString = (param: string, _required?: boolean) => {
+function mockGetString(param: string, _required?: boolean) {
   switch (param) {
     case 'id':
       return 'reminder-id';
@@ -25,7 +25,7 @@ const mockGetString = (param: string, _required?: boolean) => {
     default:
       return null;
   }
-};
+}
 
 describe('reminder update', () => {
   chatInputCommandInteractionTest("Should send error reply if there's nothing to update", async ({ interaction }) => {

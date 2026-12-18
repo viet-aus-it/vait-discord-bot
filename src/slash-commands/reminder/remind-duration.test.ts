@@ -13,7 +13,7 @@ const message = 'blah';
 const userId = 'user_12345';
 const guildId = 'guild_12345';
 
-const mockGetString = (param: string) => {
+function mockGetString(param: string) {
   switch (param) {
     case 'message':
       return message;
@@ -24,7 +24,7 @@ const mockGetString = (param: string) => {
     default:
       return null;
   }
-};
+}
 
 describe('reminder in', () => {
   beforeEach(() => {

@@ -9,12 +9,12 @@ import { getUserReminders } from './utils';
 
 export const data = new SlashCommandSubcommandBuilder().setName('list').setDescription('Get a list of your reminders');
 
-const formatReminders = (reminders: ReminderSelect[]) => {
+function formatReminders(reminders: ReminderSelect[]) {
   const reminderList = reminders.reduce((accum, reminder) => {
     return `${accum}\nid: ${reminder.id}\nmessage: ${reminder.message}\non: <t:${reminder.onTimestamp}>\n`;
   }, '');
   return `${reminderList}`;
-};
+}
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const { user } = interaction.member!;

@@ -13,7 +13,7 @@ const message = 'blah';
 const userId = 'user_12345';
 const guildId = 'guild_12345';
 
-const mockGetString = (param: string) => {
+function mockGetString(param: string) {
   switch (param) {
     case 'date':
       return dateString;
@@ -24,7 +24,7 @@ const mockGetString = (param: string) => {
     default:
       return null;
   }
-};
+}
 
 describe('reminder on', () => {
   chatInputCommandInteractionTest('should send error reply if it cannot save reminder', async ({ interaction }) => {
