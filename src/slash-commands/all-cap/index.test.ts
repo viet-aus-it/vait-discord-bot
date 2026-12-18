@@ -11,7 +11,7 @@ describe('allcap', () => {
 
     await allCapExpandText(interaction);
     expect(interaction.reply).toHaveBeenCalledOnce();
-    expect(interaction.reply).toHaveBeenCalledWith('A A A ');
+    expect(interaction.reply).toHaveBeenCalledWith('A A A');
   });
 
   describe('All cap with no content', () => {
@@ -25,7 +25,7 @@ describe('allcap', () => {
 
         await allCapExpandText(interaction);
         expect(interaction.channel?.messages.fetch).toHaveBeenCalledOnce();
-        expect(interaction.reply).toHaveBeenCalledWith('A A A ');
+        expect(interaction.reply).toHaveBeenCalledWith('A A A');
       });
 
       chatInputCommandInteractionTest('Should show error message if there is no previous message', async ({ interaction }) => {

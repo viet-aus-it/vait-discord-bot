@@ -13,14 +13,7 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('sentence').setDescription('Sentence to All cap'))
   .setContexts(InteractionContextType.Guild);
 
-const generateAllCapText = (message: string) =>
-  message
-    .trim()
-    .toUpperCase()
-    .split('')
-    .reduce((outputText, character) => {
-      return `${outputText + character} `;
-    }, '');
+const generateAllCapText = (message: string) => message.trim().toUpperCase().split('').join(' ');
 
 export const allCapExpandText: SlashCommandHandler = async (interaction) => {
   const content = interaction.options.getString('sentence');
