@@ -17,16 +17,16 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild);
 
 // Remove backtick in message in case of nesting cowsay
-export const removeBacktick = (message: string) => {
+export function removeBacktick(message: string) {
   if (message.indexOf('`') !== -1) {
     return message.replaceAll('`', '');
   }
 
   return message;
-};
+}
 
 // Wrap text in multiple lines in case of long text input
-const wrapText = (input: string, width: number) => {
+function wrapText(input: string, width: number) {
   const resultArray = [];
   const words = input.split(' ');
   let line = '';
@@ -47,15 +47,15 @@ const wrapText = (input: string, width: number) => {
   resultArray.push(line);
 
   return resultArray.join('\n');
-};
+}
 
-const generateCowsayText = (message: string) => {
+function generateCowsayText(message: string) {
   let chatContent = removeBacktick(message);
   chatContent = wrapText(chatContent, WRAP_TEXT_LIMIT);
 
   const config = { text: chatContent };
   return say(config);
-};
+}
 
 export const cowsay: SlashCommandHandler = async (interaction) => {
   const content = interaction.options.getString('sentence');
