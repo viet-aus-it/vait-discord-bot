@@ -3,7 +3,7 @@ import type { Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../../member';
+import { getOrCreateUser } from '../../member/utils';
 import { getDbClient } from '../../shared/db';
 import { birthday } from '../../shared/db/schema/schema';
 import { addCalendarDays } from '../../shared/lib/date';

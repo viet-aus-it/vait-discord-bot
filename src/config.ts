@@ -1,4 +1,4 @@
-import { thankUserInMessage } from './reputation';
+import { thankUserInMessage } from './reputation/give-reputation';
 import type { CommandConfig } from './shared/discord/message-processor';
 
 export const getConfigs = (): CommandConfig => {

@@ -1,12 +1,12 @@
-import * as referral from '../referral';
-import * as reminder from '../reminder';
-import * as reputation from '../reputation';
-import * as serverSettings from '../server-settings';
+import referral from '../referral/command';
+import reminder from '../reminder/command';
+import reputation from '../reputation/command';
+import serverSettings from '../server-settings/command';
 import type { SlashCommand } from '../shared/discord/slash-command';
 import ask8ball from './8ball';
 import allCap from './all-cap';
 import getAocLeaderboard from './aoc-leaderboard';
-import autobumpThread from './autobump-threads';
+import autobumpThreads from './autobump-threads';
 import birthday from './birthday';
 import birthdayAdmin from './birthday-admin';
 import cowsayCommand from './cowsay';
@@ -23,7 +23,7 @@ import xkcd from './xkcd';
 export const commands: SlashCommand[] = [
   allCap,
   ask8ball,
-  autobumpThread,
+  autobumpThreads,
   birthday,
   birthdayAdmin,
   cowsayCommand,
@@ -34,11 +34,11 @@ export const commands: SlashCommand[] = [
   mockCommand,
   playPowerball,
   quoteOfTheDay,
-  ...referral.commands,
-  ...reminder.commands,
+  referral,
+  reminder,
   removeUserByRole,
-  ...reputation.commands,
-  ...serverSettings.commands,
+  reputation,
+  serverSettings,
   weatherCommand,
   xkcd,
 ];

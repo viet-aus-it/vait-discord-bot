@@ -1,6 +1,6 @@
 import { Result } from 'oxide.ts';
 
-import { cleanupExpiredCode } from '../src/referral';
+import { cleanupExpiredCode } from '../src/referral/utils';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';
 import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';

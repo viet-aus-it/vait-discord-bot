@@ -2,8 +2,8 @@ import type { Span } from '@opentelemetry/api';
 import { ChannelType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/reminder';
-import { getReminderChannel } from '../src/server-settings';
+import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/reminder/utils';
+import { getReminderChannel } from '../src/server-settings/utils';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { getCurrentUnixTime } from '../src/shared/lib/date';
 import { loadEnv } from '../src/shared/lib/load-env';

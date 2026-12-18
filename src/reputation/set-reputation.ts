@@ -1,7 +1,7 @@
 import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member';
+import { getOrCreateUser } from '../member/utils';
 import { isAdmin, isModerator } from '../shared/discord/permission';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';

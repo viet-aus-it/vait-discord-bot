@@ -1,6 +1,6 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
-import { getBirthdayAnnouncementSettings } from '../../server-settings';
+import { getBirthdayAnnouncementSettings } from '../../server-settings/utils';
 import { autoDismiss } from '../../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import { sydney } from '../../shared/lib/date';

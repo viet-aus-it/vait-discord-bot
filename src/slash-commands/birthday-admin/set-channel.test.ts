@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { getBirthdayChannel } from '../../server-settings';
+import { getBirthdayChannel } from '../../server-settings/utils';
 import { execute } from './set-channel';
 
 describe('birthday-admin set-channel', () => {

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import * as member from '../member';
+import * as member from '../member/utils';
 import { isAdmin } from '../shared/discord/permission';
 import { execute } from './set-reputation';
 
