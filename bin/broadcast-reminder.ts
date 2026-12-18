@@ -2,8 +2,8 @@ import type { Span } from '@opentelemetry/api';
 import { ChannelType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/reminder/utils';
-import { getReminderChannel } from '../src/server-settings/utils';
+import { getReminderByTime, removeReminders } from '../src/reminder/repository';
+import { getReminderChannel } from '../src/server-settings/repository';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { getCurrentUnixTime } from '../src/shared/lib/date';
 import { loadEnv } from '../src/shared/lib/load-env';
@@ -63,8 +63,7 @@ const handleBroadcast = async (span: Span, token: string) => {
     const prev = await accumulator;
 
     logger.info(`[broadcast-reminder]: Broadcasting reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
-    const message = formatReminderMessage(reminder);
-    const promise = channel.send(message);
+    const promise = channel.send(`Reminder for <@${reminder.userId}> on <t:${reminder.onTimestamp}> \nmessage: ${reminder.message}`);
     logger.info(`[broadcast-reminder]: Broadcasted reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
 
     return [...prev, promise];

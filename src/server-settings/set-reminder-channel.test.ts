@@ -2,12 +2,12 @@ import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import * as repository from './repository';
 import { execute } from './set-reminder-channel';
-import * as utils from './utils';
 
 describe('server-settings reminder-channel', () => {
   chatInputCommandInteractionTest('Should reply with error if it cannot set the channel', async ({ interaction, channel }) => {
-    vi.spyOn(utils, 'setReminderChannel').mockRejectedValueOnce(new Error('Synthetic Error'));
+    vi.spyOn(repository, 'setReminderChannel').mockRejectedValueOnce(new Error('Synthetic Error'));
     interaction.options.getChannel.mockReturnValueOnce(channel);
 
     await execute(interaction);

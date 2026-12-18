@@ -1,7 +1,7 @@
 import { Result } from 'oxide.ts';
 
 import { processBirthdayGuild } from '../src/birthday/announcements';
-import { listBirthdayAnnouncementGuilds } from '../src/server-settings/utils';
+import { listBirthdayAnnouncementGuilds } from '../src/server-settings/repository';
 import { disconnectDb } from '../src/shared/db';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { loadEnv } from '../src/shared/lib/load-env';

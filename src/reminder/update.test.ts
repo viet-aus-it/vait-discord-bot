@@ -5,8 +5,8 @@ import { describe, expect, vi } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedReminder, seedUser } from '../../test/fixtures/db-seed';
 import { convertDateToEpoch } from '../shared/lib/date';
+import * as repository from './repository';
 import { execute } from './update';
-import * as utils from './utils';
 
 const dateString = `31/12/${getYear(new Date())} 00:00`;
 const message = 'blah';
@@ -44,7 +44,7 @@ describe('reminder update', () => {
   chatInputCommandInteractionTest('Should send error reply if it cannot update reminder', async ({ interaction }) => {
     interaction.guildId = guildId;
     interaction.member!.user.id = userId;
-    vi.spyOn(utils, 'updateReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
+    vi.spyOn(repository, 'updateReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
     interaction.options.getString.mockImplementation(mockGetString);
 
     await execute(interaction);

@@ -7,8 +7,8 @@ import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { parseDate } from './parse-date';
 import { autocomplete } from './referral-autocomplete';
+import { createReferralCode, findExistingReferralCode } from './repository';
 import { services } from './services';
-import { createReferralCode, findExistingReferralCode } from './utils';
 
 export const DEFAULT_EXPIRY_DAYS_FROM_NOW = 30;
 export { autocomplete };

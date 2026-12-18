@@ -2,7 +2,7 @@ import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import * as member from '../member/utils';
+import * as member from '../member/repository';
 import { execute } from './check-reputation';
 
 describe('rep check', () => {

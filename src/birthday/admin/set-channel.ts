@@ -1,6 +1,6 @@
 import { SlashCommandSubcommandBuilder, ChannelType } from 'discord.js';
 
-import { setBirthdayChannel } from '../../server-settings/utils';
+import { setBirthdayChannel } from '../../server-settings/repository';
 import { autoDismiss } from '../../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import { setSpanAttributes } from '../../shared/telemetry/tracer';

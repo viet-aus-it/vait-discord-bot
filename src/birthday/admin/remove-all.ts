@@ -5,7 +5,7 @@ import { autoDismiss } from '../../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import { logger } from '../../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
-import { removeBirthdays } from '../utils';
+import { removeBirthdays } from '../repository';
 import { confirm } from './confirm';
 
 const data = new SlashCommandSubcommandBuilder().setName('remove-all').setDescription('Remove all birthday registrations');

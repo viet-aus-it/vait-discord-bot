@@ -3,15 +3,15 @@ import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import * as repository from './repository';
 import { execute } from './set-aoc-settings';
-import * as utils from './utils';
 
 const mockKey = faker.string.alphanumeric({ length: 127 });
 const mockLeaderboardId = faker.string.alphanumeric();
 
 describe('server-settings set-advent-of-code-key', () => {
   chatInputCommandInteractionTest('should reply with error if it cannot set the key', async ({ interaction }) => {
-    vi.spyOn(utils, 'setAocSettings').mockRejectedValueOnce(new Error('Synthetic Error save aoc settings'));
+    vi.spyOn(repository, 'setAocSettings').mockRejectedValueOnce(new Error('Synthetic Error save aoc settings'));
     interaction.options.getString.mockImplementation((name) => {
       switch (name) {
         case 'key': {

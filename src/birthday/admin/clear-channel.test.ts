@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { setBirthdayChannel, getBirthdayChannel } from '../../server-settings/utils';
+import { setBirthdayChannel, getBirthdayChannel } from '../../server-settings/repository';
 import { execute } from './clear-channel';
 
 describe('birthday-admin clear-channel', () => {

@@ -3,7 +3,7 @@ import type { FetchMemberOptions, Guild, GuildMember } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { getCurrentMemberIds } from './utils';
+import { getCurrentMemberIds } from './repository';
 
 describe('birthday membership', () => {
   it('does not request members for an empty list', async () => {

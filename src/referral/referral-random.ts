@@ -6,7 +6,7 @@ import { getRandomIntInclusive } from '../shared/lib/random';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { autocomplete } from './referral-autocomplete';
-import { getAllReferralCodesForService } from './utils';
+import { getAllReferralCodesForService } from './repository';
 
 export { autocomplete };
 

@@ -7,7 +7,7 @@ import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-
 import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { DAY_MONTH_YEAR_FORMAT } from '../shared/lib/date';
 import { execute } from './referral-update';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const userId = 'user_12345';
 const guildId = 'guild_12345';
@@ -150,7 +150,7 @@ describe('referral update', () => {
       return null;
     });
 
-    vi.spyOn(utils, 'updateReferralCode').mockRejectedValueOnce(new Error('Synthetic error'));
+    vi.spyOn(repository, 'updateReferralCode').mockRejectedValueOnce(new Error('Synthetic error'));
 
     await execute(interaction);
 

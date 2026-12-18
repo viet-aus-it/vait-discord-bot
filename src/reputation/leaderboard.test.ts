@@ -5,7 +5,7 @@ import { mockDeep } from 'vitest-mock-extended';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../test/fixtures/db-seed';
 import { DEFAULT_LEADERBOARD, execute, MAX_LEADERBOARD } from './leaderboard';
-import * as utils from './utils';
+import * as repository from './repository';
 
 describe('rep leaderboard', () => {
   chatInputCommandInteractionTest('Should send reply error if it cannot retrieve the rep leaderboard', async ({ interaction }) => {
@@ -160,7 +160,7 @@ describe('rep leaderboard', () => {
   });
 
   chatInputCommandInteractionTest('should reply ephemerally if the leaderboard query fails', async ({ interaction }) => {
-    vi.spyOn(utils, 'getRepLeaderboard').mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(repository, 'getRepLeaderboard').mockRejectedValueOnce(new Error('db down'));
 
     await execute(interaction);
 

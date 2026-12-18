@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captor } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import { setAocSettings } from '../server-settings/utils';
+import { setAocSettings } from '../server-settings/repository';
 import { execute, formatLeaderboard, getAocYear } from './command';
+import * as repository from './repository';
+import { deleteLeaderboard, saveLeaderboard } from './repository';
 import mockAocData from './sample/aoc-data.json';
 import { AocLeaderboard } from './schema';
-import * as utils from './utils';
-import { deleteLeaderboard, saveLeaderboard } from './utils';
 
 const parsedMockData = AocLeaderboard.parse(mockAocData);
 const mockKey = faker.string.alphanumeric({ length: 127 });
@@ -84,7 +84,7 @@ Last updated at: 25/12/2024 16:00
     });
 
     chatInputCommandInteractionTest('Should reply with database error if getSavedLeaderboard fails', async ({ interaction }) => {
-      vi.spyOn(utils, 'getSavedLeaderboard').mockRejectedValueOnce(new Error('connection refused'));
+      vi.spyOn(repository, 'getSavedLeaderboard').mockRejectedValueOnce(new Error('connection refused'));
 
       await execute(interaction);
 

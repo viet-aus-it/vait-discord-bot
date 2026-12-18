@@ -1,6 +1,6 @@
 import { and, eq, lt } from 'drizzle-orm';
 
-import { getOrCreateUser } from '../member/utils';
+import { getOrCreateUser } from '../member/repository';
 import { getDbClient } from '../shared/db';
 import { referralCode } from '../shared/db/schema/schema';
 

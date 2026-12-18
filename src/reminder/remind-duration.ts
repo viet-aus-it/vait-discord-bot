@@ -6,7 +6,7 @@ import parseDuration from 'parse-duration';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { saveReminder } from './utils';
+import { saveReminder } from './repository';
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('in')

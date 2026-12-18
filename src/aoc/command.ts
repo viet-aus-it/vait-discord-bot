@@ -6,8 +6,8 @@ import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-
 import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../shared/lib/date';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
+import { fetchAndSaveLeaderboard, getAocSettings, getSavedLeaderboard } from './repository';
 import type { AocLeaderboard as AocLeaderboardSchema } from './schema';
-import { fetchAndSaveLeaderboard, getAocSettings, getSavedLeaderboard } from './utils';
 
 export const DEFAULT_LEADERBOARD = 10;
 

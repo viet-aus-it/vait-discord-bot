@@ -6,7 +6,7 @@ import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-
 import { seedUser } from '../../test/fixtures/db-seed';
 import { convertDateToEpoch } from '../shared/lib/date';
 import { execute } from './remind-on-date';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const dateString = `31/12/${getYear(new Date())} 00:00`;
 const message = 'blah';
@@ -31,7 +31,7 @@ describe('reminder on', () => {
     interaction.guildId = guildId;
     interaction.member!.user.id = userId;
     interaction.options.getString.mockImplementation(mockGetString);
-    vi.spyOn(utils, 'saveReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
+    vi.spyOn(repository, 'saveReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
 
     await execute(interaction);
 

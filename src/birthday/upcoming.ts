@@ -5,7 +5,8 @@ import { autoDismiss } from '../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { sydney } from '../shared/lib/date';
 import { setSpanAttributes } from '../shared/telemetry/tracer';
-import { listBirthdays, upcomingDate, getCurrentMemberIds } from './utils';
+import { upcomingDate } from './dates';
+import { listBirthdays, getCurrentMemberIds } from './repository';
 
 const data = new SlashCommandSubcommandBuilder().setName('upcoming').setDescription('View birthdays in the next 30 days');
 

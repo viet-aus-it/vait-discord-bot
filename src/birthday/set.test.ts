@@ -9,7 +9,7 @@ import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-
 import * as db from '../shared/db';
 import { getDbClient } from '../shared/db';
 import { execute } from './command';
-import { getBirthday, saveBirthday } from './utils';
+import { getBirthday, saveBirthday } from './repository';
 
 describe('birthday set', () => {
   beforeEach(() => vi.useFakeTimers());

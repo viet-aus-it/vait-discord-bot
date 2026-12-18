@@ -1,12 +1,12 @@
 import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member/utils';
+import { getOrCreateUser } from '../member/repository';
 import { isAdmin, isModerator } from '../shared/discord/permission';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { updateRep } from './utils';
+import { updateRep } from './repository';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('set')

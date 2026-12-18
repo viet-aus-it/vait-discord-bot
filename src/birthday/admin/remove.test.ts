@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { getBirthday, saveBirthday } from '../utils';
+import { getBirthday, saveBirthday } from '../repository';
 import { execute } from './remove';
 
 describe('birthday-admin remove', () => {

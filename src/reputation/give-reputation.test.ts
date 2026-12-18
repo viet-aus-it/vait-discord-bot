@@ -3,7 +3,7 @@ import { describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import * as member from '../member/utils';
+import * as member from '../member/repository';
 import { execute, thankUserInMessage } from './give-reputation';
 
 describe('rep give', () => {

@@ -6,7 +6,7 @@ import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-
 import { seedUser } from '../../test/fixtures/db-seed';
 import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../shared/lib/date';
 import { execute } from './remind-duration';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const currentDate = parse('11/04/2023 09:00', DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT, new Date());
 const message = 'blah';
@@ -55,7 +55,7 @@ describe('reminder in', () => {
   chatInputCommandInteractionTest('should send error reply if it cannot save reminder', async ({ interaction }) => {
     interaction.guildId = guildId;
     interaction.member!.user.id = userId;
-    vi.spyOn(utils, 'saveReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
+    vi.spyOn(repository, 'saveReminder').mockRejectedValueOnce(new Error('Synthetic Error'));
     interaction.options.getString.mockImplementation(mockGetString);
 
     await execute(interaction);

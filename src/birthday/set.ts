@@ -15,7 +15,8 @@ import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-co
 import { sydney } from '../shared/lib/date';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { describeBirthday, getBirthday, months, parseBirthday, saveBirthday } from './utils';
+import { describeBirthday, months, parseBirthday } from './dates';
+import { getBirthday, saveBirthday } from './repository';
 
 const data = new SlashCommandSubcommandBuilder().setName('set').setDescription('Register or edit your birthday');
 

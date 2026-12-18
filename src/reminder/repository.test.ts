@@ -2,7 +2,7 @@ import { addHours, getUnixTime } from 'date-fns';
 import { describe, expect, it } from 'vitest';
 
 import { getDbClient } from '../shared/db';
-import { saveReminder } from './utils';
+import { saveReminder } from './repository';
 
 describe('saveReminder', () => {
   it('should save a reminder for a user who has never interacted with the bot', async () => {

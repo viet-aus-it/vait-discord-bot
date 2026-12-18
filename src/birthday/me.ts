@@ -3,7 +3,8 @@ import { SlashCommandSubcommandBuilder, MessageFlags } from 'discord.js';
 import { autoDismiss } from '../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { setSpanAttributes } from '../shared/telemetry/tracer';
-import { getBirthday, describeBirthday } from './utils';
+import { describeBirthday } from './dates';
+import { getBirthday } from './repository';
 
 const data = new SlashCommandSubcommandBuilder().setName('me').setDescription('View your birthday');
 

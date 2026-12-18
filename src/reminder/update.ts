@@ -5,7 +5,7 @@ import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-co
 import { convertDateToEpoch } from '../shared/lib/date';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { updateReminder } from './utils';
+import { updateReminder } from './repository';
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('update')

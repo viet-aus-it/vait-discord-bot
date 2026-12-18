@@ -4,7 +4,7 @@ import { Result } from 'oxide.ts';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { setAocSettings } from './utils';
+import { setAocSettings } from './repository';
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('set-advent-of-code-key')

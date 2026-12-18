@@ -5,7 +5,7 @@ import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-co
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { autocomplete } from './referral-autocomplete';
-import { deleteReferralCode } from './utils';
+import { deleteReferralCode } from './repository';
 
 export { autocomplete };
 

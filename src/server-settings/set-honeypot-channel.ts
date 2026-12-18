@@ -5,7 +5,7 @@ import { setHoneypotChannelId } from '../moderation/honeypot';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { setHoneypotChannel } from './utils';
+import { setHoneypotChannel } from './repository';
 
 export const data = new SlashCommandSubcommandBuilder()
   .setName('honeypot-channel')

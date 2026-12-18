@@ -5,7 +5,7 @@ import { describe, expect, vi } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { execute, MAX_REFERRAL_CODE_LENGTH } from './referral-list';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const userId = 'user_12345';
 const guildId = 'guild_12345';
@@ -14,7 +14,7 @@ describe('referral list', () => {
   chatInputCommandInteractionTest('Should reply with error if referral codes cannot be retrieved', async ({ interaction }) => {
     interaction.user.id = userId;
     interaction.guildId = guildId;
-    vi.spyOn(utils, 'getUserReferralCodes').mockRejectedValueOnce(new Error('Synthetic error'));
+    vi.spyOn(repository, 'getUserReferralCodes').mockRejectedValueOnce(new Error('Synthetic error'));
 
     await execute(interaction);
 

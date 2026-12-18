@@ -4,7 +4,7 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { execute } from './add-thread';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const threadId = 'thread_1234';
 
@@ -25,7 +25,7 @@ describe('autobump-threads add', () => {
     mockChannel.id = threadId;
     mockChannel.type = ChannelType.PublicThread;
     interaction.options.getChannel.mockReturnValueOnce(mockChannel);
-    vi.spyOn(utils, 'addAutobumpThread').mockRejectedValueOnce(new Error('Synthetic Error'));
+    vi.spyOn(repository, 'addAutobumpThread').mockRejectedValueOnce(new Error('Synthetic Error'));
 
     await execute(interaction);
     expect(interaction.reply).toHaveBeenCalledWith({

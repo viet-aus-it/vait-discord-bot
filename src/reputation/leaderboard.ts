@@ -4,7 +4,7 @@ import { Result } from 'oxide.ts';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { getRepLeaderboard } from './utils';
+import { getRepLeaderboard } from './repository';
 
 export const DEFAULT_LEADERBOARD = 10;
 export const MAX_LEADERBOARD = 25;

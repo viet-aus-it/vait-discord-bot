@@ -5,7 +5,7 @@ import { describe, expect, vi } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedReminder, seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './list';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const message = 'blah';
 const userId = 'user_12345';
@@ -13,7 +13,7 @@ const userId = 'user_12345';
 describe('reminder list', () => {
   chatInputCommandInteractionTest('Should reply with error if reminders cannot be retrieved', async ({ interaction }) => {
     interaction.member!.user.id = userId;
-    vi.spyOn(utils, 'getUserReminders').mockRejectedValueOnce(new Error('Synthetic error'));
+    vi.spyOn(repository, 'getUserReminders').mockRejectedValueOnce(new Error('Synthetic error'));
 
     await execute(interaction);
 

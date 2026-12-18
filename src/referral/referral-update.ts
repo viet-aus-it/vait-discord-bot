@@ -7,7 +7,7 @@ import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { parseDate } from './parse-date';
 import { autocomplete } from './referral-autocomplete';
-import { updateReferralCode } from './utils';
+import { updateReferralCode } from './repository';
 
 export { autocomplete };
 

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { setHoneypotChannelId } from '../moderation/honeypot';
+import * as repository from './repository';
 import { execute } from './set-honeypot-channel';
-import * as utils from './utils';
 
 vi.mock('../moderation/honeypot');
 const mockSetHoneypotChannelId = vi.mocked(setHoneypotChannelId);
@@ -26,7 +26,7 @@ describe('server-settings honeypot-channel', () => {
     });
 
     chatInputCommandInteractionTest('Should reply with error if it cannot set the channel', async ({ interaction, channel }) => {
-      vi.spyOn(utils, 'setHoneypotChannel').mockRejectedValueOnce(new Error('Synthetic Error'));
+      vi.spyOn(repository, 'setHoneypotChannel').mockRejectedValueOnce(new Error('Synthetic Error'));
       interaction.options.getChannel.mockReturnValueOnce(channel);
 
       await execute(interaction);

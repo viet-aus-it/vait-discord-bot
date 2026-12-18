@@ -5,12 +5,12 @@ import { describe, expect, vi } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedReminder, seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './remove';
-import * as utils from './utils';
+import * as repository from './repository';
 
 describe('reminder delete', () => {
   chatInputCommandInteractionTest('Should reply with error if reminders cannot be removed', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('some-id');
-    vi.spyOn(utils, 'removeReminder').mockRejectedValueOnce(new Error('Synthetic error'));
+    vi.spyOn(repository, 'removeReminder').mockRejectedValueOnce(new Error('Synthetic error'));
 
     await execute(interaction);
 

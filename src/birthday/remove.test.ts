@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { execute } from './remove';
-import { saveBirthday, getBirthday } from './utils';
+import { saveBirthday, getBirthday } from './repository';
 
 describe('birthday remove', () => {
   beforeEach(() => vi.useFakeTimers());

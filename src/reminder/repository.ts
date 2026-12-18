@@ -1,7 +1,7 @@
 import { getUnixTime, isAfter, isEqual } from 'date-fns';
 import { and, eq, inArray } from 'drizzle-orm';
 
-import { getOrCreateUser } from '../member/utils';
+import { getOrCreateUser } from '../member/repository';
 import { getDbClient } from '../shared/db';
 import { reminder, ReminderSelect } from '../shared/db/schema/schema';
 
@@ -73,10 +73,6 @@ export const removeReminder = async ({ userId, guildId, reminderId }: RemoveRemi
   await db.delete(reminder).where(and(eq(reminder.userId, userId), eq(reminder.guildId, guildId), eq(reminder.id, reminderId)));
 
   return;
-};
-
-export const formatReminderMessage = ({ userId, message, onTimestamp }: ReminderSelect) => {
-  return `Reminder for <@${userId}> on <t:${onTimestamp}> \nmessage: ${message}`;
 };
 
 export const getReminderByTime = async (timestamp: number) => {

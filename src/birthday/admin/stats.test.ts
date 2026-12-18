@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { saveBirthday } from '../utils';
+import { saveBirthday } from '../repository';
 import { execute } from './stats';
 
 describe('birthday-admin stats', () => {

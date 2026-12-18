@@ -2,7 +2,7 @@ import type { Span } from '@opentelemetry/api';
 import type { ThreadChannel } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { listAllThreads } from '../src/autobump/utils';
+import { listAllThreads } from '../src/autobump/repository';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';

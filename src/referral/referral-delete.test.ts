@@ -4,7 +4,7 @@ import { describe, expect, vi } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedReferralCode, seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './referral-delete';
-import * as utils from './utils';
+import * as repository from './repository';
 
 const userId = 'user_12345';
 const guildId = 'guild_12345';
@@ -53,7 +53,7 @@ describe('referral delete', () => {
       return null;
     });
 
-    vi.spyOn(utils, 'deleteReferralCode').mockRejectedValueOnce(new Error('Synthetic error'));
+    vi.spyOn(repository, 'deleteReferralCode').mockRejectedValueOnce(new Error('Synthetic error'));
 
     await execute(interaction);
 
