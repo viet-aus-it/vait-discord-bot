@@ -3,18 +3,6 @@ import { eq, sql } from 'drizzle-orm';
 import { getDbClient } from '../../clients';
 import { reputationLog, user } from '../../clients/db/schema/schema';
 
-export const getOrCreateUser = async (userId: string) => {
-  const db = getDbClient();
-
-  let userRow = await db.query.user.findFirst({ where: { id: userId } });
-  if (!userRow) {
-    const [created] = await db.insert(user).values({ id: userId }).returning();
-    userRow = created;
-  }
-
-  return userRow;
-};
-
 type NumberAdjustment = { increment: number } | { decrement: number } | { set: number };
 
 const getAdjustmentOperation = (adjustment: NumberAdjustment) =>

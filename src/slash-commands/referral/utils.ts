@@ -2,7 +2,7 @@ import { and, eq, lt } from 'drizzle-orm';
 
 import { getDbClient } from '../../clients';
 import { referralCode } from '../../clients/db/schema/schema';
-import { getOrCreateUser } from '../reputation/utils';
+import { getOrCreateUser } from '../../member';
 
 export type CreateReferralInput = {
   userId: string;

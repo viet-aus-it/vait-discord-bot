@@ -1,10 +1,10 @@
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
+import { getOrCreateUser } from '../../member';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommandHandler, Subcommand } from '../builder';
-import { getOrCreateUser } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('check').setDescription('Check your current rep');
 

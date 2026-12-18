@@ -5,8 +5,8 @@ import { Result } from 'oxide.ts';
 
 import { getDbClient } from '../../clients/db';
 import { birthday } from '../../clients/db/schema/schema';
+import { getOrCreateUser } from '../../member';
 import { addCalendarDays } from '../../utils/date';
-import { getOrCreateUser } from '../reputation/utils';
 
 export const months = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat('en-AU', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, index, 1))

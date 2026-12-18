@@ -4,9 +4,9 @@ import { beforeAll, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import * as member from '../../member';
 import { isAdmin } from '../../utils/permission';
 import { execute } from './set-reputation';
-import * as utils from './utils';
 
 vi.mock('../../utils/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
@@ -44,7 +44,7 @@ describe('rep set', () => {
     const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
-    vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(member, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
 
     await execute(interaction);
 

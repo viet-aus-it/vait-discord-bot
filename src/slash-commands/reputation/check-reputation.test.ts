@@ -2,8 +2,8 @@ import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import * as member from '../../member';
 import { execute } from './check-reputation';
-import * as utils from './utils';
 
 describe('rep check', () => {
   chatInputCommandInteractionTest('should send reply with user rep', async ({ interaction }) => {
@@ -16,7 +16,7 @@ describe('rep check', () => {
   });
 
   chatInputCommandInteractionTest('should reply ephemerally if the user lookup fails', async ({ interaction }) => {
-    vi.spyOn(utils, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(member, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
 
     await execute(interaction);
 

@@ -1,11 +1,12 @@
 import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
+import { getOrCreateUser } from '../../member';
 import { logger } from '../../utils/logger';
 import { isAdmin, isModerator } from '../../utils/permission';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
 import type { SlashCommandHandler, Subcommand } from '../builder';
-import { getOrCreateUser, updateRep } from './utils';
+import { updateRep } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('take')
