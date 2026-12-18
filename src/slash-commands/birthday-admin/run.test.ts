@@ -4,9 +4,9 @@ import { afterEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { setBirthdayChannel, setBirthdayProcessedDate } from '../../server-settings';
 import { sydney } from '../../shared/lib/date';
 import { getBirthday, saveBirthday } from '../birthday/utils';
-import { setBirthdayChannel, setBirthdayProcessedDate } from '../server-settings/utils';
 import { execute } from './run';
 
 describe('birthday-admin run', () => {

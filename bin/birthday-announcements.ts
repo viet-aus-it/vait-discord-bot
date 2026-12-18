@@ -1,12 +1,12 @@
 import { Result } from 'oxide.ts';
 
+import { listBirthdayAnnouncementGuilds } from '../src/server-settings';
 import { disconnectDb } from '../src/shared/db';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes, tracer } from '../src/shared/telemetry/tracer';
 import { processBirthdayGuild } from '../src/slash-commands/birthday/announcements';
-import { listBirthdayAnnouncementGuilds } from '../src/slash-commands/server-settings/utils';
 import { shutdownTelemetry } from './telemetry';
 
 const handleBirthdayAnnouncements = async () => {

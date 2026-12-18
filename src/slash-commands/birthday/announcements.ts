@@ -1,10 +1,10 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import type { Guild, MessageCreateOptions } from 'discord.js';
 
+import { getBirthdayAnnouncementSettings, setBirthdayProcessedDate } from '../../server-settings';
 import { sydney } from '../../shared/lib/date';
 import { logger } from '../../shared/telemetry/logger';
 import { setSpanAttributes } from '../../shared/telemetry/tracer';
-import { getBirthdayAnnouncementSettings, setBirthdayProcessedDate } from '../server-settings/utils';
 import { celebrationDate, getCurrentMemberIds, listBirthdays } from './utils';
 
 export const announcementChannel = async (guild: Guild, id: string | null | undefined) => {

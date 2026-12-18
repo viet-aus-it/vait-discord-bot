@@ -1,6 +1,6 @@
 import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import type { SlashCommand, SlashCommandHandler } from '../../shared/discord/slash-command';
+import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import setAocSettings from './set-aoc-settings';
 import setHoneypotChannel from './set-honeypot-channel';
 import setReminderChannel from './set-reminder-channel';

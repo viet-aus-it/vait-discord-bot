@@ -1,11 +1,11 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
+import { getBirthdayAnnouncementSettings } from '../../server-settings';
 import { autoDismiss } from '../../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import { sydney } from '../../shared/lib/date';
 import { setSpanAttributes } from '../../shared/telemetry/tracer';
 import { listBirthdays, upcomingDate } from '../birthday/utils';
-import { getBirthdayAnnouncementSettings } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('stats').setDescription('View birthday statistics and settings');
 

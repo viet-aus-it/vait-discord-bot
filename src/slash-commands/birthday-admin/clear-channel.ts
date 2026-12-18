@@ -1,9 +1,9 @@
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
+import { setBirthdayChannel } from '../../server-settings';
 import { autoDismiss } from '../../shared/discord/auto-dismiss';
 import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
 import { setSpanAttributes } from '../../shared/telemetry/tracer';
-import { setBirthdayChannel } from '../server-settings/utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('clear-channel').setDescription('Disable birthday announcements');
 

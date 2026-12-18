@@ -4,7 +4,7 @@ import { captor } from 'vitest-mock-extended';
 
 import { execute, formatLeaderboard, getAocYear } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { setAocSettings } from '../server-settings/utils';
+import { setAocSettings } from '../../server-settings';
 import mockAocData from './sample/aoc-data.json';
 import { AocLeaderboard } from './schema';
 import * as utils from './utils';

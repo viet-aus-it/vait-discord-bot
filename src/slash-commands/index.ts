@@ -1,3 +1,4 @@
+import * as serverSettings from '../server-settings';
 import type { SlashCommand } from '../shared/discord/slash-command';
 import ask8ball from './8ball';
 import allCap from './all-cap';
@@ -16,7 +17,6 @@ import quoteOfTheDay from './quote-of-the-day';
 import referral from './referral';
 import reminder from './reminder';
 import reputation from './reputation';
-import serverSettings from './server-settings';
 import weatherCommand from './weather';
 import xkcd from './xkcd';
 
@@ -38,7 +38,7 @@ export const commands: SlashCommand[] = [
   reminder,
   removeUserByRole,
   reputation,
-  serverSettings,
+  ...serverSettings.commands,
   weatherCommand,
   xkcd,
 ];

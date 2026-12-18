@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
+import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../../server-settings';
 import { sydney } from '../../shared/lib/date';
 import { execute as runBirthdayAnnouncements } from '../birthday-admin/run';
-import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../server-settings/utils';
 import { processBirthdayGuild } from './announcements';
 import { execute } from './index';
 import { saveBirthday } from './utils';
