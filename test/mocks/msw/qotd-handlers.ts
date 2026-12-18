@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { type HttpHandler, HttpResponse, http } from 'msw/http';
 
-import { ZEN_QUOTES_URL } from '../../../src/slash-commands/quote-of-the-day/fetch-quote';
+import { ZEN_QUOTES_URL } from '../../../src/quote-of-the-day/fetch-quote';
 
 export const qotdHandlers: HttpHandler[] = [
   http.get(ZEN_QUOTES_URL, () => {

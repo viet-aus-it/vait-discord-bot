@@ -1,6 +1,6 @@
 import { type HttpHandler, HttpResponse, http } from 'msw/http';
 
-import { FORECAST_URL, GEOCODING_URL } from '../../../src/slash-commands/weather/fetch-weather';
+import { FORECAST_URL, GEOCODING_URL } from '../../../src/weather/fetch-weather';
 
 export const hanoi = { name: 'Hanoi', admin1: 'hanoi', country: 'Vietnam', latitude: 21.0245, longitude: 105.84117 };
 export const sydney = { name: 'Sydney', admin1: 'New South Wales', country: 'Australia', latitude: -33.86785, longitude: 151.20732 };
