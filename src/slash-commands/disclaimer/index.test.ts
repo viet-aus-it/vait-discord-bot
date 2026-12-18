@@ -5,14 +5,14 @@ import { getDisclaimer } from '.';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { DISCLAIMER_EN, DISCLAIMER_VI, FINANCIAL_DISCLAIMER_EN, FINANCIAL_DISCLAIMER_VI } from './meta';
 
-const getEmbed = (content: string) => {
+function getEmbed(content: string) {
   return new EmbedBuilder({
     author: {
       name: 'VAIT',
     },
     description: content,
   });
-};
+}
 
 describe('disclaimer', () => {
   chatInputCommandInteractionTest('Should return the general disclaimer text in Vietnamese', async ({ interaction }) => {
