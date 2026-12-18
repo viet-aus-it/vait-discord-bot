@@ -1,8 +1,8 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import { isBlank } from '../../utils/is-blank';
 import { logger } from '../../utils/logger';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { randomInsultGenerator } from './insult-generator';
 
 const data = new SlashCommandBuilder()
@@ -11,7 +11,7 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('target').setDescription('The name to insult'))
   .setContexts(InteractionContextType.Guild);
 
-export const insult = async (interaction: ChatInputCommandInteraction) => {
+export const insult: SlashCommandHandler = async (interaction) => {
   const target = interaction.options.getString('target');
 
   const insultText = randomInsultGenerator();

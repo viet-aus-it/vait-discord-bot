@@ -25,7 +25,7 @@ const mockGetString = (param: string) => {
   }
 };
 
-describe('remind on duration from now', () => {
+describe('reminder in', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(currentDate);

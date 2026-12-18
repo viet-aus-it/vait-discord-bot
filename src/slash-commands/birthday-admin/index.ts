@@ -4,7 +4,7 @@ import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
 import { isAdmin } from '../../utils/permission';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import clearChannelCommand from './clear-channel';
 import previewCommand from './preview';
 import removeCommand from './remove';
@@ -30,7 +30,7 @@ const data = new SlashCommandBuilder()
 
 const subcommands = [setChannelCommand, viewChannelCommand, clearChannelCommand, removeCommand, removeAllCommand, statsCommand, previewCommand, runCommand];
 
-export const execute: SlashCommand['execute'] = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   try {
     if (!interaction.guild || !isAdmin(interaction.inCachedGuild() ? interaction.member : null)) {
       await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
@@ -56,4 +56,5 @@ export const execute: SlashCommand['execute'] = async (interaction) => {
   }
 };
 
-export default { data, execute } satisfies SlashCommand;
+const command: SlashCommand = { data, execute };
+export default command;

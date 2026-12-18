@@ -9,7 +9,7 @@ import * as utils from './utils';
 const userId = 'user_12345';
 const guildId = 'guild_12345';
 
-describe('List referral codes', () => {
+describe('referral list', () => {
   chatInputCommandInteractionTest('Should reply with error if referral codes cannot be retrieved', async ({ interaction }) => {
     interaction.user.id = userId;
     interaction.guildId = guildId;

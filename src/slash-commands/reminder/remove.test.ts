@@ -6,7 +6,7 @@ import { seedReminder, seedUser } from '../../../test/fixtures/db-seed';
 import { execute } from './remove';
 import * as utils from './utils';
 
-describe('Remove Reminder', () => {
+describe('reminder delete', () => {
   chatInputCommandInteractionTest('Should reply with error if reminders cannot be removed', async ({ interaction }) => {
     interaction.options.getString.mockReturnValueOnce('some-id');
     vi.spyOn(utils, 'removeReminder').mockRejectedValueOnce(new Error('Synthetic error'));

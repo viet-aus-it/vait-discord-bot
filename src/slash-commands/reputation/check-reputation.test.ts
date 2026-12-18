@@ -3,7 +3,7 @@ import { describe, expect } from 'vitest';
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
 import { checkReputation } from './check-reputation';
 
-describe('checkReputation', () => {
+describe('rep check', () => {
   chatInputCommandInteractionTest('should send reply with user rep', async ({ interaction }) => {
     interaction.member!.user.id = '1';
 

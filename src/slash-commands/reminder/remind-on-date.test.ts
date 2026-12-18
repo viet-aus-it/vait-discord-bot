@@ -25,7 +25,7 @@ const mockGetString = (param: string) => {
   }
 };
 
-describe('remind on date', () => {
+describe('reminder on', () => {
   chatInputCommandInteractionTest('should send error reply if it cannot save reminder', async ({ interaction }) => {
     interaction.guildId = guildId;
     interaction.member!.user.id = userId;

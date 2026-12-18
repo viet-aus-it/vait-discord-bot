@@ -1,7 +1,7 @@
-import { type SpanContext, SpanStatusCode } from '@opentelemetry/api';
-import type { ReadableSpan, SpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { type Context, type SpanContext, SpanStatusCode } from '@opentelemetry/api';
+import type { ReadableSpan, Span, SpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { describe, expect, it } from 'vitest';
-import { mockDeep } from 'vitest-mock-extended';
+import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { FilteringSpanProcessor } from './filtering-span-processor';
 
@@ -66,8 +66,8 @@ describe('FilteringSpanProcessor', () => {
     const delegate = mockDeep<SpanProcessor>();
     const processor = new FilteringSpanProcessor({ delegate });
 
-    const span = {} as never;
-    const context = {} as never;
+    const span = mock<Span>();
+    const context = mock<Context>();
     processor.onStart(span, context);
 
     expect(delegate.onStart).toHaveBeenCalledWith(span, context);

@@ -1,16 +1,8 @@
-import {
-  type ChatInputCommandInteraction,
-  type GuildMember,
-  InteractionContextType,
-  MessageFlags,
-  PermissionFlagsBits,
-  SlashCommandBuilder,
-  type ThreadChannel,
-} from 'discord.js';
+import { type GuildMember, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ThreadChannel } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('removeuserbyrole')
@@ -19,7 +11,7 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels);
 
-export const removeUserByRole = async (interaction: ChatInputCommandInteraction) => {
+export const removeUserByRole: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
   const channel = interaction.channel as ThreadChannel;
   if (!channel?.isThread()) {

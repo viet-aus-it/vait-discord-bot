@@ -7,7 +7,7 @@ import * as utils from './utils';
 
 const channelId = 'channel_12345';
 
-describe('Set reminder channel', () => {
+describe('server-settings reminder-channel', () => {
   chatInputCommandInteractionTest('Should reply with error if it cannot set the channel', async ({ interaction }) => {
     vi.spyOn(utils, 'setReminderChannel').mockRejectedValueOnce(new Error('Synthetic Error'));
     interaction.options.getChannel.mockReturnValueOnce({

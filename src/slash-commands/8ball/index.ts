@@ -1,8 +1,8 @@
-import { type ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 
 import { logger } from '../../utils/logger';
 import { getRandomIntInclusive } from '../../utils/random';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 
 const data = new SlashCommandBuilder()
   .setName('8ball')
@@ -27,7 +27,7 @@ const REPLIES = [
 
 const get8BallReply = () => REPLIES[getRandomIntInclusive(0, REPLIES.length - 1)];
 
-export const ask8Ball = async (interaction: ChatInputCommandInteraction) => {
+export const ask8Ball: SlashCommandHandler = async (interaction) => {
   const question = interaction.options.getString('question', true);
   const reply = get8BallReply();
   logger.info(`[8ball]: Q: ${question} - A: ${reply}`);

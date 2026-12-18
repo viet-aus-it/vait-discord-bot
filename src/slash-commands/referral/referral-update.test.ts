@@ -13,7 +13,7 @@ const guildId = 'guild_12345';
 const service = 'powershop';
 const newCode = 'NEWCODE123';
 
-describe('Update referral code', () => {
+describe('referral update', () => {
   chatInputCommandInteractionTest('Should reply with error if no fields to update', async ({ interaction }) => {
     interaction.user.id = userId;
     interaction.guildId = guildId;

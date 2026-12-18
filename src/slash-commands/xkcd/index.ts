@@ -20,8 +20,9 @@ function limitText(text: string, limit: number) {
   return text.length > limit ? `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, '')}…` : text;
 }
 
-export const execute: SlashCommandHandler = async (interaction) => {
+export const xkcd: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();
+
   const requested = interaction.options.getInteger('number');
   setSpanAttributes({
     'bot.xkcd.mode': requested === null ? 'random' : 'specific',
@@ -71,7 +72,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
 const command: SlashCommand = {
   data,
-  execute,
+  execute: xkcd,
 };
 
 export default command;

@@ -5,7 +5,7 @@ import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-inp
 import { seedUser } from '../../../test/fixtures/db-seed';
 import { DEFAULT_LEADERBOARD, getLeaderboard as getLeaderboardCommand, MAX_LEADERBOARD } from './leaderboard';
 
-describe('leaderboard', () => {
+describe('rep leaderboard', () => {
   chatInputCommandInteractionTest('Should send reply error if it cannot retrieve the rep leaderboard', async ({ interaction }) => {
     await getLeaderboardCommand(interaction);
 

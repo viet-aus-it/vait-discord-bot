@@ -9,7 +9,7 @@ import * as utils from './utils';
 const message = 'blah';
 const userId = 'user_12345';
 
-describe('List reminders', () => {
+describe('reminder list', () => {
   chatInputCommandInteractionTest('Should reply with error if reminders cannot be retrieved', async ({ interaction }) => {
     interaction.member!.user.id = userId;
     vi.spyOn(utils, 'getUserReminders').mockRejectedValueOnce(new Error('Synthetic error'));

@@ -1,10 +1,10 @@
-import { type ChatInputCommandInteraction, InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { InteractionContextType, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { autoDismiss } from '../../utils/auto-dismiss';
 import { logger } from '../../utils/logger';
 import { recordSpanError, setSpanAttributes } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { DEFAULT_LOCATION, WeatherLocationNotFound, WeatherRequestError, fetchWeather } from './fetch-weather';
 import { buildWeatherEmbed } from './weather-embed';
 
@@ -14,7 +14,7 @@ const data = new SlashCommandBuilder()
   .addStringOption((option) => option.setName('location').setDescription('The location you want a weather report on. Default: Melbourne'))
   .setContexts(InteractionContextType.Guild);
 
-export const weather = async (interaction: ChatInputCommandInteraction) => {
+export const weather: SlashCommandHandler = async (interaction) => {
   await interaction.reply('Fetching weather…');
 
   const query = interaction.options.getString('location')?.trim();

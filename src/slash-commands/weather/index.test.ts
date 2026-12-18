@@ -13,7 +13,7 @@ import { buildWeatherEmbed } from './weather-embed';
 
 const separator = '\\_'.repeat(38);
 
-describe('/weather', () => {
+describe('weather', () => {
   afterEach(() => vi.useRealTimers());
 
   chatInputCommandInteractionTest('publishes the first ranked location and a three-day local forecast', async ({ interaction }) => {

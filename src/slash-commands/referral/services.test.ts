@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { searchServices } from './services';
 
-describe('Service search test', () => {
+describe('referral services', () => {
   it('should return searched options', () => {
     const options = searchServices('heal');
 

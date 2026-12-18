@@ -4,7 +4,7 @@ import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-inp
 import { seedServerSettings } from '../../../test/fixtures/db-seed';
 import { removeAutobumpThreadCommand } from './remove-thread';
 
-describe('Remove autobump thread', () => {
+describe('autobump-threads remove', () => {
   chatInputCommandInteractionTest('Should reply with error if it cannot be saved into the database', async ({ interaction, thread }) => {
     interaction.options.getChannel.mockReturnValueOnce(thread);
 

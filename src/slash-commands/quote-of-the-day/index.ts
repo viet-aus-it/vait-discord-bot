@@ -1,14 +1,14 @@
-import { type ChatInputCommandInteraction, EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../../utils/logger';
 import { recordSpanError } from '../../utils/tracer';
-import type { SlashCommand } from '../builder';
+import type { SlashCommand, SlashCommandHandler } from '../builder';
 import { fetchQuote } from './fetch-quote';
 
 const data = new SlashCommandBuilder().setName('qotd').setDescription('Get Quote of the Day').setContexts(InteractionContextType.Guild);
 
-export const getQuoteOfTheDay = async (interaction: ChatInputCommandInteraction) => {
+export const getQuoteOfTheDay: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();
 
   logger.info(`[quote-of-the-day]: ${interaction.user.tag} is getting a quote of the day`);

@@ -6,7 +6,7 @@ import { listAutobumpThreadsCommand } from './list-threads';
 
 const threadId = 'thread_1234';
 
-describe('List autobump threads', () => {
+describe('autobump-threads list', () => {
   chatInputCommandInteractionTest('Should reply with error if the server settings cannot be retrieved', async ({ interaction }) => {
     await listAutobumpThreadsCommand(interaction);
 

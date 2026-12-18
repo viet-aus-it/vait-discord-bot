@@ -9,7 +9,7 @@ vi.mock('../../utils/random');
 const mockRandomInt = vi.mocked(getRandomIntInclusive);
 const mockRandomBoolean = vi.mocked(getRandomBoolean);
 
-describe('danhSomeone', () => {
+describe('hit', () => {
   chatInputCommandInteractionTest('should not allow user to hit bot', ({ interaction }) => {
     interaction.client.user.id = '1';
     interaction.member!.user.id = '2';

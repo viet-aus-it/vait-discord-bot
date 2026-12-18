@@ -36,7 +36,7 @@ const autocomplete: AutocompleteHandler = async (interaction) => {
   return subcommand?.autocomplete?.(interaction);
 };
 
-const execute: SlashCommandHandler = async (interaction) => {
+export const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);
   const subcommand = subcommands.find(({ data: { name } }) => name === requestedSubcommand);
   return subcommand?.execute?.(interaction);

@@ -8,7 +8,7 @@ import { setReputation } from './set-reputation';
 vi.mock('../../utils/permission');
 const mockIsSentFromAdmin = vi.mocked(isAdmin);
 
-describe('setRep', () => {
+describe('rep set', () => {
   beforeAll(() => {
     mockIsSentFromAdmin.mockReturnValue(true);
   });
