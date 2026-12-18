@@ -10,11 +10,11 @@ import {
 } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { autoDismiss } from '../../shared/discord/auto-dismiss';
-import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
-import { sydney } from '../../shared/lib/date';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import { autoDismiss } from '../shared/discord/auto-dismiss';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { sydney } from '../shared/lib/date';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { describeBirthday, getBirthday, months, parseBirthday, saveBirthday } from './utils';
 
 const data = new SlashCommandSubcommandBuilder().setName('set').setDescription('Register or edit your birthday');

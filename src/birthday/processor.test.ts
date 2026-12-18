@@ -3,12 +3,12 @@ import type { FetchMembersOptions, Guild, GuildBasedChannel, GuildMember, TextCh
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../../server-settings/utils';
-import { sydney } from '../../shared/lib/date';
-import { execute as runBirthdayAnnouncements } from '../birthday-admin/run';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { setBirthdayChannel, getBirthdayAnnouncementSettings } from '../server-settings/utils';
+import { sydney } from '../shared/lib/date';
+import { execute as runBirthdayAnnouncements } from './admin/run';
 import { processBirthdayGuild } from './announcements';
-import { execute } from './index';
+import { execute } from './command';
 import { saveBirthday } from './utils';
 
 const announcementGuild = (guildId: string, guild = mockDeep<Guild>()) => {

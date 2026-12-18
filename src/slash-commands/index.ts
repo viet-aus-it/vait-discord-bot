@@ -1,5 +1,7 @@
 import getAocLeaderboard from '../aoc/command';
 import autobumpThread from '../autobump/command';
+import birthdayAdmin from '../birthday/admin/command';
+import birthday from '../birthday/command';
 import referral from '../referral/command';
 import reminder from '../reminder/command';
 import reputation from '../reputation/command';
@@ -7,8 +9,6 @@ import serverSettings from '../server-settings/command';
 import type { SlashCommand } from '../shared/discord/slash-command';
 import ask8ball from './8ball';
 import allCap from './all-cap';
-import birthday from './birthday';
-import birthdayAdmin from './birthday-admin';
 import cowsayCommand from './cowsay';
 import danhCommand from './danh-someone';
 import getdisclaimer from './disclaimer';

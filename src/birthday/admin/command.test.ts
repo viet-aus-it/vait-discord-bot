@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import birthdayAdmin, { execute } from './index';
+import birthdayAdmin, { execute } from './command';
 
 describe('birthday-admin', () => {
   beforeEach(() => vi.useFakeTimers());

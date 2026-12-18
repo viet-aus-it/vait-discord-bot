@@ -5,10 +5,10 @@ import type { ModalSubmitInteraction } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import * as db from '../../shared/db';
-import { getDbClient } from '../../shared/db';
-import { execute } from './index';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import * as db from '../shared/db';
+import { getDbClient } from '../shared/db';
+import { execute } from './command';
 import { getBirthday, saveBirthday } from './utils';
 
 describe('birthday set', () => {
