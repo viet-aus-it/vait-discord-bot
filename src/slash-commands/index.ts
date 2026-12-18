@@ -1,24 +1,24 @@
+import ask8ball from '../8ball/command';
+import allCap from '../all-cap/command';
+import getAocLeaderboard from '../aoc/command';
+import autobumpThread from '../autobump/command';
+import birthdayAdmin from '../birthday/admin/command';
+import birthday from '../birthday/command';
+import cowsayCommand from '../cowsay/command';
+import danhCommand from '../danh-someone/command';
+import getdisclaimer from '../disclaimer/command';
+import insultCommand from '../insult/command';
+import mockCommand from '../mock-someone/command';
+import removeUserByRole from '../moderation/moderate-users';
+import playPowerball from '../powerball/command';
+import quoteOfTheDay from '../quote-of-the-day/command';
+import referral from '../referral/command';
+import reminder from '../reminder/command';
+import reputation from '../reputation/command';
+import serverSettings from '../server-settings/command';
 import type { SlashCommand } from '../shared/discord/slash-command';
-import ask8ball from './8ball';
-import allCap from './all-cap';
-import getAocLeaderboard from './aoc-leaderboard';
-import autobumpThread from './autobump-threads';
-import birthday from './birthday';
-import birthdayAdmin from './birthday-admin';
-import cowsayCommand from './cowsay';
-import danhCommand from './danh-someone';
-import getdisclaimer from './disclaimer';
-import insultCommand from './insult';
-import mockCommand from './mock-someone';
-import removeUserByRole from './moderate-users';
-import playPowerball from './powerball';
-import quoteOfTheDay from './quote-of-the-day';
-import referral from './referral';
-import reminder from './reminder';
-import reputation from './reputation';
-import serverSettings from './server-settings';
-import weatherCommand from './weather';
-import xkcd from './xkcd';
+import weatherCommand from '../weather/command';
+import xkcd from '../xkcd/command';
 
 export const commands: SlashCommand[] = [
   allCap,

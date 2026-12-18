@@ -1,9 +1,9 @@
 import { Result } from 'oxide.ts';
 
+import { cleanupExpiredCode } from '../src/referral/utils';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';
 import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
-import { cleanupExpiredCode } from '../src/slash-commands/referral/utils';
 import { shutdownTelemetry } from './telemetry';
 
 const handleCleanup = async () => {

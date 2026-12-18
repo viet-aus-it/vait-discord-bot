@@ -2,7 +2,7 @@ import type { Span } from '@opentelemetry/api';
 import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getHoneypotChannelId, handleHoneypotTrigger } from '../../utils/honeypot-handler';
+import { getHoneypotChannelId, handleHoneypotTrigger } from '../../moderation/honeypot';
 import { logger } from '../telemetry/logger';
 import { recordSpanError, tracer } from '../telemetry/tracer';
 
