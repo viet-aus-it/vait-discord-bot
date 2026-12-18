@@ -110,7 +110,7 @@ const autobump = async () => {
     return op;
   });
 
-  const exitCode = result.isOk() ? result.unwrap() : 1;
+  const exitCode = result.unwrapOr(1);
   await shutdownTelemetry();
   process.exit(exitCode);
 };

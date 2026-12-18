@@ -42,7 +42,7 @@ const result = await tracer.startActiveSpan('taskName', async (span) => {
   span.end();
   return op;
 });
-const exitCode = result.isOk() ? result.unwrap() : 1;
+const exitCode = result.unwrapOr(1);
 process.exit(exitCode);
 ```
 
