@@ -2,13 +2,13 @@ import type { Span } from '@opentelemetry/api';
 import { ChannelType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
+import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/reminder';
 import { getReminderChannel } from '../src/server-settings';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { getCurrentUnixTime } from '../src/shared/lib/date';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';
 import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
-import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/slash-commands/reminder/utils';
 import { shutdownTelemetry } from './telemetry';
 
 const handleBroadcast = async (span: Span, token: string) => {

@@ -2,9 +2,9 @@ import { getUnixTime, getYear } from 'date-fns';
 import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReminder, seedUser } from '../../../test/fixtures/db-seed';
-import { convertDateToEpoch } from '../../shared/lib/date';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReminder, seedUser } from '../../test/fixtures/db-seed';
+import { convertDateToEpoch } from '../shared/lib/date';
 import { execute } from './update';
 import * as utils from './utils';
 

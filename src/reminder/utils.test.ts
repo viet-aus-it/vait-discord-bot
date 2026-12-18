@@ -1,7 +1,7 @@
 import { addHours, getUnixTime } from 'date-fns';
 import { describe, expect, it } from 'vitest';
 
-import { getDbClient } from '../../shared/db';
+import { getDbClient } from '../shared/db';
 import { saveReminder } from './utils';
 
 describe('saveReminder', () => {

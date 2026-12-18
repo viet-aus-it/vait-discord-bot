@@ -2,9 +2,9 @@ import { addSeconds, getUnixTime, parse } from 'date-fns';
 import { MessageFlags } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedUser } from '../../../test/fixtures/db-seed';
-import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../../shared/lib/date';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedUser } from '../../test/fixtures/db-seed';
+import { DAY_MONTH_YEAR_HOUR_MINUTE_FORMAT } from '../shared/lib/date';
 import { execute } from './remind-duration';
 import * as utils from './utils';
 

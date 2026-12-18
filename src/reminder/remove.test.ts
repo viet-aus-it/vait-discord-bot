@@ -2,8 +2,8 @@ import { getUnixTime } from 'date-fns';
 import { MessageFlags } from 'discord.js';
 import { describe, expect, vi } from 'vitest';
 
-import { chatInputCommandInteractionTest } from '../../../test/fixtures/chat-input-command-interaction';
-import { seedReminder, seedUser } from '../../../test/fixtures/db-seed';
+import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
+import { seedReminder, seedUser } from '../../test/fixtures/db-seed';
 import { execute } from './remove';
 import * as utils from './utils';
 

@@ -1,10 +1,10 @@
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import type { ReminderSelect } from '../../shared/db/schema/schema';
-import type { SlashCommandHandler, Subcommand } from '../../shared/discord/slash-command';
-import { logger } from '../../shared/telemetry/logger';
-import { recordSpanError, setSpanAttributes } from '../../shared/telemetry/tracer';
+import type { ReminderSelect } from '../shared/db/schema/schema';
+import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { logger } from '../shared/telemetry/logger';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { getUserReminders } from './utils';
 
 export const data = new SlashCommandSubcommandBuilder().setName('list').setDescription('Get a list of your reminders');
