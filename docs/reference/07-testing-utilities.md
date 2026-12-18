@@ -112,7 +112,7 @@ The mock server starts before all tests, resets handlers after each test, and sh
 | `test/mocks/msw/weather-handlers.ts` | [Open-Meteo](https://open-meteo.com/) geocoding and forecast responses |
 | `test/mocks/msw/qotd-handlers.ts`    | Quote of the Day API responses                                         |
 | `test/mocks/msw/aoc-handlers.ts`     | Advent of Code API responses                                           |
-| `test/mocks/msw/devjoke-handlers.ts` | [JokeAPI](https://v2.jokeapi.dev/) single and two-part joke fixtures   |
+| `test/mocks/msw/devjoke-handlers.ts` | [JokeAPI](https://v2.jokeapi.dev/) single-joke response                |
 | `test/mocks/msw/xkcd-handlers.ts`    | [XKCD](https://xkcd.com/json.html) latest and numbered comic responses |
 
 ### Adding Custom Handlers

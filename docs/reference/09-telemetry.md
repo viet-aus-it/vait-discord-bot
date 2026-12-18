@@ -103,7 +103,7 @@ When a handler throws out of `execute` or `autocomplete`, the processor calls `r
 
 ### Developer joke command
 
-`/devjoke` records `err-devjoke-fetch-failed` on the interaction span for [JokeAPI](https://v2.jokeapi.dev/) request and response validation failures.
+`/devjoke` sets `bot.devjoke.success` to `true` after the public embed reply succeeds. It records `err-devjoke-fetch-failed` on the interaction span for [JokeAPI](https://v2.jokeapi.dev/) request and response validation failures.
 
 ### XKCD command
 

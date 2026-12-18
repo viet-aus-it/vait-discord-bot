@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { autoDismiss } from '../shared/discord/auto-dismiss';
 import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
-import { recordSpanError } from '../shared/telemetry/tracer';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { fetchJoke } from './fetch-joke';
 
 const EMBED_DESCRIPTION_LIMIT = 4096;
@@ -52,6 +52,8 @@ export const execute: SlashCommandHandler = async (interaction) => {
     autoDismiss(interaction, 0);
     throw edit.unwrapErr();
   }
+
+  setSpanAttributes({ 'bot.devjoke.success': true });
 };
 
 const command: SlashCommand = { data, execute };

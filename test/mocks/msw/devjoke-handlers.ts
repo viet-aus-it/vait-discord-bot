@@ -9,12 +9,4 @@ export const singleJoke = {
   joke: 'A SQL query walks into a bar and asks two tables, "Can I join you?"',
 };
 
-export const twoPartJoke = {
-  error: false,
-  category: 'Programming',
-  type: 'twopart',
-  setup: 'Why do programmers prefer dark mode?',
-  delivery: 'Because light attracts bugs.',
-};
-
 export const devjokeHandlers = [http.get(DEVJOKE_MOCK_URL, () => HttpResponse.json(singleJoke))];

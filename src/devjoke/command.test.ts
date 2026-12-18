@@ -4,12 +4,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
-import { DEVJOKE_MOCK_URL, singleJoke, twoPartJoke } from '../../test/mocks/msw/devjoke-handlers';
+import { DEVJOKE_MOCK_URL, singleJoke } from '../../test/mocks/msw/devjoke-handlers';
 import { server } from '../../test/mocks/msw/server';
 import { slashCommands } from '../commands';
 import { logger } from '../shared/telemetry/logger';
 import * as tracer from '../shared/telemetry/tracer';
 import command, { execute } from './command';
+
+const twoPartJoke = {
+  error: false,
+  category: 'Programming',
+  type: 'twopart',
+  setup: 'Why do programmers prefer dark mode?',
+  delivery: 'Because light attracts bugs.',
+};
 
 describe('devjoke', () => {
   afterEach(() => {
