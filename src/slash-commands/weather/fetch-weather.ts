@@ -61,45 +61,25 @@ const forecastSchema = z.object({
   }),
 });
 
-export class WeatherLocationNotFound extends Error {
-  constructor(location: string) {
-    super(`No Open-Meteo location found for ${location}`);
-    this.name = 'WeatherLocationNotFound';
-  }
-}
+export type Location = z.infer<typeof locationSchema>;
 
-export class WeatherRequestError extends Error {
-  readonly failure: 'request' | 'validation';
-
-  constructor(
-    readonly stage: 'geocoding' | 'forecast',
-    cause: unknown
-  ) {
-    const failure = cause instanceof z.ZodError || cause instanceof SyntaxError ? 'validation' : 'request';
-    super(`Open-Meteo ${stage} ${failure} failed: ${String(cause)}`, { cause });
-    this.name = 'WeatherRequestError';
-    this.failure = failure;
-  }
-}
-
-const requestWeather = <Schema extends z.ZodType>(stage: WeatherRequestError['stage'], url: string, params: URLSearchParams, schema: Schema) =>
+const requestWeather = <Schema extends z.ZodType>(url: string, params: URLSearchParams, schema: Schema) =>
   wretch(url)
     .options({ signal: AbortSignal.timeout(5_000) })
     .get(`?${params}`)
     .json<unknown>()
-    .then((response) => schema.parse(response))
-    .catch((cause: unknown) => {
-      throw new WeatherRequestError(stage, cause);
-    });
+    .then((response) => schema.parse(response));
 
 const searchLocation = async (name: string) => {
   const params = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' });
-  const { results } = await requestWeather('geocoding', GEOCODING_URL, params, geocodingSchema);
+  const { results } = await requestWeather(GEOCODING_URL, params, geocodingSchema);
 
   return results?.[0];
 };
 
-const resolveLocation = async (query: string) => {
+// Undefined means no geocoding match; request and validation failures throw.
+export const findLocation = async (input?: string | null): Promise<Location | undefined> => {
+  const query = input?.trim().replace(/\s+/g, ' ') ?? '';
   if (!query) return DEFAULT_LOCATION;
 
   let location = await searchLocation(query);
@@ -109,14 +89,10 @@ const resolveLocation = async (query: string) => {
     location = await searchLocation(`${query.slice(0, lastSpace)}, ${query.slice(lastSpace + 1)}`);
   }
 
-  if (!location) throw new WeatherLocationNotFound(query);
-
   return location;
 };
 
-export const fetchWeather = async (query?: string | null) => {
-  const location = await resolveLocation(query?.trim().replace(/\s+/g, ' ') ?? '');
-
+export const fetchForecast = async (location: Location) => {
   const params = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
@@ -128,9 +104,9 @@ export const fetchWeather = async (query?: string | null) => {
     temperature_unit: 'celsius',
     wind_speed_unit: 'kmh',
   });
-  const forecast = await requestWeather('forecast', FORECAST_URL, params, forecastSchema);
+  const forecast = await requestWeather(FORECAST_URL, params, forecastSchema);
 
   return { location, ...forecast };
 };
 
-export type WeatherData = Awaited<ReturnType<typeof fetchWeather>>;
+export type WeatherData = Awaited<ReturnType<typeof fetchForecast>>;
