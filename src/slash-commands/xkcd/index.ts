@@ -20,6 +20,12 @@ function limitText(text: string, limit: number) {
   return text.length > limit ? `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, '')}…` : text;
 }
 
+function missingComicMessage(requested: number | null): string {
+  if (requested === MISSING_COMIC) return `XKCD #${MISSING_COMIC} does not exist.`;
+  if (requested === null) return 'I couldn’t load an XKCD comic. Try again shortly.';
+  return `I couldn't find XKCD #${requested}.`;
+}
+
 export const xkcd: SlashCommandHandler = async (interaction) => {
   await interaction.deferReply();
 
@@ -49,13 +55,7 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
   if (!comic) {
     setSpanAttributes({ 'bot.xkcd.success': false });
     logger.info('[xkcd]: Comic not available', { requested });
-    await interaction.editReply(
-      requested === MISSING_COMIC
-        ? `XKCD #${MISSING_COMIC} does not exist.`
-        : requested === null
-          ? 'I couldn’t load an XKCD comic. Try again shortly.'
-          : `I couldn't find XKCD #${requested}.`
-    );
+    await interaction.editReply(missingComicMessage(requested));
     return;
   }
 
