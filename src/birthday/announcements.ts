@@ -85,7 +85,7 @@ export const processBirthdayGuild = async (guild: Guild, force = false) => {
   if (!settings?.birthdayChannel) {
     setSpanAttributes({
       'bot.birthday.skipped': true,
-      'bot.birthday.reason': 'disabled',
+      'bot.birthday.skip_reason': 'disabled',
     });
 
     return 'Birthday announcements are disabled.';
@@ -96,7 +96,7 @@ export const processBirthdayGuild = async (guild: Guild, force = false) => {
 
     setSpanAttributes({
       'bot.birthday.skipped': true,
-      'bot.birthday.reason': 'already-processed',
+      'bot.birthday.skip_reason': 'already-processed',
     });
     return "Today's birthdays were already processed.";
   }
@@ -112,7 +112,7 @@ export const processBirthdayGuild = async (guild: Guild, force = false) => {
     setSpanAttributes({
       'bot.birthday.success': false,
       'bot.birthday.skipped': true,
-      'bot.birthday.reason': 'invalid-channel',
+      'bot.birthday.skip_reason': 'invalid-channel',
     });
 
     return 'The announcement channel is unavailable or the bot lacks permissions.';
@@ -142,7 +142,7 @@ export const processBirthdayGuild = async (guild: Guild, force = false) => {
     if (sydney(new Date()).date !== date) {
       setSpanAttributes({
         'bot.birthday.skipped': true,
-        'bot.birthday.reason': 'date-changed',
+        'bot.birthday.skip_reason': 'date-changed',
       });
 
       return 'The Sydney date changed before delivery completed.';

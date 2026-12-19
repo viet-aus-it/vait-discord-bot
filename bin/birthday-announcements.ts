@@ -21,7 +21,7 @@ const handleBirthdayAnnouncements = async () => {
   }
   const guilds = settings.unwrap();
   if (!guilds.length) {
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.reason': 'no-configured-guilds' });
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'no-configured-guilds' });
     return 0;
   }
 

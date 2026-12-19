@@ -25,7 +25,7 @@ export const handle: SlashCommandHandler = async (interaction) => {
   if (!interaction.guildId) {
     await interaction.reply({ content: 'Use this command in a server.', flags: MessageFlags.Ephemeral });
 
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'guild-required' });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'guild-required' });
     autoDismiss(interaction, 15_000);
     return;
   }
