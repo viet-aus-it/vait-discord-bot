@@ -61,6 +61,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const getSavedleaderboardOp = await Result.safe(getSavedLeaderboard(guildId));
   if (getSavedleaderboardOp.isErr()) {
     recordSpanError(getSavedleaderboardOp.unwrapErr(), 'err-aoc-saved-leaderboard-fetch-failed');
+    setSpanAttributes({ 'bot.aoc.success': false, 'bot.aoc.reason': 'fetch-saved-leaderboard' });
     logger.error('[get-aoc-leaderboard]: Error connecting to the database', getSavedleaderboardOp.unwrapErr());
     // Deferred replies are public and cannot become ephemeral, so errors are edited in place.
     await interaction.editReply('ERROR: Error connecting to the database');
@@ -69,7 +70,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   const savedResult = getSavedleaderboardOp.unwrap();
   if (savedResult && differenceInMinutes(new Date(), savedResult.updatedAt) <= 15) {
-    setSpanAttributes({ 'bot.aoc.cached': true });
+    setSpanAttributes({ 'bot.aoc.cached': true, 'bot.aoc.success': true });
     logger.info('[get-aoc-leaderboard]: Returning saved leaderboard data');
     const formattedLeaderboard = formatLeaderboard(savedResult);
     await interaction.editReply(formattedLeaderboard);
@@ -81,6 +82,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const settingsOp = await Result.safe(getAocSettings(guildId));
   if (settingsOp.isErr()) {
     recordSpanError(settingsOp.unwrapErr(), 'err-aoc-settings-fetch-failed');
+    setSpanAttributes({ 'bot.aoc.success': false, 'bot.aoc.reason': 'fetch-settings' });
     logger.error('[get-aoc-leaderboard]: Error getting AOC settings', settingsOp.unwrapErr());
     await interaction.editReply('ERROR: Error getting AOC settings');
     return;
@@ -89,6 +91,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const settings = settingsOp.unwrap();
   if (!settings || !settings.aocKey || !settings.aocLeaderboardId) {
     logger.warn('[get-aoc-leaderboard]: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
+    setSpanAttributes({ 'bot.aoc.success': false, 'bot.aoc.reason': 'not-configured' });
     await interaction.editReply('ERROR: Server is not configured to get AOC results! Missing Key and/or Leaderboard ID.');
     return;
   }
@@ -97,13 +100,14 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const fetchAndSaveOp = await Result.safe(fetchAndSaveLeaderboard(year, settings));
   if (fetchAndSaveOp.isErr()) {
     recordSpanError(fetchAndSaveOp.unwrapErr(), 'err-aoc-leaderboard-fetch-failed');
+    setSpanAttributes({ 'bot.aoc.success': false, 'bot.aoc.reason': 'fetch-leaderboard' });
     logger.error('[get-aoc-leaderboard]: Error fetching and/or saving new leaderboard result', fetchAndSaveOp.unwrapErr());
     await interaction.editReply('ERROR: Error fetching and/or saving new leaderboard result');
     return;
   }
 
   const leaderboardData = fetchAndSaveOp.unwrap();
-  setSpanAttributes({ 'bot.aoc.cached': false });
+  setSpanAttributes({ 'bot.aoc.cached': false, 'bot.aoc.success': true });
   const message = formatLeaderboard(leaderboardData);
   await interaction.editReply(message);
 };

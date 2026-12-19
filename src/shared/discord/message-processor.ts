@@ -3,7 +3,7 @@ import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../telemetry/logger';
-import { recordSpanError, tracer } from '../telemetry/tracer';
+import { recordSpanError, setSpanAttributes, tracer } from '../telemetry/tracer';
 
 const keywordMatched = (sentence: string, keyword: string): boolean => {
   const regex = new RegExp(`\\b${keyword}\\b`, 'i');
@@ -66,6 +66,7 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
     });
     const result = await Result.safe(config.honeypot.handleTrigger(message));
     if (result.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'honeypot-trigger-failed' });
       recordSpanError(result.unwrapErr(), 'err-honeypot-trigger-failed');
       logger.error('[honeypot]: Error processing honeypot trigger', result.unwrapErr());
     }
@@ -81,6 +82,7 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
 
   const keywordResult = await Result.safe(Promise.all(matches.map((m) => m.promise)));
   if (keywordResult.isErr()) {
+    setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'keyword-processing-failed' });
     recordSpanError(keywordResult.unwrapErr(), 'err-keyword-processing-failed');
     logger.error('ERROR PROCESSING MESSAGE', keywordResult.unwrapErr());
   }
@@ -88,7 +90,12 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
 
 export const processMessage = async (message: Message<true>, config: CommandConfig): Promise<void> => {
   return tracer.startActiveSpan('processMessage', async (span) => {
-    await Result.safe(handleMessage(message, config, span));
+    const op = await Result.safe(handleMessage(message, config, span));
+    if (op.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'message-handler-failed' });
+      recordSpanError(op.unwrapErr(), 'err-message-handler-failed');
+      logger.error('[process-message]: UNEXPECTED HANDLER ERROR', op.unwrapErr());
+    }
     span.end();
   });
 };

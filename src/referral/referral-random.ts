@@ -28,6 +28,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(getAllReferralCodesForService({ guildId, service }));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-random-failed');
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'list-random' });
     logger.error(`[referral-random]: Error getting referral codes for ${service} service`, op.unwrapErr());
     await interaction.reply({ content: `Error getting referral codes for ${service} service. Please try again later.`, flags: MessageFlags.Ephemeral });
     return;

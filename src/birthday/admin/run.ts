@@ -42,7 +42,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
     logger.error('[birthday]: Manual run failed', { ...execution, error, stack: error instanceof Error ? error.stack : undefined });
 
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'run-failed' });
 
     await response.editReply('Could not complete the birthday admin command. Please try again.');
   }

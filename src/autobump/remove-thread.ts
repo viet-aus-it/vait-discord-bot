@@ -20,6 +20,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(removeAutobumpThread(guildId, thread.id));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-autobump-remove-failed');
+    setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'remove-failed' });
     logger.error(`[remove-autobump-thread]: Cannot remove thread ${thread.id} from autobump list for guild ${guildId}`, op.unwrapErr());
     await interaction.reply({
       content: `ERROR: Cannot remove thread id <#${thread.id}> from the bump list for this server. Please try again.`,

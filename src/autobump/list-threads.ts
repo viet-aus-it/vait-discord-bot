@@ -22,6 +22,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   if (threads.isErr()) {
     recordSpanError(threads.unwrapErr(), 'err-autobump-list-failed');
+    setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'list-failed' });
     logger.error(`[list-autobump-threads]: Cannot get list of threads from the database for guild ${guildId}`, threads.unwrapErr());
     await interaction.reply({
       content: "ERROR: Cannot get list of threads from the database, maybe the server threads aren't setup yet?",
@@ -34,11 +35,13 @@ export const execute: SlashCommandHandler = async (interaction) => {
   setSpanAttributes({ 'bot.autobump.thread_count': data.length });
   if (data.length === 0) {
     logger.info(`[list-autobump-threads]: No threads have been setup for autobumping in guild ${guildId}`);
+    setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'empty' });
     await interaction.reply({ content: 'ERROR: No threads have been setup for autobumping in this server', flags: MessageFlags.Ephemeral });
     return;
   }
 
   logger.info(`[list-autobump-threads]: Found autobump threads for guild ${guildId}`);
+  setSpanAttributes({ 'bot.autobump.success': true });
   const body = buildThreadList(data);
   await interaction.reply(body);
 };

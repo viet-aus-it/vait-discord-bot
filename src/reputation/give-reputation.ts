@@ -66,13 +66,19 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(plusRep(author.id, discordUser.id));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-rep-give-failed');
+    setSpanAttributes({ 'bot.rep.success': false, 'bot.rep.reason': 'give-failed' });
     logger.error('[give-rep-slash-cmd]: Error while giving reputation', op.unwrapErr());
     await interaction.reply({ content: 'Cannot give reputation. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   const updatedUser = op.unwrap();
-  setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
+  setSpanAttributes({
+    'bot.rep.success': true,
+    'bot.rep.actor_user_id': author.id,
+    'bot.rep.target_user_id': discordUser.id,
+    'bot.rep.new_value': updatedUser.reputation,
+  });
   const receiver = interaction.guild?.members.cache.get(discordUser.id);
   const giver = interaction.guild?.members.cache.get(author.id);
   const message = `${giver?.displayName} gave 1 rep to ${receiver?.displayName}.\n${receiver?.displayName} → ${updatedUser.reputation} reps`;

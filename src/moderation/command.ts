@@ -34,13 +34,14 @@ export const execute: SlashCommandHandler = async (interaction) => {
   );
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-moderate-remove-users-failed');
+    setSpanAttributes({ 'bot.moderate.success': false, 'bot.moderate.reason': 'remove-users' });
     logger.error('[remove-user-by-role]: Error while removing users from thread', op.unwrapErr());
     await interaction.editReply('Cannot remove users. Please try again later.');
     return;
   }
 
   const memberList = op.unwrap();
-  setSpanAttributes({ 'bot.moderate.role_id': role.id, 'bot.moderate.members_removed': memberList.size });
+  setSpanAttributes({ 'bot.moderate.success': true, 'bot.moderate.role_id': role.id, 'bot.moderate.members_removed': memberList.size });
   logger.info(`[remove-user-by-role]: Removed ${memberList.size} users from thread ${channel.id}.`);
   await interaction.editReply('Done');
 };

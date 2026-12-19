@@ -32,6 +32,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-delete-failed');
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'delete-failed' });
     logger.error('[referral-delete]: Error while deleting referral code', op.unwrapErr());
     await interaction.reply({ content: 'Failed to delete referral code. Please try again later.', flags: MessageFlags.Ephemeral });
     return;

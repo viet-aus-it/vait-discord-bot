@@ -38,7 +38,7 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
   const result = await Result.safe(fetchComic(requested));
   if (result.isErr()) {
     const error = result.unwrapErr();
-    setSpanAttributes({ 'bot.xkcd.success': false });
+    setSpanAttributes({ 'bot.xkcd.success': false, 'bot.xkcd.reason': 'fetch' });
     recordSpanError(error, 'err-xkcd-fetch-failed');
     logger.error('[xkcd]: Could not retrieve comic', {
       requested,
@@ -53,7 +53,7 @@ export const xkcd: SlashCommandHandler = async (interaction) => {
 
   const comic = result.unwrap();
   if (!comic) {
-    setSpanAttributes({ 'bot.xkcd.success': false });
+    setSpanAttributes({ 'bot.xkcd.success': false, 'bot.xkcd.reason': 'not-found' });
     logger.info('[xkcd]: Comic not available', { requested });
     await interaction.editReply(missingComicMessage(requested));
     return;

@@ -46,7 +46,7 @@ export const confirm = async (interaction: ChatInputCommandInteraction, prompt: 
     const error = memberResult.unwrapErr();
     recordSpanError(error, 'err-birthday-confirmation-member-fetch-failed');
 
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'member-fetch-failed' });
 
     logger.error('[birthday]: Confirmation member lookup failed', {
       adminId: button.user.id,

@@ -105,7 +105,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
     logger.error('[birthday]: Save failed', { userId, guildId, error, stack: error instanceof Error ? error.stack : undefined });
 
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'save-failed' });
 
     if (submission.deferred) await submission.editReply('Could not save your birthday. Please try again.');
     else if (!submission.replied) await submission.reply({ content: 'Could not save your birthday.', flags: MessageFlags.Ephemeral });

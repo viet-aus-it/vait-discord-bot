@@ -28,7 +28,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
       stack: error instanceof Error ? error.stack : undefined,
     });
 
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'remove-all-failed' });
 
     await button.editReply('Could not complete the birthday admin command. Please try again.');
     return;

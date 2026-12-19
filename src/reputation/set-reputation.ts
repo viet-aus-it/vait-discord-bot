@@ -40,6 +40,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   );
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-rep-set-failed');
+    setSpanAttributes({ 'bot.rep.success': false, 'bot.rep.reason': 'set-failed' });
     logger.error('[set-reputation]: Error while setting reputation', op.unwrapErr());
     await interaction.reply({ content: 'Cannot set reputation. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -47,7 +48,12 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   const updatedUser = op.unwrap();
 
-  setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
+  setSpanAttributes({
+    'bot.rep.success': true,
+    'bot.rep.actor_user_id': author.id,
+    'bot.rep.target_user_id': discordUser.id,
+    'bot.rep.new_value': updatedUser.reputation,
+  });
   const receiver = interaction.guild?.members.cache.get(discordUser.id);
   const setter = interaction.guild?.members.cache.get(author.id);
   await interaction.reply(

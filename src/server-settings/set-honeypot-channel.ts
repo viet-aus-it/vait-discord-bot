@@ -19,6 +19,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(setHoneypotChannel(guildId, channel.id));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-settings-honeypot-save-failed');
+    setSpanAttributes({ 'bot.settings.success': false, 'bot.settings.reason': 'save-honeypot' });
     logger.error(`[set-honeypot-channel]: ${interaction.member!.user.username} failed to set honeypot channel to ${channel.name}`, op.unwrapErr());
     await interaction.reply({ content: 'Cannot save this honeypot channel for this server. Please try again.', flags: MessageFlags.Ephemeral });
     return;

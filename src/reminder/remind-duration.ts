@@ -37,6 +37,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-reminder-in-failed');
+    setSpanAttributes({ 'bot.reminder.success': false, 'bot.reminder.reason': 'create-failed' });
     logger.error('[reminder-in]: Error while saving reminder', op.unwrapErr());
     await interaction.reply({ content: `Cannot save reminder for <@${user.id}>. Please try again later.`, flags: MessageFlags.Ephemeral });
     return;

@@ -44,6 +44,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const recordsOp = await Result.safe(getRepLeaderboard(size));
   if (recordsOp.isErr()) {
     recordSpanError(recordsOp.unwrapErr(), 'err-rep-leaderboard-failed');
+    setSpanAttributes({ 'bot.rep.success': false, 'bot.rep.reason': 'fetch-leaderboard' });
     logger.error('[rep-leaderboard]: Error while getting leaderboard', recordsOp.unwrapErr());
     await interaction.reply({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -66,6 +67,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   );
   if (membersOp.isErr()) {
     recordSpanError(membersOp.unwrapErr(), 'err-rep-leaderboard-failed');
+    setSpanAttributes({ 'bot.rep.success': false, 'bot.rep.reason': 'fetch-members' });
     logger.error('[rep-leaderboard]: Error while fetching guild members', membersOp.unwrapErr());
     await interaction.reply({ content: 'Cannot get the leaderboard. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -91,6 +93,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   logger.info('[rep-leaderboard]: building leaderboard');
   const body = buildRepLeaderboard(mergeRecords);
   logger.info('[rep-leaderboard]: Sending leaderboard back');
+  setSpanAttributes({ 'bot.rep.success': true });
   await interaction.reply(`\`\`\`\n${body}\`\`\``);
 };
 

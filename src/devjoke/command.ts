@@ -37,6 +37,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (result.isErr()) {
     const error = result.unwrapErr();
     recordSpanError(error, 'err-devjoke-fetch-failed');
+    setSpanAttributes({ 'bot.devjoke.success': false, 'bot.devjoke.reason': 'fetch' });
     logger.error('[devjoke]: Could not retrieve a programming joke', error);
     const reply = await Result.safe(interaction.followUp({ content: 'Could not get a developer joke. Try again shortly.', flags: MessageFlags.Ephemeral }));
     autoDismiss(interaction, 0);

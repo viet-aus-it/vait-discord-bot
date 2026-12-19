@@ -18,6 +18,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(setReminderChannel(guildId, channel.id));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-settings-reminder-save-failed');
+    setSpanAttributes({ 'bot.settings.success': false, 'bot.settings.reason': 'save-reminder' });
     logger.error(`[set-reminder-channel]: ${interaction.member!.user.username} failed to set reminder channel to ${channel.name}`, op.unwrapErr());
     await interaction.reply({ content: 'Cannot save this reminder channel for this server. Please try again.', flags: MessageFlags.Ephemeral });
     return;

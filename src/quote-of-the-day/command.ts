@@ -3,7 +3,7 @@ import { Result } from 'oxide.ts';
 
 import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
-import { recordSpanError } from '../shared/telemetry/tracer';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { fetchQuote } from './fetch-quote';
 
 const data = new SlashCommandBuilder().setName('qotd').setDescription('Get Quote of the Day').setContexts(InteractionContextType.Guild);
@@ -13,8 +13,10 @@ export const getQuoteOfTheDay: SlashCommandHandler = async (interaction) => {
 
   logger.info(`[quote-of-the-day]: ${interaction.user.tag} is getting a quote of the day`);
   const quote = await Result.safe(fetchQuote());
+  setSpanAttributes({ 'bot.quote.success': quote.isOk() });
   if (quote.isErr()) {
     recordSpanError(quote.unwrapErr(), 'err-quote-fetch-failed');
+    setSpanAttributes({ 'bot.quote.success': false, 'bot.quote.reason': 'fetch' });
     logger.error('[quote-of-the-day]: Error getting quotes', quote.unwrapErr());
     // Deferred replies are public and cannot become ephemeral, so errors are edited in place.
     await interaction.editReply('Error getting quotes');

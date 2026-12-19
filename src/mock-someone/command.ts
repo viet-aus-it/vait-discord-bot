@@ -6,7 +6,7 @@ import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-
 import { isBlank } from '../shared/lib/is-blank';
 import { getRandomBoolean } from '../shared/lib/random';
 import { logger } from '../shared/telemetry/logger';
-import { recordSpanError } from '../shared/telemetry/tracer';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 
 const data = new SlashCommandBuilder()
   .setName('mock')
@@ -32,6 +32,7 @@ export const mockSomeone: SlashCommandHandler = async (interaction) => {
   if (sentence && !isBlank(sentence)) {
     logger.info(`[mock]: Received message: ${sentence}`);
     const reply = generateMockText(sentence);
+    setSpanAttributes({ 'bot.mock.success': true });
     await interaction.reply(reply);
     return;
   }
@@ -42,6 +43,7 @@ export const mockSomeone: SlashCommandHandler = async (interaction) => {
   // If it's still blank at this point, then exit
   if (fetchedMessage.isErr()) {
     recordSpanError(fetchedMessage.unwrapErr(), 'err-fetch-message-failed');
+    setSpanAttributes({ 'bot.mock.success': false, 'bot.mock.reason': 'fetch-message' });
     logger.error('[mock]: Cannot fetch latest message.', fetchedMessage.unwrapErr());
     await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -49,6 +51,7 @@ export const mockSomeone: SlashCommandHandler = async (interaction) => {
 
   const { content } = fetchedMessage.unwrap();
   if (isBlank(content)) {
+    setSpanAttributes({ 'bot.mock.success': false, 'bot.mock.reason': 'blank' });
     logger.warn('[mock]: Previous message is blank, nothing to mock');
     await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -56,6 +59,7 @@ export const mockSomeone: SlashCommandHandler = async (interaction) => {
 
   logger.info(`[mock]: Fetched message: ${content}`);
   const reply = generateMockText(content);
+  setSpanAttributes({ 'bot.mock.success': true });
   await interaction.reply(reply);
 };
 

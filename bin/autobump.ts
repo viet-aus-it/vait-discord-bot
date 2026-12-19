@@ -6,7 +6,7 @@ import { listAllThreads } from '../src/autobump/utils';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { loadEnv } from '../src/shared/lib/load-env';
 import { logger } from '../src/shared/telemetry/logger';
-import { recordSpanError, tracer } from '../src/shared/telemetry/tracer';
+import { recordSpanError, setSpanAttributes, tracer } from '../src/shared/telemetry/tracer';
 import { shutdownTelemetry } from './telemetry';
 
 const DEFAULT_AUTOBUMP_MESSAGE = '👋 Thread auto-bumped to keep it active!';
@@ -25,6 +25,7 @@ const performBump = async (thread: ThreadChannel, clientId?: string) => {
     const botMessages = messages.filter((m) => m.author.bot && m.author.id === clientId);
 
     if (botMessages.size === 0) {
+      setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'no-bot-message' });
       logger.warn(`[autobump]: No existing bot message found in thread ${thread.id}`);
     } else {
       await Promise.all(botMessages.map((m) => m.delete()));
@@ -38,6 +39,7 @@ const bumpThread = async (thread: ThreadChannel, clientId?: string): Promise<boo
   const op = await Result.safe(performBump(thread, clientId));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-autobump-bump-failed');
+    setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'bump' });
     logger.error(`[autobump]: Failed to bump thread ${thread.id}`, op.unwrapErr());
     return false;
   }
@@ -48,6 +50,7 @@ const handleAutobump = async (span: Span, token: string) => {
   const settings = await Result.safe(listAllThreads());
   if (settings.isErr()) {
     recordSpanError(settings.unwrapErr(), 'err-autobump-list-failed');
+    setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'list-threads' });
     logger.error('[autobump]: Cannot retrieve autobump thread lists', settings.unwrapErr());
     return 1;
   }
@@ -97,6 +100,7 @@ const handleAutobump = async (span: Span, token: string) => {
   }, Promise.resolve<AutobumpJobResult[]>([]));
 
   logger.info(`[autobump]: Thread autobump complete. Jobs: ${jobs.length}`);
+  setSpanAttributes({ 'bot.autobump.success': true });
   return 0;
 };
 

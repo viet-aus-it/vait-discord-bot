@@ -39,6 +39,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const op = await Result.safe(getUserReferralCodes({ userId, guildId }));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-referral-list-failed');
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'list-failed' });
     logger.error('[referral-list]: Error while retrieving referral codes', op.unwrapErr());
     await interaction.reply({ content: 'There is some error retrieving your referral codes. Please try again later.', flags: MessageFlags.Ephemeral });
     return;

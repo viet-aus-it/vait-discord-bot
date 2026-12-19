@@ -3,7 +3,7 @@ import { type Interaction, InteractionType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { logger } from '../telemetry/logger';
-import { recordSpanError, tracer } from '../telemetry/tracer';
+import { recordSpanError, setSpanAttributes, tracer } from '../telemetry/tracer';
 import type { ContextMenuCommand } from './context-menu-command';
 import type { SlashCommand } from './slash-command';
 
@@ -30,6 +30,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
 
     const op = await Result.safe(command.execute(interaction));
     if (op.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': `command-${commandName}-failed` });
       recordSpanError(op.unwrapErr(), `err-command-${commandName}-failed`);
       logger.error(`[process-interaction]: ERROR HANDLING COMMAND: ${commandName}`, op.unwrapErr());
       return;
@@ -52,6 +53,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
 
     const op = await Result.safe(command.execute(interaction));
     if (op.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': `contextmenu-${commandName}-failed` });
       recordSpanError(op.unwrapErr(), `err-contextmenu-${commandName}-failed`);
       logger.error(`[process-interaction]: ERROR HANDLING CONTEXT MENU COMMAND: ${commandName}`, op.unwrapErr());
       return;
@@ -74,6 +76,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
 
     const op = await Result.safe(command.autocomplete(interaction));
     if (op.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': `autocomplete-${commandName}-failed` });
       recordSpanError(op.unwrapErr(), `err-autocomplete-${commandName}-failed`);
       logger.error(`[process-interaction]: ERROR HANDLING AUTOCOMPLETE: ${commandName}`, op.unwrapErr());
       return;
@@ -88,7 +91,12 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
 
 export const processInteraction = async (interaction: Interaction, commands: InteractionCommands): Promise<void> => {
   return tracer.startActiveSpan('processInteraction', async (span) => {
-    await Result.safe(handleInteraction(interaction, span, commands));
+    const op = await Result.safe(handleInteraction(interaction, span, commands));
+    if (op.isErr()) {
+      setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'interaction-handler-failed' });
+      recordSpanError(op.unwrapErr(), 'err-interaction-handler-failed');
+      logger.error('[process-interaction]: UNEXPECTED HANDLER ERROR', op.unwrapErr());
+    }
     span.end();
   });
 };

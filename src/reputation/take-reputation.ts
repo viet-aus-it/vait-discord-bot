@@ -40,6 +40,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   );
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-rep-take-failed');
+    setSpanAttributes({ 'bot.rep.success': false, 'bot.rep.reason': 'take-failed' });
     logger.error('[take-reputation]: Error while taking reputation', op.unwrapErr());
     await interaction.reply({ content: 'Cannot take reputation. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -47,11 +48,17 @@ export const execute: SlashCommandHandler = async (interaction) => {
 
   const updatedUser = op.unwrap();
   if (!updatedUser) {
+    setSpanAttributes({ 'bot.rep.success': true, 'bot.rep.reason': 'no-rep' });
     await interaction.reply(`<@${discordUser.id}> currently has 0 rep`);
     return;
   }
 
-  setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
+  setSpanAttributes({
+    'bot.rep.success': true,
+    'bot.rep.actor_user_id': author.id,
+    'bot.rep.target_user_id': discordUser.id,
+    'bot.rep.new_value': updatedUser.reputation,
+  });
   const taken = interaction.guild?.members.cache.get(discordUser.id);
   const taker = interaction.guild?.members.cache.get(author.id);
 

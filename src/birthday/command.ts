@@ -47,7 +47,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
       stack: error instanceof Error ? error.stack : undefined,
     });
 
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'command-failed' });
 
     if (interaction.deferred) await interaction.editReply('Could not complete the birthday command. Please try again.');
     else if (!interaction.replied)

@@ -5,7 +5,7 @@ import { fetchLastMessageBeforeId } from '../shared/discord/message-fetcher';
 import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import { isBlank } from '../shared/lib/is-blank';
 import { logger } from '../shared/telemetry/logger';
-import { recordSpanError } from '../shared/telemetry/tracer';
+import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 
 const data = new SlashCommandBuilder()
   .setName('allcap')
@@ -21,6 +21,7 @@ export const allCapExpandText: SlashCommandHandler = async (interaction) => {
   if (content && !isBlank(content)) {
     logger.info(`[allcap]: Received message: ${content}`);
     const reply = generateAllCapText(content);
+    setSpanAttributes({ 'bot.allcap.success': true });
     await interaction.reply(reply);
     return;
   }
@@ -31,6 +32,7 @@ export const allCapExpandText: SlashCommandHandler = async (interaction) => {
   // If it's still blank at this point, then exit
   if (fetchedMessage.isErr()) {
     recordSpanError(fetchedMessage.unwrapErr(), 'err-fetch-message-failed');
+    setSpanAttributes({ 'bot.allcap.success': false, 'bot.allcap.reason': 'fetch-message' });
     logger.error('[allcap]: Cannot fetch message to allcap', fetchedMessage.unwrapErr());
     await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -38,6 +40,7 @@ export const allCapExpandText: SlashCommandHandler = async (interaction) => {
 
   const fetchedContent = fetchedMessage.unwrap().content;
   if (isBlank(fetchedContent)) {
+    setSpanAttributes({ 'bot.allcap.success': false, 'bot.allcap.reason': 'blank' });
     logger.warn('[allcap]: Cannot find non-blank message to allcap');
     await interaction.reply({ content: 'Cannot fetch latest message. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -45,6 +48,7 @@ export const allCapExpandText: SlashCommandHandler = async (interaction) => {
 
   logger.info(`[allcap]: Fetched message: ${fetchedContent}`);
   const reply = generateAllCapText(fetchedContent);
+  setSpanAttributes({ 'bot.allcap.success': true });
   await interaction.reply(reply);
 };
 

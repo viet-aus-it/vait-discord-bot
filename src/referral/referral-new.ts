@@ -73,6 +73,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const findOp = await Result.safe(findExistingReferralCode({ userId, guildId, service }));
   if (findOp.isErr()) {
     recordSpanError(findOp.unwrapErr(), 'err-referral-new-search-failed');
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'search-code' });
     logger.error('[referral-new]: Error while searching for referral code', findOp.unwrapErr());
     await interaction.reply({ content: 'This might be an error with the database. Please try again later.', flags: MessageFlags.Ephemeral });
     return;
@@ -81,6 +82,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const existingReferralCode = findOp.unwrap();
   if (existingReferralCode) {
     logger.warn(`[referral-new]: Referral code for ${service} by ${nickname} already exists.`);
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'duplicate' });
     await interaction.reply({ content: `You have already entered the referral code for ${service}.`, flags: MessageFlags.Ephemeral });
     return;
   }
@@ -88,6 +90,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const createOp = await Result.safe(createReferralCode({ userId, guildId, service, code, expiryDate }));
   if (createOp.isErr()) {
     recordSpanError(createOp.unwrapErr(), 'err-referral-new-create-failed');
+    setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'create-code' });
     logger.error('[referral-new]: Error while creating referral code', createOp.unwrapErr());
     await interaction.reply({
       content: 'Failed to add referral code. This might be an error with the database. Please try again later.',
@@ -96,7 +99,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  setSpanAttributes({ 'bot.referral.service': service });
+  setSpanAttributes({ 'bot.referral.service': service, 'bot.referral.success': true });
   const newReferralCode = createOp.unwrap();
   await interaction.reply(
     `${nickname} just added referral code ${newReferralCode.code} in ${newReferralCode.service} expired on <t:${getUnixTime(newReferralCode.expiryDate)}:D>`
