@@ -5,7 +5,8 @@ Set up and manage the VAIT Bot's admin features on your Discord server.
 ## Prerequisites
 
 - Manage Channels permission for server settings, autobump and thread moderation
-- Administrator permission for birthday admin commands and, unless you have a role named "moderator", reputation changes
+- Administrator permission for birthday admin commands and `/rep reset-thread`
+- Administrator permission or a role named "moderator" for `/rep take` and `/rep set`
 - The VAIT Bot invited to your server
 
 ## Configure Server Settings
@@ -39,6 +40,10 @@ Configure your server's [Advent of Code](https://adventofcode.com/) leaderboard:
 ```
 
 Members can then use `/aoc-leaderboard` to see the server's ranking.
+
+## Reset Thread Reputation Eligibility
+
+Run `/rep reset-thread` inside the thread or forum post to let all members use `/rep give-thread` there again. The private reply shows how many allowances were cleared. Previous reputation points and audit entries are preserved.
 
 ## Manage Birthday Celebrations
 

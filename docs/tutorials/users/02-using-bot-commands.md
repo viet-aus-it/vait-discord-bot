@@ -47,6 +47,10 @@ Thank someone who helped you:
 /rep give user: @helpful-person
 ```
 
+To thank everyone in a thread, open that thread or forum post and run `/rep give-thread` with no parameters. Any server member can use it once successfully per thread. Each current thread member gets one point, excluding you and any bots. The bot confirms the award privately and follows up with a public summary.
+
+Administrators can run `/rep reset-thread` with no parameters in the same thread or forum post. The bot privately reports how many allowances it cleared. Members can then give reputation again, and all points and audit entries from previous awards are preserved.
+
 ### Check Reputation
 
 See your own reputation:

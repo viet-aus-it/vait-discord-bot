@@ -108,6 +108,20 @@ export const user = pgTable('User', {
   reputation: integer().default(0).notNull(),
 });
 
+export const reputationThreadAward = pgTable(
+  'ReputationThreadAward',
+  {
+    threadId: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onUpdate: 'cascade', onDelete: 'restrict' }),
+    createdAt: timestamp({ precision: 3, mode: 'date' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.threadId, table.userId] })]
+);
+
 export const birthday = pgTable(
   'Birthday',
   {

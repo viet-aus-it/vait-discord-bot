@@ -77,25 +77,27 @@ When a handler throws out of `execute` or `autocomplete`, the processor calls `r
 
 ### Command-Specific Attributes
 
-| Command                           | Attributes                                                             |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| **reputation** (give/set/take)    | `bot.rep.actor_user_id`, `bot.rep.target_user_id`, `bot.rep.new_value` |
-| **reputation** (check)            | `bot.rep.actor_user_id`, `bot.rep.value`                               |
-| **reputation** (leaderboard)      | `bot.rep.leaderboard_size`, `bot.rep.result_count`                     |
-| **reminder** (in/on)              | `bot.reminder.target_timestamp`                                        |
-| **reminder** (list)               | `bot.reminder.count`                                                   |
-| **reminder** (delete/update)      | `bot.reminder.id`                                                      |
-| **referral** (new/delete/update)  | `bot.referral.service`                                                 |
-| **referral** (list)               | `bot.referral.count`                                                   |
-| **referral** (random)             | `bot.referral.service`, `bot.referral.count`                           |
-| **weather**                       | `bot.weather.location`                                                 |
-| **aoc-leaderboard**               | `bot.aoc.cached`                                                       |
-| **server-settings**               | `bot.settings.type`, `bot.settings.channel_id`                         |
-| **autobump-threads** (add/remove) | `bot.autobump.thread_id`                                               |
-| **autobump-threads** (list)       | `bot.autobump.thread_count`                                            |
-| **moderate-users**                | `bot.moderate.role_id`, `bot.moderate.members_removed`                 |
-| **broadcast-reminder** (job)      | `bot.reminder.query_time`                                              |
-| **autobump** (job)                | `bot.autobump.thread_count`                                            |
+| Command                           | Attributes                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **reputation** (give/set/take)    | `bot.rep.actor_user_id`, `bot.rep.target_user_id`, `bot.rep.new_value`                                                |
+| **reputation** (give-thread)      | `bot.rep.actor_user_id`, `bot.rep.thread_id`, `bot.rep.recipient_count`, `bot.rep.success`, `bot.rep.already_awarded` |
+| **reputation** (reset-thread)     | `bot.rep.actor_user_id`, `bot.rep.thread_id`, `bot.rep.deleted_count`, `bot.rep.success`                              |
+| **reputation** (check)            | `bot.rep.actor_user_id`, `bot.rep.value`                                                                              |
+| **reputation** (leaderboard)      | `bot.rep.leaderboard_size`, `bot.rep.result_count`                                                                    |
+| **reminder** (in/on)              | `bot.reminder.target_timestamp`                                                                                       |
+| **reminder** (list)               | `bot.reminder.count`                                                                                                  |
+| **reminder** (delete/update)      | `bot.reminder.id`                                                                                                     |
+| **referral** (new/delete/update)  | `bot.referral.service`                                                                                                |
+| **referral** (list)               | `bot.referral.count`                                                                                                  |
+| **referral** (random)             | `bot.referral.service`, `bot.referral.count`                                                                          |
+| **weather**                       | `bot.weather.location`                                                                                                |
+| **aoc-leaderboard**               | `bot.aoc.cached`                                                                                                      |
+| **server-settings**               | `bot.settings.type`, `bot.settings.channel_id`                                                                        |
+| **autobump-threads** (add/remove) | `bot.autobump.thread_id`                                                                                              |
+| **autobump-threads** (list)       | `bot.autobump.thread_count`                                                                                           |
+| **moderate-users**                | `bot.moderate.role_id`, `bot.moderate.members_removed`                                                                |
+| **broadcast-reminder** (job)      | `bot.reminder.query_time`                                                                                             |
+| **autobump** (job)                | `bot.autobump.thread_count`                                                                                           |
 
 ### Weather command
 

@@ -1,21 +1,10 @@
 import { type Message, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member/utils';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { updateRep } from './utils';
-
-const plusRep = async (fromUserId: string, toUserId: string) => {
-  const author = await getOrCreateUser(fromUserId);
-  const user = await getOrCreateUser(toUserId);
-  return updateRep({
-    fromUserId: author.id,
-    toUserId: user.id,
-    adjustment: { reputation: { increment: 1 } },
-  });
-};
+import { plusRep } from './utils';
 
 export const thankUserInMessage = async (msg: Message<true>) => {
   const { author, channel, mentions } = msg;

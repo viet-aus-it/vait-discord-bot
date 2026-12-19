@@ -13,7 +13,7 @@ Core user model, keyed by Discord user ID.
 | `id`         | String (PK) | Discord user ID               |
 | `reputation` | Int         | Reputation score (default: 0) |
 
-**Drizzle relations** (`relations.ts`): `reminders` (Reminder[]), `referralCodes` (ReferralCode[]). `ReputationLog` and `Birthday` link to `User` through foreign keys only, with no relational query builder relation defined.
+**Drizzle relations** (`relations.ts`): `reminders` (Reminder[]), `referralCodes` (ReferralCode[]). `ReputationLog`, `ReputationThreadAward` and `Birthday` link to `User` through foreign keys only, with no relational query builder relation defined.
 
 ### ReputationLog
 
@@ -28,6 +28,18 @@ Audit trail for reputation changes.
 | `createdAt`  | DateTime    | `timestamp(3)` (default: now)                                       |
 
 Both user foreign keys cascade on update and restrict on delete.
+
+### ReputationThreadAward
+
+Records successful `/rep give-thread` awards.
+
+| Field       | Type            | Description                   |
+| ----------- | --------------- | ----------------------------- |
+| `threadId`  | String (PK)     | Discord thread ID             |
+| `userId`    | String (PK, FK) | Discord ID of the giver       |
+| `createdAt` | DateTime        | `timestamp(3)` (default: now) |
+
+The composite primary key is `(threadId, userId)`. The user foreign key cascades on update and restricts on delete.
 
 ### ReferralCode
 
@@ -110,6 +122,7 @@ Cached Advent of Code leaderboard data.
 ```
 User 1──* ReputationLog (fromUserId)
 User 1──* ReputationLog (toUserId)
+User 1──* ReputationThreadAward (userId)
 User 1──* Reminder
 User 1──* ReferralCode
 User 1──* Birthday

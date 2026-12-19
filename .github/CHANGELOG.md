@@ -384,6 +384,8 @@ release because Discord API has changed by the time this was released.
 ### Added
 
 - Guild birthday registration, upcoming birthdays, and daily English announcements with optional age display. Administrators can configure a channel, preview announcements privately and run them manually.
+- `/rep give-thread` lets each server member give one reputation point to eligible thread members once per thread.
+- `/rep reset-thread` lets administrators restore eligibility in the current thread while preserving previous awards.
 
 ### Changed
 

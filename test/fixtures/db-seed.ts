@@ -1,5 +1,14 @@
 import { getDbClient } from '../../src/shared/db';
-import { aocLeaderboard, birthday, referralCode, reminder, reputationLog, serverChannelsSettings, user } from '../../src/shared/db/schema/schema';
+import {
+  aocLeaderboard,
+  birthday,
+  referralCode,
+  reminder,
+  reputationLog,
+  reputationThreadAward,
+  serverChannelsSettings,
+  user,
+} from '../../src/shared/db/schema/schema';
 
 export const seedUser = async (id: string, reputation = 0) => {
   const db = getDbClient();
@@ -31,6 +40,7 @@ export const seedReminder = async (data: { userId: string; guildId: string; onTi
 export const cleanDb = async () => {
   const db = getDbClient();
   await db.delete(reputationLog);
+  await db.delete(reputationThreadAward);
   await db.delete(referralCode);
   await db.delete(reminder);
   await db.delete(birthday);
