@@ -46,7 +46,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   }
 
   setSpanAttributes({ 'bot.rep.thread_id': channel.id });
-  await interaction.reply('Fetching eligible members…');
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const result = await Result.safe(
     (async () => {
       const recipients = await fetchRecipients(channel, user.id);
@@ -60,7 +60,8 @@ export const execute: SlashCommandHandler = async (interaction) => {
       const giver = interaction.guild?.members.cache.get(user.id)?.displayName ?? user.displayName;
       const memberLabel = recipients.size === 1 ? 'member' : 'members';
       // Resolve the ephemeral defer first so Discord creates a separate public follow-up.
-      await interaction.editReply({ content: `${giver} gave 1 rep to ${recipients.size} thread ${memberLabel}.`, allowedMentions: { parse: [] } });
+      await interaction.editReply('Reputation awarded.');
+      await interaction.followUp({ content: `${giver} gave 1 rep to ${recipients.size} thread ${memberLabel}.`, allowedMentions: { parse: [] } });
     })()
   );
   if (result.isErr()) {
