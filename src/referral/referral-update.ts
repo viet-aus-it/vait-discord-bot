@@ -80,6 +80,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
+  setSpanAttributes({ 'bot.referral.success': true });
   logger.info(`[referral-update]: Successfully updated referral for service ${service}`);
   const updates = [];
   if (code) updates.push(`code: ${code}`);

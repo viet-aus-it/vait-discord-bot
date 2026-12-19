@@ -13,6 +13,7 @@ export const autoDismiss = (interaction: DismissibleReply, delayMs: number, mess
       tracer.startActiveSpan('autoDismiss.deleteReply', {}, parent, async (span) => {
         try {
           await interaction.deleteReply(messageId);
+          setSpanAttributes({ 'bot.autodismiss.success': true });
         } catch (error) {
           if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) return;
           recordSpanError(new Error('Could not delete interaction reply'), 'err-auto-dismiss-delete-failed');

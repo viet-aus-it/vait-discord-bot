@@ -29,7 +29,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   }
 
   const data = op.unwrap();
-  setSpanAttributes({ 'bot.reminder.count': data.length });
+  setSpanAttributes({ 'bot.reminder.success': true, 'bot.reminder.count': data.length });
   if (data.length === 0) {
     await interaction.reply("You currently don't have any reminder set up.");
     return;

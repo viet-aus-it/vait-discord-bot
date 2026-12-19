@@ -53,7 +53,7 @@ const build = async () => {
   const result = await tracer.startActiveSpan('buildOzbargainReferralList', async (span) => {
     const op = await Result.safe(handleBuild());
     if (op.isOk()) {
-      span.setAttribute('bot.referral.count', op.unwrap());
+      setSpanAttributes({ 'bot.referral.success': true, 'bot.referral.count': op.unwrap() });
     } else {
       setSpanAttributes({ 'bot.referral.success': false, 'bot.referral.reason': 'build-referral-list' });
       recordSpanError(op.unwrapErr(), 'err-build-referral-list-failed');

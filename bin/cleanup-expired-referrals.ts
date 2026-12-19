@@ -16,6 +16,7 @@ const handleCleanup = async () => {
   }
 
   logger.info('[cleanup-expired-referrals]: Removed expired referrals');
+  setSpanAttributes({ 'bot.referral.success': true });
   return 0;
 };
 

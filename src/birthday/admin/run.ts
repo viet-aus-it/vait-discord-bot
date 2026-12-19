@@ -47,6 +47,8 @@ export const execute: SlashCommandHandler = async (interaction) => {
     await response.editReply('Could not complete the birthday admin command. Please try again.');
   }
 
+  if (result.isOk()) setSpanAttributes({ 'bot.birthday.success': true });
+
   autoDismiss(response, 15_000);
 };
 

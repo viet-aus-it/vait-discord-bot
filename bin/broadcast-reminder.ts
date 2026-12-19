@@ -24,7 +24,7 @@ const handleBroadcast = async (span: Span, token: string) => {
   }
 
   const remindersData = reminders.unwrap();
-  span.setAttribute('bot.reminder.count', remindersData.length);
+  setSpanAttributes({ 'bot.reminder.success': true, 'bot.reminder.count': remindersData.length });
 
   if (remindersData.length === 0) {
     logger.info(`[broadcast-reminder]: No reminders to broadcast. Query Time: ${queryTime}`);

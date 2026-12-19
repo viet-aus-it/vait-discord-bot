@@ -57,7 +57,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   );
   // A timeout rejects, which is the expected "user walked away" path rather than a failure.
   if (submissionResult.isErr()) {
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'modal_not_submitted' });
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.reason': 'modal-not-submitted' });
     return;
   }
 
@@ -75,7 +75,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     if (typeof values === 'string') {
       await submission.reply({ content: values, flags: MessageFlags.Ephemeral });
 
-      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_registration' });
+      setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'invalid-registration' });
       autoDismiss(submission, 15_000);
       return;
     }

@@ -72,7 +72,7 @@ describe('birthday set', () => {
     interaction.awaitModalSubmit.mockResolvedValue(modal);
     await execute(interaction);
     expect(modal.reply).toHaveBeenCalledWith({ content: 'Enter a birth year to display your age, or select No.', flags: MessageFlags.Ephemeral });
-    expect(span.setAttributes).toHaveBeenCalledWith({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_registration' });
+    expect(span.setAttributes).toHaveBeenCalledWith({ 'bot.birthday.success': false, 'bot.birthday.reason': 'invalid-registration' });
     expect(span.setStatus).not.toHaveBeenCalled();
     expect(await getBirthday(interaction.guildId!, interaction.user.id)).toMatchObject({ birthYear: 2000, showAge: true });
     await vi.advanceTimersByTimeAsync(14_999);

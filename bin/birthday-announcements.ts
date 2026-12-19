@@ -15,13 +15,13 @@ const handleBirthdayAnnouncements = async () => {
   if (settings.isErr()) {
     const error = settings.unwrapErr();
     recordSpanError(error, 'err-birthday-list-guilds-failed');
-    setSpanAttributes({ 'bot.birthday.success': false });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'list-guilds-failed' });
     logger.error('[birthday]: Could not list configured guilds', error);
     return 1;
   }
   const guilds = settings.unwrap();
   if (!guilds.length) {
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'no_configured_guilds' });
+    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.reason': 'no-configured-guilds' });
     return 0;
   }
 
@@ -37,7 +37,7 @@ const handleBirthdayAnnouncements = async () => {
           const error = result.unwrapErr();
           recordSpanError(error, 'err-birthday-scheduled-guild-failed');
           logger.error('[birthday]: Guild processing failed', { guildId, error, stack: error.stack });
-          setSpanAttributes({ 'bot.birthday.success': false });
+          setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'guild-failed' });
           exitCode = 1;
         }
         span.end();
@@ -61,7 +61,7 @@ const birthdayAnnouncements = async () => {
       logger.error('[birthday]: Scheduled job failed', error);
     }
     const code = result.unwrapOr(1);
-    setSpanAttributes({ 'bot.birthday.success': code === 0 });
+    setSpanAttributes(code === 0 ? { 'bot.birthday.success': true } : { 'bot.birthday.success': false, 'bot.birthday.reason': 'job-failed' });
     logger.info('[birthday]: Scheduled job completed');
     span.end();
     return code;

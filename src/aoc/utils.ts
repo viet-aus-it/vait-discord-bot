@@ -44,6 +44,7 @@ export const fetchAndSaveLeaderboard = async (year: number, { aocKey, aocLeaderb
   const aocLeaderboardResponse = await fetchLeaderboard(aocKey, aocLeaderboardId, year);
 
   const savedResult = await saveLeaderboard(guildId, aocLeaderboardResponse);
+  setSpanAttributes({ 'bot.aoc.success': true });
 
   return savedResult;
 };

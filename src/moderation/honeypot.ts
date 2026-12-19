@@ -59,6 +59,7 @@ export const handleHoneypotTrigger = async (message: Message<true>): Promise<voi
   });
 
   if (result.isOk()) {
+    setSpanAttributes({ 'bot.honeypot.ban_success': true });
     logger.info(`[honeypot]: Banned ${author.username} from guild ${guild.name}`);
   } else {
     recordSpanError(result.unwrapErr(), 'err-honeypot-ban-failed');

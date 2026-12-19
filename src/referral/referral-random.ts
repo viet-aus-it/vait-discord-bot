@@ -42,6 +42,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
+  setSpanAttributes({ 'bot.referral.success': true });
   const referral = referrals[getRandomIntInclusive(0, referrals.length - 1)];
   logger.info(`[referral-random]: Found referral code for ${service}, code: ${referral.code}, by user ${referral.userId}`);
 

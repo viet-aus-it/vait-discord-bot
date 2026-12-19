@@ -53,6 +53,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
+  setSpanAttributes({ 'bot.referral.success': true });
   logger.info(`[referral-list]: Found ${referrals.length} referral codes for user ${userId}`);
   const table = buildReferralList(referrals);
   await interaction.reply(`\`\`\`\n${table}\`\`\``);

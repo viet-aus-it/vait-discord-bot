@@ -26,7 +26,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   }
 
   const channelId = op.unwrap();
-  setSpanAttributes({ 'bot.settings.type': 'honeypot-channel', 'bot.settings.channel_id': channelId });
+  setSpanAttributes({ 'bot.settings.success': true, 'bot.settings.type': 'honeypot-channel', 'bot.settings.channel_id': channelId });
   setHoneypotChannelId(guildId, channelId);
   logger.info(`[set-honeypot-channel]: ${interaction.member!.user.username} successfully set honeypot channel to ${channel.name}`);
   await interaction.reply(`Successfully saved setting. Honeypot channel set to <#${channelId}>`);

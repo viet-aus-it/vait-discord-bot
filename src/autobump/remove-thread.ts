@@ -30,6 +30,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   }
 
   logger.info(`[remove-autobump-thread]: Successfully removed thread ${thread.id} from autobump list for guild ${guildId}`);
+  setSpanAttributes({ 'bot.autobump.success': true });
   await interaction.reply(`Successfully saved setting. Thread <#${thread.id}> will not be bumped.`);
 };
 

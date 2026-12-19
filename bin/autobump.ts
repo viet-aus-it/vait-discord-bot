@@ -83,11 +83,13 @@ const handleAutobump = async (span: Span, token: string) => {
       const fetched = await Result.safe(guild.channels.fetch(id));
       if (fetched.isErr()) {
         recordSpanError(fetched.unwrapErr(), 'err-autobump-fetch-failed');
+        setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'fetch-thread' });
         logger.error(`[autobump]: Cannot fetch channel ${id}`, fetched.unwrapErr());
         return { threadId: id, success: false };
       }
       const thread = fetched.unwrap();
       if (!thread?.isThread()) {
+        setSpanAttributes({ 'bot.autobump.success': false, 'bot.autobump.reason': 'not-a-thread' });
         logger.warn(`[autobump]: Channel ${id} is not a thread`);
         return { threadId: id, success: false };
       }
@@ -100,7 +102,7 @@ const handleAutobump = async (span: Span, token: string) => {
   }, Promise.resolve<AutobumpJobResult[]>([]));
 
   logger.info(`[autobump]: Thread autobump complete. Jobs: ${jobs.length}`);
-  setSpanAttributes({ 'bot.autobump.success': true });
+  setSpanAttributes({ 'bot.autobump.success': jobs.every((j) => j.success) });
   return 0;
 };
 

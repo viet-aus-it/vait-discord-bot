@@ -48,6 +48,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
+  setSpanAttributes({ 'bot.referral.success': true });
   logger.info(`[referral-delete]: Successfully deleted referral for service ${service}`);
   await interaction.reply(`Referral code for service "${service}" has been deleted.`);
 };

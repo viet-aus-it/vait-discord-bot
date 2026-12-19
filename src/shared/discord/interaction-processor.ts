@@ -37,6 +37,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
     }
 
     logger.info(`[process-interaction]: COMMAND HANDLED SUCCESSFULLY: ${commandName}`);
+    setSpanAttributes({ 'bot.processor.success': true });
     return;
   }
 
@@ -60,6 +61,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
     }
 
     logger.info(`[process-interaction]: CONTEXT MENU COMMAND HANDLED SUCCESSFULLY: ${commandName}`);
+    setSpanAttributes({ 'bot.processor.success': true });
     return;
   }
 
@@ -83,6 +85,7 @@ const handleInteraction = async (interaction: Interaction, span: Span, commands:
     }
 
     logger.info(`[process-interaction]: AUTOCOMPLETE HANDLED SUCCESSFULLY: ${commandName}`);
+    setSpanAttributes({ 'bot.processor.success': true });
     return;
   }
 
@@ -96,6 +99,8 @@ export const processInteraction = async (interaction: Interaction, commands: Int
       setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'interaction-handler-failed' });
       recordSpanError(op.unwrapErr(), 'err-interaction-handler-failed');
       logger.error('[process-interaction]: UNEXPECTED HANDLER ERROR', op.unwrapErr());
+    } else {
+      setSpanAttributes({ 'bot.processor.success': true });
     }
     span.end();
   });

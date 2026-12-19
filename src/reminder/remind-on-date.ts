@@ -36,7 +36,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  setSpanAttributes({ 'bot.reminder.target_timestamp': op.unwrap().onTimestamp });
+  setSpanAttributes({ 'bot.reminder.success': true, 'bot.reminder.target_timestamp': op.unwrap().onTimestamp });
   await interaction.reply(`New Reminder for <@${user.id}> set on <t:${op.unwrap().onTimestamp}> with the message: "${message}".`);
 };
 

@@ -85,6 +85,8 @@ const handleMessage = async (message: Message<true>, config: CommandConfig, span
     setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'keyword-processing-failed' });
     recordSpanError(keywordResult.unwrapErr(), 'err-keyword-processing-failed');
     logger.error('ERROR PROCESSING MESSAGE', keywordResult.unwrapErr());
+  } else {
+    setSpanAttributes({ 'bot.processor.success': true });
   }
 };
 
@@ -95,6 +97,8 @@ export const processMessage = async (message: Message<true>, config: CommandConf
       setSpanAttributes({ 'bot.processor.success': false, 'bot.processor.reason': 'message-handler-failed' });
       recordSpanError(op.unwrapErr(), 'err-message-handler-failed');
       logger.error('[process-message]: UNEXPECTED HANDLER ERROR', op.unwrapErr());
+    } else {
+      setSpanAttributes({ 'bot.processor.success': true });
     }
     span.end();
   });

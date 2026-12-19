@@ -21,7 +21,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (!(await announcementChannel(guild, channelId))) {
     await interaction.editReply('Configure a valid announcement channel with the required bot permissions first.');
 
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid_channel' });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'invalid-channel' });
     autoDismiss(interaction, 15_000);
     return;
   }

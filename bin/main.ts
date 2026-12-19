@@ -26,6 +26,7 @@ const handleDeployCommands = async ({ token, clientId }: Omit<DiscordRequestConf
   }
 
   logger.info('[deploy-commands]: Successfully deployed global commands');
+  setSpanAttributes({ 'bot.bootstrap.success': true });
   return 0;
 };
 
@@ -53,7 +54,7 @@ const handleLoadHoneypots = async () => {
     logger.error('[honeypot]: Failed to load honeypot channels', op.unwrapErr());
     return;
   }
-  setSpanAttributes({ 'bot.honeypot.channel_count': op.unwrap() });
+  setSpanAttributes({ 'bot.bootstrap.success': true, 'bot.honeypot.channel_count': op.unwrap() });
 };
 
 const loadHoneypots = async () => {
@@ -91,6 +92,7 @@ const main = async () => {
 const registerFatalHandlers = () => {
   process.on('uncaughtException', async (error) => {
     tracer.startActiveSpan('fatal-uncaught-exception', (span) => {
+      setSpanAttributes({ 'bot.process.success': false, 'bot.process.reason': 'uncaught-exception' });
       recordSpanError(error, 'err-uncaught-exception');
       span.end();
     });
@@ -101,6 +103,7 @@ const registerFatalHandlers = () => {
 
   process.on('unhandledRejection', async (reason) => {
     tracer.startActiveSpan('fatal-unhandled-rejection', (span) => {
+      setSpanAttributes({ 'bot.process.success': false, 'bot.process.reason': 'unhandled-rejection' });
       recordSpanError(reason, 'err-unhandled-rejection');
       span.end();
     });
