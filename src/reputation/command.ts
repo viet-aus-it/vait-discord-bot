@@ -3,7 +3,9 @@ import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import type { SlashCommand, SlashCommandHandler } from '../shared/discord/slash-command';
 import checkRep from './check-reputation';
 import giveRep from './give-reputation';
+import giveThread from './give-thread';
 import leaderboard from './leaderboard';
+import resetThread from './reset-thread';
 import setRep from './set-reputation';
 import takeRep from './take-reputation';
 
@@ -13,11 +15,13 @@ const data = new SlashCommandBuilder()
   .setContexts(InteractionContextType.Guild)
   .addSubcommand(checkRep.data)
   .addSubcommand(giveRep.data)
+  .addSubcommand(giveThread.data)
+  .addSubcommand(resetThread.data)
   .addSubcommand(takeRep.data)
   .addSubcommand(setRep.data)
   .addSubcommand(leaderboard.data);
 
-const subcommands = [checkRep, giveRep, takeRep, setRep, leaderboard];
+const subcommands = [checkRep, giveRep, giveThread, resetThread, takeRep, setRep, leaderboard];
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const requestedSubcommand = interaction.options.getSubcommand(true);

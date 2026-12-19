@@ -33,7 +33,12 @@ Complete reference of all VAIT Discord Bot commands.
 | ------------------------- | -------------------------------------------------------- |
 | `/rep check`              | Check your current reputation score                      |
 | `/rep give @user`         | Give 1 reputation point to another user                  |
+| `/rep give-thread`        | Give 1 reputation point to each eligible thread member   |
 | `/rep leaderboard [size]` | Display the top users by reputation (default 10, max 25) |
+
+Any server member can use `/rep give-thread` once successfully per thread, including forum posts. Run it inside the target thread with no parameters. Bots and the member running the command are excluded.
+
+The bot needs the Server Members Intent enabled to [list thread members](https://docs.discord.com/developers/resources/channel#list-thread-members).
 
 ### Referral
 
@@ -73,6 +78,7 @@ See [Using Bot Commands](../tutorials/users/02-using-bot-commands.md#birthdays) 
 Required permissions differ per command:
 
 - `/rep take` and `/rep set`: Administrator permission or a role named "moderator" (checked when the command runs)
+- `/rep reset-thread`: Administrator permission (checked when the command runs)
 - `/server-settings`, `/autobump-threads` and `/removeuserbyrole`: Manage Channels permission
 - `/birthday-admin` (guild-only): Administrator permission. Moderator access alone is insufficient.
 
@@ -80,6 +86,7 @@ Required permissions differ per command:
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `/rep take @user`                                                | Remove 1 reputation point from a user                                                     |
 | `/rep set @user <rep>`                                           | Set a user's reputation to a specific number (minimum 0)                                  |
+| `/rep reset-thread`                                              | Reset who can give reputation again in the current thread or forum post                   |
 | `/server-settings honeypot-channel <channel>`                    | Set a honeypot channel; users who post in it are banned and their recent messages deleted |
 | `/server-settings reminder-channel <channel>`                    | Set the channel for reminder notifications                                                |
 | `/server-settings set-advent-of-code-key <key> <leaderboard-id>` | Configure Advent of Code leaderboard tracking                                             |

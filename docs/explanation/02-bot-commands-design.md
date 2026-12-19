@@ -22,6 +22,8 @@ Database-backed features that provide ongoing value: `rep` (the reputation modul
 
 These commands persist state across sessions. The reputation system encourages positive interactions, referrals share value within the community, reminders provide personal utility, and birthdays are announced to the server.
 
+`/rep give-thread` uses the current thread's membership so participants can recognise the group with one command. The database commits the once-per-member, per-thread allowance with the reputation increments and audit entries. If posting the public summary fails after the commit, the award still counts.
+
 External-API utilities: `weather` (fetched via `wretch` in `fetch-weather.ts`, see [Weather](#weather)) and `aoc-leaderboard`. They hold no per-user state of their own, so they are not database-backed.
 
 ### Weather

@@ -1,0 +1,127 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "84bfac9e-02f3-4afc-9fe2-2e66db05e9ce",
+  "prevIds": ["cc81cabc-68c7-4a02-83c9-a5b647129ed1"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "ReputationThreadAward"],
+      "writes": [
+        "s|tbl|public.ReputationThreadAward",
+        "n|tbl|public.ReputationThreadAward",
+        "e|tbl|public.ReputationThreadAward",
+        "n|rel|public.ReputationThreadAward",
+        "n|type|public.ReputationThreadAward",
+        "n|rel|public.ReputationThreadAward_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "ReputationThreadAward"],
+      "writes": [
+        "s|fk|public.ReputationThreadAward.ReputationThreadAward_userId_User_id_fkey",
+        "n|fk|public.ReputationThreadAward.ReputationThreadAward_userId_User_id_fkey",
+        "e|fk|public.ReputationThreadAward.ReputationThreadAward_userId_User_id_fkey",
+        "n|con|public.ReputationThreadAward.ReputationThreadAward_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ReputationThreadAward",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.ReputationThreadAward.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ReputationThreadAward",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ReputationThreadAward",
+        "name": "threadId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ReputationThreadAward",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ReputationThreadAward",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "CURRENT_TIMESTAMP",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ReputationThreadAward",
+        "name": "ReputationThreadAward_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": ["userId"],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ReputationThreadAward",
+        "name": "ReputationThreadAward_pkey",
+        "columns": ["threadId", "userId"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
