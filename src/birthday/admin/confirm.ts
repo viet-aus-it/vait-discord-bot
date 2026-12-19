@@ -32,7 +32,7 @@ export const confirm = async (interaction: ChatInputCommandInteraction, prompt: 
   if (buttonResult.isErr()) {
     await interaction.editReply({ content: 'Confirmation expired.', components: [] });
 
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'confirmation-expired' });
+    setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'confirmation-expired' });
     return null;
   }
 
@@ -63,14 +63,14 @@ export const confirm = async (interaction: ChatInputCommandInteraction, prompt: 
   if (!isAdmin(member ?? null) || !button.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
     await button.editReply('Administrator permission is required.');
 
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission-denied' });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'permission-denied' });
     autoDismiss(button, 10_000);
     return null;
   }
 
   if (button.customId === no) {
     await button.editReply('Cancelled.');
-    setSpanAttributes({ 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'cancelled' });
+    setSpanAttributes({ 'bot.birthday.success': true, 'bot.birthday.skipped': true, 'bot.birthday.skip_reason': 'cancelled' });
     return null;
   }
 

@@ -35,7 +35,7 @@ export const handle: SlashCommandHandler = async (interaction) => {
   if (!interaction.guild || !isAdmin(interaction.inCachedGuild() ? interaction.member : null)) {
     await interaction.reply({ content: 'Administrator permission is required in this server.', flags: MessageFlags.Ephemeral });
 
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'permission-denied' });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'permission-denied' });
     autoDismiss(interaction, 10_000);
     return;
   }

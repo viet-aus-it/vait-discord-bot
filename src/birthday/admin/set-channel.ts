@@ -19,7 +19,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   if (selected.type !== ChannelType.GuildText || ('guildId' in selected && selected.guildId !== guild.id) || !(await announcementChannel(guild, selected.id))) {
     await interaction.editReply('Choose a server text channel where the bot can view, send messages and embed links.');
 
-    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.skip_reason': 'invalid-channel' });
+    setSpanAttributes({ 'bot.birthday.success': false, 'bot.birthday.reason': 'invalid-channel' });
     autoDismiss(interaction, 15_000);
     return;
   }
