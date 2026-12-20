@@ -14,18 +14,9 @@ export type CreateReferralInput = {
 export const createReferralCode = async ({ userId, guildId, service, code, expiryDate }: CreateReferralInput) => {
   const db = getDbClient();
   await getOrCreateUser(userId);
-  const [row] = await db.insert(referralCode).values({ userId, guildId, service, code, expiryDate }).returning();
+  // Unique (guildId, userId, service) index makes this the duplicate check.
+  const [row] = await db.insert(referralCode).values({ userId, guildId, service, code, expiryDate }).onConflictDoNothing().returning();
   return row;
-};
-
-export type FindExistingReferralCodeInput = {
-  userId: string;
-  guildId: string;
-  service: string;
-};
-export const findExistingReferralCode = async ({ userId, guildId, service }: FindExistingReferralCodeInput) => {
-  const db = getDbClient();
-  return db.query.referralCode.findFirst({ where: { userId, guildId, service } });
 };
 
 export type GetAllReferralCodesForServiceInput = {

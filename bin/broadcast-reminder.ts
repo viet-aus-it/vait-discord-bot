@@ -3,7 +3,7 @@ import { ChannelType } from 'discord.js';
 import { Result } from 'oxide.ts';
 
 import { formatReminderMessage, getReminderByTime, removeReminders } from '../src/reminder/utils';
-import { getReminderChannel } from '../src/server-settings/utils';
+import { getReminderChannels } from '../src/server-settings/utils';
 import { getDiscordClient } from '../src/shared/discord/client';
 import { getCurrentUnixTime } from '../src/shared/lib/date';
 import { loadEnv } from '../src/shared/lib/load-env';
@@ -32,43 +32,56 @@ const handleBroadcast = async (span: Span, token: string) => {
 
   const client = await getDiscordClient({ token });
 
-  const jobs = await remindersData.reduce(async (accumulator, reminder) => {
+  const guildIds = [...new Set(remindersData.map((reminder) => reminder.guildId))];
+  const reminderChannels = await Result.safe(getReminderChannels(guildIds));
+  if (reminderChannels.isErr()) {
+    recordSpanError(reminderChannels.unwrapErr(), 'err-broadcast-reminder-channels-failed');
+    logger.error('[broadcast-reminder]: Cannot retrieve reminder channels', reminderChannels.unwrapErr());
+    return 1;
+  }
+  const channelsByGuild = reminderChannels.unwrap();
+
+  const jobs: Array<Promise<Result<unknown, Error>>> = [];
+  for (const reminder of remindersData) {
     const guild = client.guilds.cache.find((g) => g.available && g.id === reminder.guildId);
     if (!guild) {
       logger.info(`[broadcast-reminder]: Cannot find guild ${reminder.guildId} for reminder`);
-      return accumulator;
+      continue;
     }
 
-    const channelId = await Result.safe(getReminderChannel(guild.id));
-    if (channelId.isErr()) {
+    if (!channelsByGuild.has(guild.id)) {
       logger.info(`[broadcast-reminder]: Cannot find reminder channel settings for guild ${reminder.guildId}`);
-      return accumulator;
+      continue;
     }
 
-    const data = channelId.unwrap();
+    const data = channelsByGuild.get(guild.id);
     if (!data) {
       logger.info(`[broadcast-reminder]: Cannot unwrap reminder channel for guild ${reminder.guildId}`);
-      return accumulator;
+      continue;
     }
     const channel = client.channels.cache.get(data);
     if (!channel) {
       logger.info(`[broadcast-reminder]: Cannot find reminder channel id ${data} for guild ${reminder.guildId}`);
-      return accumulator;
+      continue;
     }
     if (channel.type !== ChannelType.GuildText) {
       logger.info(`[broadcast-reminder]: Reminder channel id ${data} for guild ${reminder.guildId} is not a text channel`);
-      return accumulator;
+      continue;
     }
-
-    const prev = await accumulator;
 
     logger.info(`[broadcast-reminder]: Broadcasting reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
     const message = formatReminderMessage(reminder);
-    const promise = channel.send(message);
-    logger.info(`[broadcast-reminder]: Broadcasted reminder ${reminder.id} in guild ${guild.name} (${guild.id})`);
+    // Wrap at creation: a fast rejection before the final await would be unhandled.
+    jobs.push(Result.safe(channel.send(message)));
+  }
 
-    return [...prev, promise];
-  }, Promise.resolve<unknown[]>([]));
+  const sends = await Promise.all(jobs);
+  for (const send of sends) {
+    if (send.isErr()) {
+      recordSpanError(send.unwrapErr(), 'err-broadcast-reminder-send-failed');
+      logger.error('[broadcast-reminder]: Failed to broadcast reminder', send.unwrapErr());
+    }
+  }
 
   await removeReminders(remindersData);
 

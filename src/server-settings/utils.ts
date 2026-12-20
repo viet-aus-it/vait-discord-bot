@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { getDbClient } from '../shared/db';
 import { serverChannelsSettings } from '../shared/db/schema/schema';
@@ -41,16 +41,14 @@ export const setReminderChannel = async (guildId: string, channelId: string) => 
   return settings.reminderChannel as string;
 };
 
-export const getReminderChannel = async (guildId: string) => {
+export const getReminderChannels = async (guildIds: string[]) => {
   const db = getDbClient();
-  const serverSettings = await db.query.serverChannelsSettings.findFirst({
-    where: { guildId },
-  });
-  if (!serverSettings) {
-    throw new Error('ServerChannelsSettings not found');
-  }
+  const rows = await db
+    .select({ guildId: serverChannelsSettings.guildId, reminderChannel: serverChannelsSettings.reminderChannel })
+    .from(serverChannelsSettings)
+    .where(inArray(serverChannelsSettings.guildId, guildIds));
 
-  return serverSettings.reminderChannel;
+  return new Map(rows.map(({ guildId, reminderChannel }) => [guildId, reminderChannel]));
 };
 
 export const setAocSettings = async (guildId: string, aocKey: string, aocLeaderboardId: string) => {

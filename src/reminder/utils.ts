@@ -38,20 +38,24 @@ export const updateReminder = async ({ userId, guildId, reminderId, message, tim
     throw new Error('EXPIRED DATE');
   }
 
-  const db = getDbClient();
-  const foundReminder = await db.query.reminder.findFirst({ where: { id: reminderId, userId, guildId } });
-  if (!foundReminder) {
-    throw new Error('Reminder not found');
+  // The caller already rejects an empty update, but Drizzle cannot build an empty SET clause.
+  if (message === undefined && timestamp === undefined) {
+    throw new Error('Nothing to update');
   }
 
+  const db = getDbClient();
   const [row] = await db
     .update(reminder)
     .set({
-      message: message ?? foundReminder.message,
-      onTimestamp: timestamp || foundReminder.onTimestamp,
+      ...(message === undefined ? {} : { message }),
+      ...(timestamp === undefined ? {} : { onTimestamp: timestamp }),
     })
-    .where(eq(reminder.id, reminderId))
+    .where(and(eq(reminder.id, reminderId), eq(reminder.userId, userId), eq(reminder.guildId, guildId)))
     .returning();
+
+  if (!row) {
+    throw new Error('Reminder not found');
+  }
 
   return row;
 };

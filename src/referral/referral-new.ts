@@ -8,7 +8,7 @@ import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
 import { parseDate } from './parse-date';
 import { autocomplete } from './referral-autocomplete';
 import { services } from './services';
-import { createReferralCode, findExistingReferralCode } from './utils';
+import { createReferralCode } from './utils';
 
 export const DEFAULT_EXPIRY_DAYS_FROM_NOW = 30;
 export { autocomplete };
@@ -70,21 +70,6 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const userId = interaction.user.id;
   const nickname = interaction.user.displayName;
 
-  const findOp = await Result.safe(findExistingReferralCode({ userId, guildId, service }));
-  if (findOp.isErr()) {
-    recordSpanError(findOp.unwrapErr(), 'err-referral-new-search-failed');
-    logger.error('[referral-new]: Error while searching for referral code', findOp.unwrapErr());
-    await interaction.reply({ content: 'This might be an error with the database. Please try again later.', flags: MessageFlags.Ephemeral });
-    return;
-  }
-
-  const existingReferralCode = findOp.unwrap();
-  if (existingReferralCode) {
-    logger.warn(`[referral-new]: Referral code for ${service} by ${nickname} already exists.`);
-    await interaction.reply({ content: `You have already entered the referral code for ${service}.`, flags: MessageFlags.Ephemeral });
-    return;
-  }
-
   const createOp = await Result.safe(createReferralCode({ userId, guildId, service, code, expiryDate }));
   if (createOp.isErr()) {
     recordSpanError(createOp.unwrapErr(), 'err-referral-new-create-failed');
@@ -96,8 +81,14 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  setSpanAttributes({ 'bot.referral.service': service });
   const newReferralCode = createOp.unwrap();
+  if (!newReferralCode) {
+    logger.warn(`[referral-new]: Referral code for ${service} by ${nickname} already exists.`);
+    await interaction.reply({ content: `You have already entered the referral code for ${service}.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  setSpanAttributes({ 'bot.referral.service': service });
   await interaction.reply(
     `${nickname} just added referral code ${newReferralCode.code} in ${newReferralCode.service} expired on <t:${getUnixTime(newReferralCode.expiryDate)}:D>`
   );
