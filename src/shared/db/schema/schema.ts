@@ -11,10 +11,7 @@ export const aocLeaderboard = pgTable(
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
   },
-  (table) => [
-    index('AocLeaderboard_guildId_idx').using('btree', table.guildId.asc().nullsLast()),
-    uniqueIndex('AocLeaderboard_guildId_key').using('btree', table.guildId.asc().nullsLast()),
-  ]
+  (table) => [uniqueIndex('AocLeaderboard_guildId_key').using('btree', table.guildId.asc().nullsLast())]
 );
 
 export const referralCode = pgTable(
@@ -31,6 +28,19 @@ export const referralCode = pgTable(
     userId: text().notNull(),
   },
   (table) => [
+    index('ReferralCode_guildId_service_expiry_date_idx').using(
+      'btree',
+      table.guildId.asc().nullsLast(),
+      table.service.asc().nullsLast(),
+      table.expiryDate.asc().nullsLast()
+    ),
+    index('ReferralCode_userId_guildId_idx').using('btree', table.userId.asc().nullsLast(), table.guildId.asc().nullsLast()),
+    uniqueIndex('ReferralCode_guildId_userId_service_key').using(
+      'btree',
+      table.guildId.asc().nullsLast(),
+      table.userId.asc().nullsLast(),
+      table.service.asc().nullsLast()
+    ),
     foreignKey({ columns: [table.userId], foreignColumns: [user.id], name: 'ReferralCode_userId_fkey' })
       .onUpdate('cascade')
       .onDelete('restrict'),
@@ -50,8 +60,13 @@ export const reminder = pgTable(
     guildId: text().notNull(),
   },
   (table) => [
-    index('Reminder_id_idx').using('btree', table.id.asc().nullsLast()),
-    index('Reminder_userId_idx').using('btree', table.userId.asc().nullsLast()),
+    index('Reminder_userId_guildId_onTimestamp_idx').using(
+      'btree',
+      table.userId.asc().nullsLast(),
+      table.guildId.asc().nullsLast(),
+      table.onTimestamp.asc().nullsLast()
+    ),
+    index('Reminder_onTimestamp_idx').using('btree', table.onTimestamp.asc().nullsLast()),
     foreignKey({ columns: [table.userId], foreignColumns: [user.id], name: 'Reminder_userId_fkey' })
       .onUpdate('cascade')
       .onDelete('restrict'),
@@ -97,16 +112,19 @@ export const serverChannelsSettings = pgTable(
     birthdayProcessedDate: date(),
   },
   (table) => [
-    index('ServerChannelsSettings_guildId_idx').using('btree', table.guildId.asc().nullsLast()),
     uniqueIndex('ServerChannelsSettings_guildId_key').using('btree', table.guildId.asc().nullsLast()),
     uniqueIndex('ServerChannelsSettings_reminderChannel_key').using('btree', table.reminderChannel.asc().nullsLast()),
   ]
 );
 
-export const user = pgTable('User', {
-  id: text().primaryKey().notNull(),
-  reputation: integer().default(0).notNull(),
-});
+export const user = pgTable(
+  'User',
+  {
+    id: text().primaryKey().notNull(),
+    reputation: integer().default(0).notNull(),
+  },
+  (table) => [index('User_reputation_idx').using('btree', table.reputation.asc().nullsLast())]
+);
 
 export const reputationThreadAward = pgTable(
   'ReputationThreadAward',
