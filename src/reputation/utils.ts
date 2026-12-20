@@ -1,6 +1,5 @@
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, type SQL, sql } from 'drizzle-orm';
 
-import { getOrCreateUser } from '../member/utils';
 import { getDbClient } from '../shared/db';
 import { reputationLog, reputationThreadAward, user } from '../shared/db/schema/schema';
 
@@ -15,9 +14,12 @@ interface IUpdateRep {
   fromUserId: string;
   toUserId: string;
   adjustment: { reputation: NumberAdjustment };
+  // Guard folds a precondition into the UPDATE so a read-then-write race cannot push rep below the bound.
+  guard?: SQL;
 }
 
-export const updateRep = async ({ fromUserId, toUserId, adjustment }: IUpdateRep) => {
+// Returns undefined when the guard rejects the row, and no log entry is written in that case.
+export const updateRep = async ({ fromUserId, toUserId, adjustment, guard }: IUpdateRep) => {
   const db = getDbClient();
 
   const operation = getAdjustmentOperation(adjustment.reputation);
@@ -29,17 +31,32 @@ export const updateRep = async ({ fromUserId, toUserId, adjustment }: IUpdateRep
         : adjustment.reputation.set;
 
   return db.transaction(async (tx) => {
-    const [updatedUser] = await tx.update(user).set({ reputation: reputationUpdate }).where(eq(user.id, toUserId)).returning();
+    const [updatedUser] = await tx
+      .update(user)
+      .set({ reputation: reputationUpdate })
+      .where(and(eq(user.id, toUserId), guard))
+      .returning();
+    if (!updatedUser) return undefined;
+
     await tx.insert(reputationLog).values({ fromUserId, toUserId, operation });
     return updatedUser;
   });
 };
 
-export const plusRep = async (fromUserId: string, toUserId: string) => {
-  await getOrCreateUser(fromUserId);
-  await getOrCreateUser(toUserId);
-  return updateRep({ fromUserId, toUserId, adjustment: { reputation: { increment: 1 } } });
-};
+// Rep never goes below zero, so a target already at zero yields undefined instead of a negative balance.
+export const takeRep = (fromUserId: string, toUserId: string) =>
+  updateRep({
+    fromUserId,
+    toUserId,
+    adjustment: { reputation: { decrement: 1 } },
+    guard: gt(user.reputation, 0),
+  });
+
+// Returns a native Promise (not the query builder thenable) so callers can hand it straight to Result.safe.
+export const getUserReputation = async (userId: string) =>
+  getDbClient()
+    .query.user.findFirst({ where: { id: userId } })
+    .execute();
 
 export const awardThreadReputation = async (threadId: string, userId: string, recipientIds: ReadonlySet<string>) => {
   const db = getDbClient();
@@ -89,5 +106,35 @@ export const getRepLeaderboard = async (size: number) => {
       reputation: true,
     },
     limit: size,
+  });
+};
+
+export const giveRepToUsers = async (fromUserId: string, toUserIds: string[]) => {
+  const db = getDbClient();
+  // Sorted so concurrent rep writes touch user rows in the same order and avoid deadlocks.
+  const sortedToUserIds = [...toUserIds].sort();
+  const participantIds = [...new Set([fromUserId, ...sortedToUserIds])].sort();
+
+  return db.transaction(async (tx) => {
+    await tx
+      .insert(user)
+      .values(participantIds.map((id) => ({ id })))
+      .onConflictDoNothing();
+
+    const updatedUsers = await tx
+      .update(user)
+      .set({ reputation: sql`${user.reputation} + 1` })
+      .where(inArray(user.id, sortedToUserIds))
+      .returning({ id: user.id, reputation: user.reputation });
+
+    await tx.insert(reputationLog).values(
+      sortedToUserIds.map((toUserId) => ({
+        fromUserId,
+        toUserId,
+        operation: { operation: 'increment', value: 1 },
+      }))
+    );
+
+    return updatedUsers;
   });
 };

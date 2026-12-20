@@ -1,7 +1,7 @@
 import { type GuildMember, MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member/utils';
+import { getOrCreateUsers } from '../member/utils';
 import { isAdmin, isModerator } from '../shared/discord/permission';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
@@ -13,6 +13,22 @@ const data = new SlashCommandSubcommandBuilder()
   .setDescription('ADMIN COMMAND. Set a rep number for a user')
   .addUserOption((option) => option.setName('user').setDescription('A user to set rep').setRequired(true))
   .addIntegerOption((option) => option.setName('rep').setDescription('The rep number to set for the user').setRequired(true).setMinValue(0));
+
+const setRepForUser = async (authorId: string, targetId: string, repNumber: number) => {
+  // One upsert returns both rows in arbitrary order, so match them by id rather than position.
+  const rows = await getOrCreateUsers([authorId, targetId]);
+  const authorUser = rows.find(({ id }) => id === authorId);
+  const targetUser = rows.find(({ id }) => id === targetId);
+  if (!authorUser || !targetUser) throw new Error('Upserted users missing from result');
+
+  const updated = await updateRep({
+    fromUserId: authorUser.id,
+    toUserId: targetUser.id,
+    adjustment: { reputation: { set: repNumber } },
+  });
+  if (!updated) throw new Error('Rep set matched no user row');
+  return updated;
+};
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const guildMember = interaction.member as GuildMember;
@@ -27,17 +43,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
   const author = interaction.member!.user;
   logger.info(`[set-reputation]: ${guildMember.user.tag} is setting ${discordUser.tag}'s rep to ${repNumber}`);
 
-  const op = await Result.safe(
-    (async () => {
-      const authorUser = await getOrCreateUser(author.id);
-      const user = await getOrCreateUser(discordUser.id);
-      return updateRep({
-        fromUserId: authorUser.id,
-        toUserId: user.id,
-        adjustment: { reputation: { set: repNumber } },
-      });
-    })()
-  );
+  const op = await Result.safe(setRepForUser(author.id, discordUser.id, repNumber));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-rep-set-failed');
     logger.error('[set-reputation]: Error while setting reputation', op.unwrapErr());

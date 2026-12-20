@@ -5,7 +5,6 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../test/fixtures/db-seed';
-import * as member from '../member/utils';
 import { getDbClient } from '../shared/db';
 import { execute, thankUserInMessage } from './give-reputation';
 
@@ -135,9 +134,7 @@ describe('rep give', () => {
 
       const db = getDbClient();
       await db.execute(sql`CREATE FUNCTION fail_rep_log() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'rep log failure'; END; $$ LANGUAGE plpgsql`);
-      await db.execute(
-        sql`CREATE TRIGGER fail_rep_log BEFORE INSERT ON "ReputationLog" FOR EACH ROW EXECUTE FUNCTION fail_rep_log()`
-      );
+      await db.execute(sql`CREATE TRIGGER fail_rep_log BEFORE INSERT ON "ReputationLog" FOR EACH ROW EXECUTE FUNCTION fail_rep_log()`);
 
       try {
         await expect(thankUserInMessage(message)).rejects.toMatchObject({ cause: { message: 'rep log failure' } });
@@ -182,13 +179,16 @@ describe('rep give', () => {
       await execute(interaction);
 
       expect(interaction.reply).toHaveBeenCalledOnce();
+      const db = getDbClient();
+      expect(await db.query.user.findFirst({ where: { id: '1' } })).toMatchObject({ reputation: 1 });
+      expect(await db.query.reputationLog.findMany({ where: { fromUserId: '0', toUserId: '1' } })).toHaveLength(1);
     });
 
     chatInputCommandInteractionTest('should reply ephemerally if giving rep fails', async ({ interaction }) => {
       const mockUser = Object.assign(mockDeep<User>(), { id: '1', bot: false });
       interaction.member!.user.id = '0';
       interaction.options.getUser.mockReturnValueOnce(mockUser);
-      vi.spyOn(member, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+      vi.spyOn(getDbClient(), 'transaction').mockRejectedValueOnce(new Error('db down'));
 
       await execute(interaction);
 

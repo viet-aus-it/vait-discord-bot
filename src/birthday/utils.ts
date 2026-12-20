@@ -2,7 +2,7 @@ import { RESTJSONErrorCodes, DiscordAPIError, type Guild } from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member/utils';
+import { ensureUsers } from '../member/utils';
 import { getDbClient } from '../shared/db';
 import { birthday } from '../shared/db/schema/schema';
 import { addCalendarDays } from '../shared/lib/date';
@@ -40,7 +40,7 @@ export const getBirthday = (guildId: string, userId: string) => getDbClient().qu
 export const listBirthdays = (guildId: string) => getDbClient().query.birthday.findMany({ where: { guildId }, orderBy: { userId: 'asc' } });
 
 export const saveBirthday = async (guildId: string, userId: string, data: Pick<Birthday, 'day' | 'month' | 'birthYear' | 'showAge'>) => {
-  await getOrCreateUser(userId);
+  await ensureUsers([userId]);
 
   const [row] = await getDbClient()
     .insert(birthday)

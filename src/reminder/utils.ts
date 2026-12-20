@@ -1,7 +1,7 @@
 import { getUnixTime, isAfter, isEqual } from 'date-fns';
 import { and, eq, inArray } from 'drizzle-orm';
 
-import { getOrCreateUser } from '../member/utils';
+import { ensureUsers } from '../member/utils';
 import { getDbClient } from '../shared/db';
 import { type ReminderSelect, reminder } from '../shared/db/schema/schema';
 
@@ -19,7 +19,7 @@ export const saveReminder = async ({ userId, guildId, message, timestamp }: Save
 
   const db = getDbClient();
   // Reminder.userId has an FK to User, so first-time users must exist before the insert.
-  await getOrCreateUser(userId);
+  await ensureUsers([userId]);
   const [row] = await db.insert(reminder).values({ userId, guildId, onTimestamp: timestamp, message }).returning();
 
   return row;

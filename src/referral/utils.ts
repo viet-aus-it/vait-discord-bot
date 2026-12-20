@@ -1,6 +1,6 @@
 import { and, eq, lt } from 'drizzle-orm';
 
-import { getOrCreateUser } from '../member/utils';
+import { ensureUsers } from '../member/utils';
 import { getDbClient } from '../shared/db';
 import { referralCode } from '../shared/db/schema/schema';
 
@@ -13,7 +13,7 @@ export type CreateReferralInput = {
 };
 export const createReferralCode = async ({ userId, guildId, service, code, expiryDate }: CreateReferralInput) => {
   const db = getDbClient();
-  await getOrCreateUser(userId);
+  await ensureUsers([userId]);
   // Unique (guildId, userId, service) index makes this the duplicate check.
   const [row] = await db.insert(referralCode).values({ userId, guildId, service, code, expiryDate }).onConflictDoNothing().returning();
   return row;

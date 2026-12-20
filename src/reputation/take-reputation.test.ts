@@ -4,7 +4,7 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { chatInputCommandInteractionTest } from '../../test/fixtures/chat-input-command-interaction';
 import { seedUser } from '../../test/fixtures/db-seed';
-import * as member from '../member/utils';
+import { getDbClient } from '../shared/db';
 import { isAdmin } from '../shared/discord/permission';
 import { execute } from './take-reputation';
 
@@ -33,6 +33,8 @@ describe('rep take', () => {
     await execute(interaction);
 
     expect(interaction.reply).toHaveBeenCalledWith('<@0> currently has 0 rep');
+    expect(await getDbClient().query.user.findFirst({ where: { id: '0' } })).toMatchObject({ reputation: 0 });
+    expect(await getDbClient().query.reputationLog.findMany({ where: { toUserId: '0' } })).toHaveLength(0);
   });
 
   chatInputCommandInteractionTest('Should call reply when user mentions another user', async ({ interaction }) => {
@@ -50,13 +52,15 @@ describe('rep take', () => {
 
     expect(interaction.reply).toHaveBeenCalledOnce();
     expect(interaction.reply).toHaveBeenCalledWith('test1 took 1 rep from test0.\ntest0 → 9 reps');
+    expect(await getDbClient().query.user.findFirst({ where: { id: '0' } })).toMatchObject({ reputation: 9 });
+    expect(await getDbClient().query.reputationLog.findMany({ where: { fromUserId: '1', toUserId: '0' } })).toHaveLength(1);
   });
 
   chatInputCommandInteractionTest('should reply ephemerally if takeing rep fails', async ({ interaction }) => {
     const mockUser = Object.assign(mockDeep<User>(), { id: '0' });
     interaction.member!.user.id = '1';
     interaction.options.getUser.mockReturnValueOnce(mockUser);
-    vi.spyOn(member, 'getOrCreateUser').mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(getDbClient(), 'transaction').mockRejectedValueOnce(new Error('db down'));
 
     await execute(interaction);
 

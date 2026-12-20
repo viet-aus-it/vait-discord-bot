@@ -4,7 +4,7 @@ import { Result } from 'oxide.ts';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
-import { plusRep } from './utils';
+import { giveRepToUsers } from './utils';
 
 export const thankUserInMessage = async (msg: Message<true>) => {
   const { author, channel, mentions } = msg;
@@ -15,22 +15,13 @@ export const thankUserInMessage = async (msg: Message<true>) => {
   if (mentionedUsers.size < 1) return;
 
   const giver = msg.guild?.members.cache.get(author.id);
-  const message = await mentionedUsers.reduce(
-    async (accumulator, discordUser) => {
-      const isAuthor = discordUser.id === author.id;
-      if (isAuthor) {
-        await msg.reply('You cannot give rep to yourself');
-        return accumulator;
-      }
-
-      const previous = await accumulator;
-      const updatedUser = await plusRep(author.id, discordUser.id);
-      const receiver = msg.guild?.members.cache.get(discordUser.id);
-      const message = `${receiver?.displayName} → ${updatedUser.reputation} reps`;
-      return `${previous}\n${message}`;
-    },
-    Promise.resolve(`${giver?.displayName} gave 1 rep to the following users:`)
-  );
+  const updatedUsers = await giveRepToUsers(author.id, [...mentionedUsers.keys()]);
+  const reputations = new Map(updatedUsers.map(({ id, reputation }) => [id, reputation]));
+  const lines = [...mentionedUsers.values()].map((discordUser) => {
+    const receiver = msg.guild?.members.cache.get(discordUser.id);
+    return `${receiver?.displayName} → ${reputations.get(discordUser.id)} reps`;
+  });
+  const message = [`${giver?.displayName} gave 1 rep to the following users:`, ...lines].join('\n');
 
   setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.mention_count': mentionedUsers.size });
   logger.info(`[thank-user-in-message]: ${message}`);
@@ -52,7 +43,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  const op = await Result.safe(plusRep(author.id, discordUser.id));
+  const op = await Result.safe(giveRepToUsers(author.id, [discordUser.id]));
   if (op.isErr()) {
     recordSpanError(op.unwrapErr(), 'err-rep-give-failed');
     logger.error('[give-rep-slash-cmd]: Error while giving reputation', op.unwrapErr());
@@ -60,7 +51,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  const updatedUser = op.unwrap();
+  const [updatedUser] = op.unwrap();
   setSpanAttributes({ 'bot.rep.actor_user_id': author.id, 'bot.rep.target_user_id': discordUser.id, 'bot.rep.new_value': updatedUser.reputation });
   const receiver = interaction.guild?.members.cache.get(discordUser.id);
   const giver = interaction.guild?.members.cache.get(author.id);
