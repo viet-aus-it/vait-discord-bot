@@ -80,7 +80,7 @@ vait-discord-bot/
 - **Registration**: add each new command to `src/commands.ts`
 - **Multi-subcommand commands**: `command.ts` assembles the subcommands, each subcommand has its own file and co-located test, and there is no `command.test.ts`
 - **Admin commands**: an admin variant is a separate top-level command in `admin/command.ts`, because `setDefaultMemberPermissions` applies per top-level command only (see [Architecture](../explanation/01-architecture.md))
-- **Data access**: database access for a feature lives in `utils.ts`. `member/utils.ts` owns `getOrCreateUser`
+- **Data access**: database access for a feature lives in `utils.ts`. `member/utils.ts` owns `ensureUsers` and `getOrCreateUsers`
 - **Co-located tests**: test files sit next to the source files they test
 - **Top-level command exports**: `command.ts` declares `export const execute: SlashCommandHandler` (or a named handler such as `ask8Ball` for leaf commands), builds `const command: SlashCommand = { data, execute }` and default-exports it. Tests import the named handler and call it directly, not `command.execute(interaction)`
 - **Subcommand module exports**: each subcommand file has `export const execute: SlashCommandHandler`, `const command: Subcommand = { data, execute }` and `export default command`. The router `command.ts` imports the default object and dispatches by name; subcommand tests import `{ execute }`

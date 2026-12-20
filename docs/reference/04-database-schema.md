@@ -13,6 +13,8 @@ Core user model, keyed by Discord user ID.
 | `id`         | String (PK) | Discord user ID               |
 | `reputation` | Int         | Reputation score (default: 0) |
 
+**Indexes:** primary key on `id`, plus a btree on `reputation` for leaderboard ordering.
+
 **Drizzle relations** (`relations.ts`): `reminders` (Reminder[]), `referralCodes` (ReferralCode[]). `ReputationLog`, `ReputationThreadAward` and `Birthday` link to `User` through foreign keys only, with no relational query builder relation defined.
 
 ### ReputationLog
@@ -56,6 +58,8 @@ User-submitted referral codes.
 
 The user foreign key cascades on update and restricts on delete.
 
+**Indexes:** unique on `(guildId, userId, service)` (one code per user and service per server), plus `(guildId, service, expiryDate)` for lookups and cleanup and `(userId, guildId)` for a user's codes.
+
 ### Reminder
 
 Scheduled reminders for users.
@@ -68,7 +72,7 @@ Scheduled reminders for users.
 | `message`     | String      | Reminder message content        |
 | `guildId`     | String      | Discord server ID               |
 
-**Indexes:** `id`, `userId`. The user foreign key cascades on update and restricts on delete.
+**Indexes:** `(userId, guildId, onTimestamp)` for a user's reminders and `onTimestamp` for the broadcast scan. The user foreign key cascades on update and restricts on delete.
 
 ### Birthday
 
@@ -101,7 +105,7 @@ Per-server configuration.
 | `birthdayChannel`       | String?         | Announcement channel ID (null disables announcements)   |
 | `birthdayProcessedDate` | Date?           | Last successfully processed Sydney calendar date        |
 
-**Indexes:** unique on `guildId`, unique on `reminderChannel` (one server per reminder channel), plus a non-unique btree on `guildId` that is redundant with the unique index.
+**Indexes:** unique on `guildId` and unique on `reminderChannel` (one server per reminder channel).
 
 The additive [birthday migration](../../drizzle/20261216003237_birthday/migration.sql) creates `Birthday` and adds the two nullable birthday settings. See the [scheduled task guide](../tutorials/developers/06-scheduled-background-tasks.md#step-4-schedule-it) for deployment.
 
@@ -115,7 +119,7 @@ Cached Advent of Code leaderboard data.
 | `result`    | Json            | Cached leaderboard response |
 | `updatedAt` | DateTime        | Last cache update time      |
 
-**Indexes:** unique on `guildId`, plus a redundant non-unique btree on `guildId`.
+**Indexes:** unique on `guildId`.
 
 ## Entity Relationship Diagram
 

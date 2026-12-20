@@ -30,7 +30,7 @@ Enforced by oxfmt (`.oxfmtrc.json`) and `.editorconfig`; run `pnpm run format`. 
   - `command.ts` is the slash command (and router, for multi-subcommand features); `admin/command.ts` where an admin variant exists
   - `utils.ts` for database access and the slice's pure helpers
   - No barrel exports and no slice `index.ts`: import from the file that defines the symbol
-  - Features may import other features' files directly (e.g. `member/utils.ts` for `getOrCreateUser`)
+  - Features may import other features' files directly (e.g. `member/utils.ts` for `ensureUsers`)
 - **Composition root**: `/src/commands.ts` (registers `slashCommands` and `contextMenuCommands`) and `/src/config.ts` (message trigger config)
 - **Shared**: `/src/shared/` (`discord/`, `db/`, `telemetry/`, `lib/`). Never imports a feature, `commands.ts` or `config.ts`; `bin/main.ts` injects commands and honeypot handlers instead
 - **Tests**: Co-located with source files (e.g., `command.test.ts` next to `command.ts`)

@@ -11,7 +11,7 @@ See [Project Structure](../reference/03-project-structure.md) for the layout and
 ### Dependency rules
 
 - There are no barrel exports and no slice `index.ts`. Import from the file that defines the symbol. `src/shared/db/index.ts` is not a barrel, it defines `getDbClient` and `disconnectDb` itself.
-- A feature may import another feature's files directly (for example, birthday, referral, and reminder import `member/utils.ts` for `getOrCreateUser`)
+- A feature may import another feature's files directly (for example, birthday, referral, and reminder import `member/utils.ts` for `ensureUsers`)
 - `shared/` never imports a feature, `commands.ts` or `config.ts`
 - `bin/main.ts` injects the command lists into `processInteraction(interaction, { slashCommands, contextMenuCommands })`, and `processMessage(message, config)` receives the honeypot handlers through its config argument. This keeps `shared/` free of feature knowledge.
 
@@ -47,7 +47,7 @@ See [Error Handling](../reference/08-error-handling.md) for the API reference.
 
 Database-backed commands (reputation, referral, reminder) create user records on first interaction rather than requiring pre-registration. This was chosen because Discord does not provide a reliable "user joined" event for all cases, and requiring users to register before using the bot would add friction.
 
-The `getOrCreateUser` pattern (find or create) trades a potential extra database read for a simpler user experience.
+The `ensureUsers` helper inserts with `DO NOTHING`, so existing rows are not rewritten. `getOrCreateUsers` upserts when the caller needs the row back, and its no-op update writes a row version on every call. Both run as a single statement, so each call costs one round trip and cannot race a concurrent insert.
 
 ## Why Winston with Axiom
 

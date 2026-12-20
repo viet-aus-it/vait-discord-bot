@@ -26,10 +26,10 @@ See [Database Schema](../../reference/04-database-schema.md) for the full model 
 
 ## Step 2: Create Utility Functions
 
-Both subcommands need the user row to exist before they touch it. The shared `getOrCreateUser` lives in `src/member/utils.ts`, and features may import another feature's files directly, so import it from there rather than copying it:
+The `give` subcommand needs the user rows to exist before it writes to them. The shared helpers live in `src/member/utils.ts`, and features may import another feature's files directly, so import them from there rather than copying them. `ensureUsers(ids)` guarantees the foreign key resolves:
 
 ```typescript
-import { getOrCreateUser } from '../member/utils';
+import { ensureUsers } from '../member/utils';
 ```
 
 Queries the feature owns go in `src/kudos/utils.ts`. Commands and jobs call these functions and never call `getDbClient()` themselves, which keeps database access in one file per feature.
@@ -53,6 +53,10 @@ export const giveKudos = async (userId: string) => {
 
   return updated;
 };
+
+export const getKudos = async (userId: string) => {
+  return getDbClient().query.user.findFirst({ where: { id: userId } });
+};
 ```
 
 ## Step 3: Create the Check Subcommand
@@ -62,8 +66,8 @@ Create `src/kudos/check.ts`:
 ```typescript
 import { SlashCommandSubcommandBuilder } from 'discord.js';
 
-import { getOrCreateUser } from '../member/utils';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
+import { getKudos } from './utils';
 
 const data = new SlashCommandSubcommandBuilder()
   .setName('check')
@@ -72,9 +76,10 @@ const data = new SlashCommandSubcommandBuilder()
 
 export const execute: SlashCommandHandler = async (interaction) => {
   const targetUser = interaction.options.getUser('user') ?? interaction.user;
-  const user = await getOrCreateUser(targetUser.id);
+  const user = await getKudos(targetUser.id);
 
-  await interaction.reply(`${targetUser.displayName} has ${user.reputation} kudos.`);
+  // No row means zero reputation, so a read-only command never needs to create one.
+  await interaction.reply(`${targetUser.displayName} has ${user?.reputation ?? 0} kudos.`);
 };
 
 const command: Subcommand = { data, execute };
@@ -89,7 +94,7 @@ Create `src/kudos/give.ts`:
 import { MessageFlags, SlashCommandSubcommandBuilder } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getOrCreateUser } from '../member/utils';
+import { ensureUsers } from '../member/utils';
 import type { SlashCommandHandler, Subcommand } from '../shared/discord/slash-command';
 import { giveKudos } from './utils';
 
@@ -106,8 +111,7 @@ export const execute: SlashCommandHandler = async (interaction) => {
     return;
   }
 
-  await getOrCreateUser(interaction.user.id);
-  await getOrCreateUser(targetUser.id);
+  await ensureUsers([interaction.user.id, targetUser.id]);
 
   const result = await Result.safe(giveKudos(targetUser.id));
   if (result.isErr()) {
