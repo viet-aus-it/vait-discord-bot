@@ -1,9 +1,9 @@
 import type { Message } from 'discord.js';
 import { Result } from 'oxide.ts';
 
-import { getDbClient } from '../shared/db';
 import { logger } from '../shared/telemetry/logger';
 import { recordSpanError, setSpanAttributes } from '../shared/telemetry/tracer';
+import { listHoneypotSettings } from './utils';
 
 const honeypotChannels = new Map<string, string>();
 
@@ -16,11 +16,7 @@ export const setHoneypotChannelId = (guildId: string, channelId: string): void =
 };
 
 export const loadHoneypotChannels = async (): Promise<number> => {
-  const db = getDbClient();
-  const settings = await db.query.serverChannelsSettings.findMany({
-    where: { honeypotChannel: { isNotNull: true } },
-    columns: { guildId: true, honeypotChannel: true },
-  });
+  const settings = await listHoneypotSettings();
 
   for (const setting of settings) {
     if (setting.honeypotChannel) {
