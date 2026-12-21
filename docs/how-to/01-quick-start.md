@@ -12,7 +12,7 @@ Set up a local development environment for the VAIT Discord Bot.
 ## Step 1: Create a Discord Application and Bot
 
 1. Follow the [discord.js guide to create a bot application](https://discordjs.guide/preparations/setting-up-a-bot-application.html#creating-your-bot) and [add it to your server](https://discordjs.guide/preparations/adding-your-bot-to-servers.html).
-2. In the [Discord Developer Portal](https://discord.com/developers/applications), go to **Bot** and enable **Privileged Gateway Intents > Message Content Intent**.
+2. In the [Discord Developer Portal](https://discord.com/developers/applications), go to **Bot > Privileged Gateway Intents** and enable **Message Content Intent** and **Server Members Intent**. The Server Members Intent lets `/rep give-thread` retrieve thread members.
 3. When generating the OAuth2 URL, under **Bot Permissions > General Permissions**, enable **Administrator**.
 4. Note down these values:
    - **TOKEN**: from the Bot section
