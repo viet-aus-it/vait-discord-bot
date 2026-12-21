@@ -15,8 +15,6 @@ export const getDbClient = () => {
   return db;
 };
 
-export type DbTransaction = Parameters<Parameters<ReturnType<typeof getDbClient>['transaction']>[0]>[0];
-
 export const disconnectDb = async () => {
   if (db) {
     await db.$client.end();

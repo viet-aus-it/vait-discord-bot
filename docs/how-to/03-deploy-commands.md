@@ -46,4 +46,4 @@ Open your `.env` file and verify `TOKEN` and `CLIENT_ID`. In development, `GUILD
 
 ## Fix "Bot Cannot Read Message Content"
 
-In the [Discord Developer Portal](https://discord.com/developers/applications), go to **Bot** and enable **Privileged Gateway Intents > Message Content Intent**.
+In the [Discord Developer Portal](https://discord.com/developers/applications), go to **Bot > Privileged Gateway Intents** and enable **Message Content Intent** and **Server Members Intent**. The Server Members Intent lets `/rep give-thread` retrieve thread members.
